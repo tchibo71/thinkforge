@@ -1,0 +1,79 @@
+{
+  "name": "Test",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the test"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules",
+        "legal_reasoning"
+      ],
+      "description": "Subject area of the test"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "expert"
+      ],
+      "description": "Difficulty level"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_type": {
+            "type": "string",
+            "enum": [
+              "multiple_choice",
+              "true_false",
+              "essay"
+            ]
+          },
+          "question_text": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "correct_answer": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "points": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "Array of test questions"
+    },
+    "total_points": {
+      "type": "number",
+      "description": "Total points possible on the test"
+    },
+    "time_limit": {
+      "type": "number",
+      "description": "Time limit in minutes"
+    }
+  },
+  "required": [
+    "title",
+    "type",
+    "level",
+    "questions",
+    "total_points"
+  ]
+}

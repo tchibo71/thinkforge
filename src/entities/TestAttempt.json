@@ -1,0 +1,56 @@
+{
+  "name": "TestAttempt",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user taking the test"
+    },
+    "test_id": {
+      "type": "string",
+      "description": "ID of the test"
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question_index": {
+            "type": "number"
+          },
+          "user_answer": {
+            "type": "string"
+          },
+          "is_correct": {
+            "type": "boolean"
+          },
+          "points_earned": {
+            "type": "number"
+          }
+        }
+      },
+      "description": "User's answers to each question"
+    },
+    "score": {
+      "type": "number",
+      "description": "Total points earned"
+    },
+    "percentage": {
+      "type": "number",
+      "description": "Percentage score"
+    },
+    "time_taken": {
+      "type": "number",
+      "description": "Time taken in minutes"
+    },
+    "completed": {
+      "type": "boolean",
+      "description": "Whether the test was completed"
+    }
+  },
+  "required": [
+    "user_email",
+    "test_id",
+    "completed"
+  ]
+}
