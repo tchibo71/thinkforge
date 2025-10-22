@@ -12,11 +12,28 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Sparkles } from "lucide-react";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 export default function GenerateLegalExerciseDialog({ level, onClose }) {
   const [topic, setTopic] = useState("");
+  const [category, setCategory] = useState("general");
   const [isGenerating, setIsGenerating] = useState(false);
   const queryClient = useQueryClient();
+
+  const categoryExamples = {
+    general: "Civil Rights, Constitutional Law, Administrative Law",
+    contracts: "Government Contracts, Federal Arbitration, Interstate Commerce",
+    torts: "Federal Tort Claims Act, Constitutional Torts, Product Liability",
+    property: "Eminent Domain, Intellectual Property, Federal Land Disputes",
+    estate: "Federal Estate Tax, Gift Tax, ERISA, Trust Administration",
+    business: "Corporate Formation, Securities Law, Business Taxation, Bankruptcy"
+  };
 
   const generateExercise = async () => {
     if (!topic.trim()) return;
@@ -30,9 +47,19 @@ export default function GenerateLegalExerciseDialog({ level, onClose }) {
         expert: 'sophisticated legal problems involving circuit splits, novel questions of law, and intricate statutory construction'
       };
 
+      const categoryGuidance = {
+        general: 'Focus on general federal law principles and foundational legal concepts.',
+        contracts: 'Focus on federal contract law, including government contracts (FAR), federal arbitration, and interstate commercial transactions.',
+        torts: 'Focus on federal tort liability including the Federal Tort Claims Act, constitutional torts (Bivens actions), and federal safety standards.',
+        property: 'Focus on federal property law including eminent domain (Fifth Amendment Takings), intellectual property (patents, copyrights, trademarks), and federal land disputes.',
+        estate: 'Focus on federal estate and gift taxation (26 U.S.C.), ERISA regulations for retirement plans, and federal fiduciary standards for trusts.',
+        business: 'Focus on federal business law including corporate taxation, securities regulation, business formation under federal tax law, and bankruptcy code.'
+      };
+
       const prompt = `Generate a ${level}-level legal reasoning exercise for aspiring lawyers about: ${topic}
 
 Level Guidance: ${levelGuidance[level]}
+Category Focus: ${categoryGuidance[category]}
 
 CRITICAL: Base this exercise ONLY on US Federal Code, federal statutes, and federal case law. Do NOT include any state law.
 
@@ -43,7 +70,7 @@ Create a realistic legal scenario that includes:
 4. A thoughtful question that requires legal analysis and argumentation
 5. A comprehensive sample answer demonstrating strong legal reasoning using IRAC or similar methodology
 6. 4-6 key points that a good legal argument should cover
-7. Specific references to relevant sections of US Federal Code (e.g., "42 U.S.C. § 1983", "15 U.S.C. § 1-7 (Sherman Act)")
+7. Specific references to relevant sections of US Federal Code (e.g., "42 U.S.C. § 1983", "26 U.S.C. § 2001 (Estate Tax)")
 
 The exercise should teach:
 - Statutory interpretation
@@ -105,7 +132,7 @@ Return as JSON:
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent>
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Sparkles className="w-5 h-5" />
@@ -115,20 +142,45 @@ Return as JSON:
 
         <div className="space-y-4">
           <div>
-            <Label htmlFor="topic">What area of federal law would you like to practice?</Label>
+            <Label htmlFor="category">Practice Area</Label>
+            <Select value={category} onValueChange={setCategory}>
+              <SelectTrigger className="mt-2">
+                <SelectValue placeholder="Select practice area" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="general">General Federal Law</SelectItem>
+                <SelectItem value="contracts">Contracts & Commercial Law</SelectItem>
+                <SelectItem value="torts">Torts & Liability</SelectItem>
+                <SelectItem value="property">Property & IP Law</SelectItem>
+                <SelectItem value="estate">Estate Planning & Trusts</SelectItem>
+                <SelectItem value="business">Business Law & Formation</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label htmlFor="topic">Specific Topic</Label>
             <Input
               id="topic"
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
-              placeholder="e.g., Civil Rights (42 USC 1983), Antitrust, Federal Criminal Law, Constitutional Law..."
+              placeholder={`e.g., ${categoryExamples[category]}`}
               className="mt-2"
             />
+            <p className="text-xs text-slate-500 mt-1">
+              Enter a specific federal law topic within the selected practice area
+            </p>
           </div>
 
           <div className="text-sm text-slate-600 bg-amber-50 p-3 rounded-lg border border-amber-200">
             <p className="font-medium mb-1">Exercise Details:</p>
             <p>• Type: Legal Reasoning</p>
             <p>• Level: {level}</p>
+            <p>• Area: {category === 'general' ? 'General Federal Law' : 
+                        category === 'contracts' ? 'Contracts & Commercial' :
+                        category === 'torts' ? 'Torts & Liability' :
+                        category === 'property' ? 'Property & IP' :
+                        category === 'estate' ? 'Estate Planning' : 'Business Law'}</p>
             <p>• Based on: US Federal Code only</p>
           </div>
         </div>

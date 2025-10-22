@@ -25,30 +25,93 @@ export default function BulkGenerateLegalDialog({ onClose }) {
   const totalTarget = 250;
 
   const federalLawTopics = [
+    // Civil Rights & Constitutional Law
     'Civil Rights Act - 42 U.S.C. § 1983',
     'Americans with Disabilities Act - 42 U.S.C. § 12101',
-    'Fair Labor Standards Act - 29 U.S.C. § 201',
-    'Sherman Antitrust Act - 15 U.S.C. § 1-7',
-    'Securities Act of 1933 - 15 U.S.C. § 77a',
-    'Clean Air Act - 42 U.S.C. § 7401',
-    'Endangered Species Act - 16 U.S.C. § 1531',
-    'Freedom of Information Act - 5 U.S.C. § 552',
-    'Federal Tort Claims Act - 28 U.S.C. § 1346',
-    'Racketeer Influenced and Corrupt Organizations Act - 18 U.S.C. § 1961',
-    'Computer Fraud and Abuse Act - 18 U.S.C. § 1030',
-    'Federal Election Campaign Act - 52 U.S.C. § 30101',
-    'Immigration and Nationality Act - 8 U.S.C. § 1101',
-    'Bankruptcy Code - 11 U.S.C. § 101',
-    'Copyright Act - 17 U.S.C. § 101',
-    'Patent Act - 35 U.S.C. § 101',
-    'Federal Rules of Evidence',
-    'Federal Rules of Civil Procedure',
-    'Administrative Procedure Act - 5 U.S.C. § 551',
-    'False Claims Act - 31 U.S.C. § 3729',
     'First Amendment - Freedom of Speech',
     'Fourth Amendment - Search and Seizure',
-    'Fifth Amendment - Due Process',
+    'Fifth Amendment - Due Process and Takings Clause',
     'Fourteenth Amendment - Equal Protection',
+    
+    // Torts & Liability
+    'Federal Tort Claims Act - 28 U.S.C. § 1346',
+    'Federal Aviation Act - Aviation Tort Liability',
+    'Federal Employers Liability Act - 45 U.S.C. § 51',
+    'Bivens Actions - Constitutional Tort Claims',
+    'Product Liability under Federal Safety Standards',
+    
+    // Contracts & Commercial Law
+    'Federal Acquisition Regulation - Government Contracts',
+    'Contract Disputes Act - 41 U.S.C. § 7101',
+    'Tucker Act - Government Contract Claims - 28 U.S.C. § 1491',
+    'Uniform Commercial Code - Federal Applications',
+    'Interstate Commerce and Contract Law',
+    'Federal Arbitration Act - 9 U.S.C. § 1',
+    
+    // Property Law
+    'Federal Eminent Domain - Fifth Amendment Takings',
+    'Federal Land Policy and Management Act',
+    'National Environmental Policy Act - Property Rights',
+    'Copyright Act - Intellectual Property - 17 U.S.C. § 101',
+    'Patent Act - Intellectual Property - 35 U.S.C. § 101',
+    'Trademark Law - Lanham Act - 15 U.S.C. § 1051',
+    'Federal Water Rights and Disputes',
+    'Interstate Property Disputes - Commerce Clause',
+    
+    // Estate Planning & Trusts
+    'Federal Estate Tax - 26 U.S.C. § 2001',
+    'Federal Gift Tax - 26 U.S.C. § 2501',
+    'Employee Retirement Income Security Act (ERISA) - 29 U.S.C. § 1001',
+    'Federal Trust and Fiduciary Standards',
+    'Interstate Estate Administration',
+    'Federal Banking Regulations for Trust Accounts',
+    
+    // Business Law & Corporate
+    'Securities Act of 1933 - 15 U.S.C. § 77a',
+    'Securities Exchange Act of 1934 - 15 U.S.C. § 78a',
+    'Sarbanes-Oxley Act - Corporate Governance',
+    'Federal Tax Law for Business Entities - 26 U.S.C.',
+    'Federal Corporate Taxation - Subchapter C',
+    'Partnership Taxation - Subchapter K',
+    'Limited Liability Companies - Federal Tax Treatment',
+    'S-Corporation Elections - 26 U.S.C. § 1361',
+    'Business Bankruptcy - 11 U.S.C. § 101',
+    'Federal Trade Commission Act - 15 U.S.C. § 41',
+    
+    // Labor & Employment
+    'Fair Labor Standards Act - 29 U.S.C. § 201',
+    'National Labor Relations Act - 29 U.S.C. § 151',
+    'Title VII - Employment Discrimination - 42 U.S.C. § 2000e',
+    'Age Discrimination in Employment Act - 29 U.S.C. § 621',
+    
+    // Antitrust & Competition
+    'Sherman Antitrust Act - 15 U.S.C. § 1-7',
+    'Clayton Act - 15 U.S.C. § 12',
+    'Robinson-Patman Act - Price Discrimination',
+    
+    // Financial & Banking
+    'Bank Secrecy Act - 31 U.S.C. § 5311',
+    'Dodd-Frank Wall Street Reform Act',
+    'Federal Reserve Act - Banking Regulation',
+    
+    // Criminal & Procedural
+    'Racketeer Influenced and Corrupt Organizations Act - 18 U.S.C. § 1961',
+    'Computer Fraud and Abuse Act - 18 U.S.C. § 1030',
+    'Federal Rules of Evidence',
+    'Federal Rules of Civil Procedure',
+    
+    // Administrative & Regulatory
+    'Administrative Procedure Act - 5 U.S.C. § 551',
+    'Freedom of Information Act - 5 U.S.C. § 552',
+    'Clean Air Act - 42 U.S.C. § 7401',
+    'Endangered Species Act - 16 U.S.C. § 1531',
+    
+    // Immigration & Elections
+    'Immigration and Nationality Act - 8 U.S.C. § 1101',
+    'Federal Election Campaign Act - 52 U.S.C. § 30101',
+    
+    // Other Important Federal Areas
+    'False Claims Act - 31 U.S.C. § 3729',
     'Commerce Clause - Article I, Section 8'
   ];
 
@@ -85,6 +148,7 @@ CRITICAL REQUIREMENTS:
 - Base ALL exercises ONLY on US Federal Code, federal statutes, and federal case law
 - Do NOT include any state law
 - Include specific federal code citations (e.g., "42 U.S.C. § 1983")
+- Cover diverse practice areas: contracts, torts, property, estate planning, business law, etc.
 
 Topics to cover: ${batchTopics.join('; ')}
 
@@ -189,7 +253,7 @@ Return as a JSON array:
             Bulk Generate Legal Exercises
           </DialogTitle>
           <DialogDescription>
-            This will generate approximately 250 legal reasoning exercises based on US Federal Code across all difficulty levels.
+            This will generate approximately 250 comprehensive legal reasoning exercises covering contracts, torts, property, estate planning, and business law based on US Federal Code across all difficulty levels.
             This may take several minutes.
           </DialogDescription>
         </DialogHeader>
@@ -211,6 +275,11 @@ Return as a JSON array:
                   <span className="font-semibold">Total:</span>
                   <span className="text-2xl font-bold text-amber-700">{totalTarget} exercises</span>
                 </div>
+              </div>
+              <div className="mt-4 pt-4 border-t border-amber-200">
+                <p className="text-sm text-slate-600">
+                  <strong>Coverage includes:</strong> Contracts, Torts, Property Law, Estate Planning, Business Formation & Taxation, Securities, Employment Law, Constitutional Law, and more
+                </p>
               </div>
             </div>
 
