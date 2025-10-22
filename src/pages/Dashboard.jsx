@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Brain, Target, TrendingUp, Award, ChevronRight, Zap } from "lucide-react";
+import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale } from "lucide-react"; // Added Scale icon
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -43,6 +44,7 @@ export default function Dashboard() {
 
   const scenarioExercises = exercises.filter(e => e.type === 'scenario_analysis');
   const logicExercises = exercises.filter(e => e.type === 'logic_rules');
+  const legalExercises = exercises.filter(e => e.type === 'legal_reasoning'); // Added legalExercises filter
 
   const scenarioProgress = progress.filter(p => {
     const ex = exercises.find(e => e.id === p.exercise_id);
@@ -52,6 +54,11 @@ export default function Dashboard() {
   const logicProgress = progress.filter(p => {
     const ex = exercises.find(e => e.id === p.exercise_id);
     return ex?.type === 'logic_rules';
+  });
+
+  const legalProgress = progress.filter(p => { // Added legalProgress filter
+    const ex = exercises.find(e => e.id === p.exercise_id);
+    return ex?.type === 'legal_reasoning';
   });
 
   const avgScore = progress.length > 0 
@@ -121,7 +128,7 @@ export default function Dashboard() {
           </motion.div>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid lg:grid-cols-3 gap-8"> {/* Changed to lg:grid-cols-3 */}
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
             <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
               <div className="bg-gradient-to-r from-purple-500 to-blue-600 p-6 text-white">
@@ -173,7 +180,7 @@ export default function Dashboard() {
             </Card>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }}>
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
             <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
               <div className="bg-gradient-to-r from-blue-500 to-cyan-600 p-6 text-white">
                 <div className="flex items-center gap-3 mb-2">
@@ -216,6 +223,58 @@ export default function Dashboard() {
                 </div>
                 <Link to={createPageUrl("LogicRules")}>
                   <Button className="w-full bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white">
+                    Start Practicing
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </Link>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          {/* New Legal Reasoning Card */}
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 }}>
+            <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
+              <div className="bg-gradient-to-r from-amber-600 to-orange-700 p-6 text-white">
+                <div className="flex items-center gap-3 mb-2">
+                  <Scale className="w-8 h-8" />
+                  <h2 className="text-2xl font-bold">Legal Reasoning</h2>
+                </div>
+                <p className="text-amber-100">
+                  Master legal thinking & US Federal Code
+                </p>
+              </div>
+              <CardContent className="p-6">
+                <div className="space-y-3 mb-6">
+                  {['beginner', 'intermediate', 'advanced', 'expert'].map((level) => {
+                    const levelExercises = legalExercises.filter(e => e.level === level);
+                    const completed = legalProgress.filter(p => {
+                      const ex = exercises.find(e => e.id === p.exercise_id);
+                      return ex?.level === level;
+                    }).length;
+                    const total = levelExercises.length;
+                    const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+                    return (
+                      <div key={level} className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-3 h-3 rounded-full bg-gradient-to-r ${levelColors[level]}`} />
+                          <span className="font-medium">{levelLabels[level]}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-slate-600">{completed}/{total}</span>
+                          <div className="w-16 h-2 bg-slate-200 rounded-full overflow-hidden">
+                            <div 
+                              className={`h-full bg-gradient-to-r ${levelColors[level]} transition-all duration-500`}
+                              style={{ width: `${percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <Link to={createPageUrl("LegalReasoning")}>
+                  <Button className="w-full bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white">
                     Start Practicing
                     <ChevronRight className="w-4 h-4 ml-2" />
                   </Button>

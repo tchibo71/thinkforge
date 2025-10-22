@@ -1,7 +1,8 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, TrendingUp, Award, Calendar, Brain, Target } from "lucide-react";
+import { BookOpen, TrendingUp, Award, Calendar, Brain, Target, Scale } from "lucide-react"; // Added Scale
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +36,11 @@ export default function Progress() {
   const logicProgress = progress.filter(p => {
     const ex = exercises.find(e => e.id === p.exercise_id);
     return ex?.type === 'logic_rules';
+  });
+
+  const legalProgress = progress.filter(p => {
+    const ex = exercises.find(e => e.id === p.exercise_id);
+    return ex?.type === 'legal_reasoning';
   });
 
   const avgScore = progress.length > 0 
@@ -110,7 +116,7 @@ export default function Progress() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-lg">
+          <Card className="bg-gradient-to-br from-purple-500 to-pink-600 text-white shadow-lg">
             <CardHeader>
               <CardTitle className="text-white text-sm font-medium flex items-center gap-2">
                 <Target className="w-4 h-4" />
@@ -119,6 +125,18 @@ export default function Progress() {
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">{logicProgress.length}</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-gradient-to-br from-amber-600 to-orange-700 text-white shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-white text-sm font-medium flex items-center gap-2">
+                <Scale className="w-4 h-4" />
+                Legal
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold">{legalProgress.length}</p>
             </CardContent>
           </Card>
         </div>
@@ -202,7 +220,8 @@ export default function Progress() {
                           {ex.level}
                         </Badge>
                         <Badge variant="outline">
-                          {ex.type === 'scenario_analysis' ? 'Scenario' : 'Logic'}
+                          {ex.type === 'scenario_analysis' ? 'Scenario' : 
+                           ex.type === 'logic_rules' ? 'Logic' : 'Legal'}
                         </Badge>
                       </div>
                       <h3 className="font-semibold text-slate-900 mb-1">{ex.title}</h3>
