@@ -1,0 +1,54 @@
+{
+  "name": "Exercise",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the exercise"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules"
+      ],
+      "description": "Type of exercise"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "expert"
+      ],
+      "description": "Difficulty level"
+    },
+    "content": {
+      "type": "string",
+      "description": "The scenario, statement, or article content"
+    },
+    "question": {
+      "type": "string",
+      "description": "The question or task for the user"
+    },
+    "sample_answer": {
+      "type": "string",
+      "description": "Example of a good answer for AI evaluation"
+    },
+    "key_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Key points that should be covered in the answer"
+    }
+  },
+  "required": [
+    "title",
+    "type",
+    "level",
+    "content",
+    "question"
+  ]
+}
