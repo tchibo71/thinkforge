@@ -1,7 +1,8 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Circle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { CheckCircle2, Circle, Edit } from "lucide-react";
 import { motion } from "framer-motion";
 
 const levelColors = {
@@ -11,7 +12,7 @@ const levelColors = {
   expert: "bg-orange-100 text-orange-700 border-orange-200"
 };
 
-export default function ExerciseCard({ exercise, progress, onClick, delay = 0 }) {
+export default function ExerciseCard({ exercise, progress, onClick, onEdit, delay = 0 }) {
   const isCompleted = progress && progress.completed;
 
   return (
@@ -29,11 +30,26 @@ export default function ExerciseCard({ exercise, progress, onClick, delay = 0 })
             <Badge className={`${levelColors[exercise.level]} border`}>
               {exercise.level}
             </Badge>
-            {isCompleted ? (
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
-            ) : (
-              <Circle className="w-5 h-5 text-slate-300" />
-            )}
+            <div className="flex items-center gap-2">
+              {onEdit && (
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onEdit(exercise);
+                  }}
+                  className="h-8 w-8"
+                >
+                  <Edit className="w-4 h-4 text-slate-500" />
+                </Button>
+              )}
+              {isCompleted ? (
+                <CheckCircle2 className="w-5 h-5 text-green-500" />
+              ) : (
+                <Circle className="w-5 h-5 text-slate-300" />
+              )}
+            </div>
           </div>
           <CardTitle className="text-lg">{exercise.title}</CardTitle>
         </CardHeader>

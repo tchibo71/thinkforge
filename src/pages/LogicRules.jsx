@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Target, Sparkles } from "lucide-react";
+import { Target, Sparkles, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
@@ -9,11 +9,15 @@ import { motion } from "framer-motion";
 import ExerciseCard from "../components/ExerciseCard";
 import ExerciseModal from "../components/ExerciseModal";
 import GenerateExerciseDialog from "../components/GenerateExerciseDialog";
+import BulkGenerateDialog from "../components/BulkGenerateDialog";
+import EditExerciseDialog from "../components/EditExerciseDialog";
 
 export default function LogicRules() {
   const [selectedLevel, setSelectedLevel] = useState("beginner");
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
+  const [showBulkDialog, setShowBulkDialog] = useState(false);
+  const [editingExercise, setEditingExercise] = useState(null);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -49,9 +53,13 @@ export default function LogicRules() {
             <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
               <Target className="w-7 h-7 text-white" />
             </div>
-            <div>
+            <div className="flex-1">
               <h1 className="text-3xl md:text-4xl font-bold text-slate-900">Logic Rules Application</h1>
               <p className="text-slate-600">Apply logical reasoning to real-world content</p>
+            </div>
+            <div className="text-right">
+              <p className="text-2xl font-bold text-blue-600">{exercises.length}</p>
+              <p className="text-sm text-slate-600">Total exercises</p>
             </div>
           </div>
         </motion.div>
@@ -74,13 +82,23 @@ export default function LogicRules() {
             </TabsList>
           </Tabs>
 
-          <Button 
-            onClick={() => setShowGenerateDialog(true)}
-            className="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white shadow-lg w-full md:w-auto"
-          >
-            <Sparkles className="w-4 h-4 mr-2" />
-            Generate New Exercise
-          </Button>
+          <div className="flex gap-2 w-full md:w-auto">
+            <Button 
+              onClick={() => setShowBulkDialog(true)}
+              variant="outline"
+              className="flex-1 md:flex-none border-blue-300 text-blue-700 hover:bg-blue-50"
+            >
+              <Zap className="w-4 h-4 mr-2" />
+              Bulk Generate
+            </Button>
+            <Button 
+              onClick={() => setShowGenerateDialog(true)}
+              className="flex-1 md:flex-none bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white shadow-lg"
+            >
+              <Sparkles className="w-4 h-4 mr-2" />
+              Generate One
+            </Button>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -90,6 +108,7 @@ export default function LogicRules() {
               exercise={exercise}
               progress={getExerciseProgress(exercise.id)}
               onClick={() => setSelectedExercise(exercise)}
+              onEdit={setEditingExercise}
               delay={index * 0.1}
             />
           ))}
@@ -103,13 +122,22 @@ export default function LogicRules() {
           >
             <Target className="w-16 h-16 mx-auto text-slate-300 mb-4" />
             <p className="text-slate-600 text-lg mb-4">No exercises yet for this level</p>
-            <Button 
-              onClick={() => setShowGenerateDialog(true)}
-              className="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white"
-            >
-              <Sparkles className="w-4 h-4 mr-2" />
-              Generate Your First Exercise
-            </Button>
+            <div className="flex gap-3 justify-center">
+              <Button 
+                onClick={() => setShowBulkDialog(true)}
+                variant="outline"
+              >
+                <Zap className="w-4 h-4 mr-2" />
+                Bulk Generate All Levels
+              </Button>
+              <Button 
+                onClick={() => setShowGenerateDialog(true)}
+                className="bg-gradient-to-r from-blue-500 to-cyan-600 hover:from-blue-600 hover:to-cyan-700 text-white"
+              >
+                <Sparkles className="w-4 h-4 mr-2" />
+                Generate One Exercise
+              </Button>
+            </div>
           </motion.div>
         )}
 
@@ -127,6 +155,20 @@ export default function LogicRules() {
             type="logic_rules"
             level={selectedLevel}
             onClose={() => setShowGenerateDialog(false)}
+          />
+        )}
+
+        {showBulkDialog && (
+          <BulkGenerateDialog
+            type="logic_rules"
+            onClose={() => setShowBulkDialog(false)}
+          />
+        )}
+
+        {editingExercise && (
+          <EditExerciseDialog
+            exercise={editingExercise}
+            onClose={() => setEditingExercise(null)}
           />
         )}
       </div>
