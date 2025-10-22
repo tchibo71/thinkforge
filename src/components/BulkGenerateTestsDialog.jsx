@@ -53,77 +53,66 @@ export default function BulkGenerateTestsDialog({ type, onClose }) {
               expert: 'expert-level questions with maximum complexity'
             };
 
-            const questionTypes = [
-              { type: 'multiple_choice', count: Math.floor(questionCount * 0.5) },
-              { type: 'true_false', count: Math.floor(questionCount * 0.3) },
-              { type: 'essay', count: Math.floor(questionCount * 0.2) }
-            ];
+            const mcCount = Math.floor(questionCount * 0.5);
+            const tfCount = Math.floor(questionCount * 0.3);
+            const essayCount = Math.floor(questionCount * 0.2);
 
-            const questions = [];
-
-            for (const qt of questionTypes) {
-              const batches = Math.ceil(qt.count / 10);
-              
-              for (let batch = 0; batch < batches; batch++) {
-                const batchSize = Math.min(10, qt.count - (batch * 10));
-                
-                const prompt = `Generate ${batchSize} ${qt.type.replace('_', ' ')} questions for a ${level}-level ${typeLabel} test.
+            const prompt = `Generate a comprehensive ${level}-level ${typeLabel} test with exactly ${questionCount} questions.
 
 Level Guidance: ${levelGuidance[level]}
 
-Question Requirements:
-- Each question should test critical thinking and ${typeLabel.toLowerCase()} skills
-- Questions should be unique and cover different aspects
-- ${qt.type === 'multiple_choice' ? 'Provide 4 options with one correct answer' : 
-   qt.type === 'true_false' ? 'Create statements that can be definitively true or false' :
-   'Create open-ended questions requiring detailed analysis'}
-- Include comprehensive explanations for all answers
-- Points: ${qt.type === 'essay' ? '10 points' : '1 point'}
+Question Distribution:
+- ${mcCount} multiple choice questions (1 point each, no partial credit)
+- ${tfCount} true/false questions (1 point each, no partial credit)
+- ${essayCount} essay questions (10 points each, partial credit allowed)
 
-Return as JSON array:
-[
-  {
-    "question_text": "...",
-    "options": ${qt.type === 'multiple_choice' ? '["A) ...", "B) ...", "C) ...", "D) ..."]' : 
-               qt.type === 'true_false' ? '["True", "False"]' : '[]'},
-    "correct_answer": "...",
-    "explanation": "...",
-    "points": ${qt.type === 'essay' ? 10 : 1}
-  }
-]`;
+Requirements:
+- Questions must test critical thinking and ${typeLabel.toLowerCase()} skills
+- Each question should be unique and cover different aspects
+- Multiple choice: Provide 4 options labeled A), B), C), D) with ONE correct answer
+- True/False: Create clear statements that are definitively true or false
+- Essay: Create open-ended questions requiring detailed analysis
+- Include comprehensive explanations for ALL answers
 
-                const generated = await base44.integrations.Core.InvokeLLM({
-                  prompt,
-                  response_json_schema: {
-                    type: "object",
-                    properties: {
-                      questions: {
-                        type: "array",
-                        items: {
-                          type: "object",
-                          properties: {
-                            question_text: { type: "string" },
-                            options: { type: "array", items: { type: "string" } },
-                            correct_answer: { type: "string" },
-                            explanation: { type: "string" },
-                            points: { type: "number" }
-                          }
-                        }
+Return as JSON with this EXACT structure:
+{
+  "questions": [
+    {
+      "question_type": "multiple_choice" | "true_false" | "essay",
+      "question_text": "...",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."] or ["True", "False"] or [],
+      "correct_answer": "...",
+      "explanation": "...",
+      "points": 1 or 10
+    }
+  ]
+}`;
+
+            const generated = await base44.integrations.Core.InvokeLLM({
+              prompt,
+              response_json_schema: {
+                type: "object",
+                properties: {
+                  questions: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        question_type: { type: "string" },
+                        question_text: { type: "string" },
+                        options: { type: "array", items: { type: "string" } },
+                        correct_answer: { type: "string" },
+                        explanation: { type: "string" },
+                        points: { type: "number" }
                       }
                     }
                   }
-                });
-
-                const batchQuestions = generated.questions.map(q => ({
-                  ...q,
-                  question_type: qt.type
-                }));
-
-                questions.push(...batchQuestions);
+                }
               }
-            }
+            });
 
-            const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
+            const questions = generated.questions || [];
+            const totalPoints = questions.reduce((sum, q) => sum + (q.points || 0), 0);
 
             await base44.entities.Test.create({
               title: `${typeLabel} - ${level.charAt(0).toUpperCase() + level.slice(1)} Level Exam ${testNum}`,
@@ -140,19 +129,21 @@ Return as JSON array:
 
           } catch (error) {
             console.error(`Error generating test ${testNum} for ${level}:`, error);
-            setErrors(prev => [...prev, `Failed to generate ${level} test ${testNum}`]);
+            setErrors(prev => [...prev, `Failed to generate ${level} test ${testNum}: ${error.message}`]);
           }
         }
       }
 
       queryClient.invalidateQueries({ queryKey: ['tests'] });
       
-      await new Promise(resolve => setTimeout(resolve, 2000));
-      onClose();
+      if (errors.length === 0) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        onClose();
+      }
 
     } catch (error) {
       console.error("Error in bulk generation:", error);
-      setErrors(prev => [...prev, "Critical error in generation process"]);
+      setErrors(prev => [...prev, `Critical error: ${error.message}`]);
     }
     
     setIsGenerating(false);
@@ -228,7 +219,7 @@ Return as JSON array:
             </div>
 
             {errors.length > 0 && (
-              <div className="space-y-2">
+              <div className="space-y-2 max-h-40 overflow-y-auto">
                 {errors.map((error, i) => (
                   <div key={i} className="flex items-start gap-2 p-3 bg-red-50 text-red-700 rounded-lg text-sm">
                     <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
@@ -239,8 +230,14 @@ Return as JSON array:
             )}
 
             <p className="text-sm text-slate-500 text-center">
-              Please don't close this window. This process may take 10-15 minutes.
+              {errors.length > 0 ? 'Some tests failed. Check errors above.' : 'Please wait, this takes a few minutes...'}
             </p>
+
+            {!isGenerating && errors.length > 0 && (
+              <Button onClick={onClose} className="w-full">
+                Close
+              </Button>
+            )}
           </div>
         )}
       </DialogContent>

@@ -35,78 +35,67 @@ export default function GenerateTestDialog({ type, onClose }) {
         expert: 'expert-level questions with maximum complexity'
       };
 
-      const questionTypes = [
-        { type: 'multiple_choice', count: Math.floor(questionCount * 0.5) },
-        { type: 'true_false', count: Math.floor(questionCount * 0.3) },
-        { type: 'essay', count: Math.floor(questionCount * 0.2) }
-      ];
+      const mcCount = Math.floor(questionCount * 0.5);
+      const tfCount = Math.floor(questionCount * 0.3);
+      const essayCount = Math.floor(questionCount * 0.2);
 
-      const totalQuestions = questionTypes.reduce((sum, qt) => sum + qt.count, 0);
-      const questions = [];
-
-      for (const qt of questionTypes) {
-        const batches = Math.ceil(qt.count / 10);
-        
-        for (let batch = 0; batch < batches; batch++) {
-          const batchSize = Math.min(10, qt.count - (batch * 10));
-          
-          const prompt = `Generate ${batchSize} ${qt.type.replace('_', ' ')} questions for a ${level}-level ${typeLabel} test.
+      // Generate all questions in one call for speed
+      const prompt = `Generate a comprehensive ${level}-level ${typeLabel} test with exactly ${questionCount} questions.
 
 Level Guidance: ${levelGuidance[level]}
 
-Question Requirements:
-- Each question should test critical thinking and ${typeLabel.toLowerCase()} skills
-- Questions should be unique and cover different aspects
-- ${qt.type === 'multiple_choice' ? 'Provide 4 options (A, B, C, D) with one correct answer' : 
-   qt.type === 'true_false' ? 'Create statements that can be definitively true or false' :
-   'Create open-ended questions requiring detailed analysis'}
-- Include comprehensive explanations for all answers
-- Points: ${qt.type === 'essay' ? '10 points (partial credit possible)' : '1 point (no partial credit)'}
+Question Distribution:
+- ${mcCount} multiple choice questions (1 point each, no partial credit)
+- ${tfCount} true/false questions (1 point each, no partial credit)
+- ${essayCount} essay questions (10 points each, partial credit allowed)
 
-Return as JSON array:
-[
-  {
-    "question_text": "...",
-    "options": ${qt.type === 'multiple_choice' ? '["A) ...", "B) ...", "C) ...", "D) ..."]' : 
-               qt.type === 'true_false' ? '["True", "False"]' : '[]'},
-    "correct_answer": "...",
-    "explanation": "... (detailed explanation of why the answer is correct and why wrong answers are wrong)",
-    "points": ${qt.type === 'essay' ? 10 : 1}
-  }
-]`;
+Requirements:
+- Questions must test critical thinking and ${typeLabel.toLowerCase()} skills
+- Each question should be unique and cover different aspects
+- Multiple choice: Provide 4 options labeled A), B), C), D) with ONE correct answer
+- True/False: Create clear statements that are definitively true or false
+- Essay: Create open-ended questions requiring detailed analysis
+- Include comprehensive explanations for ALL answers
 
-          const generated = await base44.integrations.Core.InvokeLLM({
-            prompt,
-            response_json_schema: {
-              type: "object",
-              properties: {
-                questions: {
-                  type: "array",
-                  items: {
-                    type: "object",
-                    properties: {
-                      question_text: { type: "string" },
-                      options: { type: "array", items: { type: "string" } },
-                      correct_answer: { type: "string" },
-                      explanation: { type: "string" },
-                      points: { type: "number" }
-                    }
-                  }
+Return as JSON with this EXACT structure:
+{
+  "questions": [
+    {
+      "question_type": "multiple_choice" | "true_false" | "essay",
+      "question_text": "...",
+      "options": ["A) ...", "B) ...", "C) ...", "D) ..."] or ["True", "False"] or [],
+      "correct_answer": "...",
+      "explanation": "...",
+      "points": 1 or 10
+    }
+  ]
+}`;
+
+      const generated = await base44.integrations.Core.InvokeLLM({
+        prompt,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            questions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  question_type: { type: "string" },
+                  question_text: { type: "string" },
+                  options: { type: "array", items: { type: "string" } },
+                  correct_answer: { type: "string" },
+                  explanation: { type: "string" },
+                  points: { type: "number" }
                 }
               }
             }
-          });
-
-          const batchQuestions = generated.questions.map(q => ({
-            ...q,
-            question_type: qt.type
-          }));
-
-          questions.push(...batchQuestions);
+          }
         }
-      }
+      });
 
-      const totalPoints = questions.reduce((sum, q) => sum + q.points, 0);
+      const questions = generated.questions || [];
+      const totalPoints = questions.reduce((sum, q) => sum + (q.points || 0), 0);
 
       await base44.entities.Test.create({
         title: `${typeLabel} - ${level.charAt(0).toUpperCase() + level.slice(1)} Level Exam`,
@@ -121,6 +110,7 @@ Return as JSON array:
       onClose();
     } catch (error) {
       console.error("Error generating test:", error);
+      alert("Error generating test. Please try again.");
     }
     setIsGenerating(false);
   };
@@ -185,12 +175,12 @@ Return as JSON array:
             <p>• Level: {level}</p>
             <p>• Questions: {questionCount}</p>
             <p>• Time: {timeLimit} minutes</p>
-            <p>• Points: ~{Math.floor(questionCount * 0.7) + Math.floor(questionCount * 0.2) * 10} total</p>
+            <p>• Estimated points: ~{Math.floor(questionCount * 0.7) + Math.floor(questionCount * 0.2) * 10}</p>
           </div>
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={isGenerating}>
             Cancel
           </Button>
           <Button 
