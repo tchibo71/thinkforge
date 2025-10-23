@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { GraduationCap, Lock, Unlock, CheckCircle, Sparkles, Loader2 } from "lucide-react";
+import { GraduationCap, Lock, Unlock, CheckCircle, Sparkles, Loader2, Trash2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,8 @@ import GenerateCourseDialog from "../components/GenerateCourseDialog";
 export default function Courses() {
   const [user, setUser] = useState(null);
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -44,6 +46,29 @@ export default function Courses() {
     enabled: !!user,
     initialData: [],
   });
+
+  const deleteAllCourses = async () => {
+    if (!window.confirm('Delete ALL courses and lessons? This cannot be undone!')) return;
+    
+    setIsDeleting(true);
+    try {
+      // Delete all lessons first
+      for (const lesson of lessons) {
+        await base44.entities.Lesson.delete(lesson.id);
+      }
+      
+      // Delete all courses
+      for (const course of courses) {
+        await base44.entities.Course.delete(course.id);
+      }
+
+      queryClient.invalidateQueries({ queryKey: ['courses'] });
+      queryClient.invalidateQueries({ queryKey: ['lessons'] });
+    } catch (error) {
+      console.error("Error deleting courses:", error);
+    }
+    setIsDeleting(false);
+  };
 
   const hasAccess = (courseId) => {
     return subscriptions.some(sub => sub.course_id === courseId && sub.is_active);
@@ -91,13 +116,32 @@ export default function Courses() {
               </div>
             </div>
             {user?.role === 'admin' && (
-              <Button
-                onClick={() => setShowGenerateDialog(true)}
-                className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white"
-              >
-                <Sparkles className="w-4 h-4 mr-2" />
-                Generate Course
-              </Button>
+              <div className="flex gap-2">
+                <Button
+                  onClick={deleteAllCourses}
+                  disabled={isDeleting}
+                  variant="destructive"
+                >
+                  {isDeleting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-4 h-4 mr-2" />
+                      Delete All
+                    </>
+                  )}
+                </Button>
+                <Button
+                  onClick={() => setShowGenerateDialog(true)}
+                  className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Build Course
+                </Button>
+              </div>
             )}
           </div>
         </motion.div>
@@ -185,9 +229,9 @@ export default function Courses() {
           >
             <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-xl p-12 max-w-2xl mx-auto">
               <GraduationCap className="w-20 h-20 mx-auto text-indigo-300 mb-6" />
-              <h2 className="text-2xl font-bold text-slate-900 mb-3">No Logic Course Available Yet</h2>
+              <h2 className="text-2xl font-bold text-slate-900 mb-3">No Logic Course Available</h2>
               <p className="text-slate-600 text-lg mb-6">
-                The university-level logic course needs to be generated first.
+                Click "Build Course" to create the comprehensive 40-lesson logic course.
               </p>
               {user?.role === 'admin' ? (
                 <Button 
@@ -196,10 +240,10 @@ export default function Courses() {
                   className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white"
                 >
                   <Sparkles className="w-5 h-5 mr-2" />
-                  Generate Logic Course Now
+                  Build Logic Course Now
                 </Button>
               ) : (
-                <p className="text-slate-500">Please contact an administrator to generate the course.</p>
+                <p className="text-slate-500">Please contact an administrator to create the course.</p>
               )}
             </div>
           </motion.div>
