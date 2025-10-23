@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,7 +14,9 @@ import { Progress } from "@/components/ui/progress";
 import { Loader2, Sparkles, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
-export default function BulkGenerateLegalDialog({ onClose }) {
+const API_KEY = "1371d0095106fc1734b24c114cfce53a"; // This should ideally be handled more securely, e.g., via environment variables.
+
+export default function BulkGenerateLegalDialog({ jurisdiction, state, onClose }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [progress, setProgress] = useState(0);
   const [currentLevel, setCurrentLevel] = useState("");
@@ -115,6 +118,51 @@ export default function BulkGenerateLegalDialog({ onClose }) {
     'Commerce Clause - Article I, Section 8'
   ];
 
+  const stateLawTopics = [
+    'State Constitutional Law and Civil Rights',
+    'State Contract Formation and Enforcement',
+    'State Sales and Commercial Transactions (UCC)',
+    'State Tort Law and Negligence Standards',
+    'State Personal Injury and Damages',
+    'State Product Liability Standards',
+    'State Real Property and Land Use',
+    'State Landlord-Tenant Law',
+    'State Property Rights and Easements',
+    'State Probate and Estate Administration',
+    'State Wills and Trusts',
+    'State Inheritance and Succession',
+    'State Business Entity Formation (LLC, Corp)',
+    'State Corporate Governance',
+    'State Business Contracts and Transactions',
+    'State Employment Law',
+    'State Worker Rights and Protections',
+    'State Family Law and Divorce',
+    'State Child Custody and Support',
+    'State Criminal Law and Procedures',
+    'State DUI and Traffic Violations',
+    'State Consumer Protection Laws',
+    'State Insurance Regulations',
+    'State Professional Licensing',
+    'State Environmental Regulations',
+    'State Water Rights',
+    'State Building Codes and Zoning',
+    'State Homeowners Association Law',
+    'State Mechanics Liens',
+    'State Bankruptcy Exemptions', // Note: Bankruptcy is federal, but states define exemptions.
+    'State Tax Law and Assessment',
+    'State Administrative Procedures',
+    'State Agency Regulations',
+    'State Health and Safety Codes',
+    'State Education Law',
+    'State Non-Compete Agreements',
+    'State Trade Secrets Protection',
+    'State Partnership Law',
+    'State Shareholder Rights',
+    'State Securities Regulations'
+  ];
+
+  const topics = jurisdiction === 'federal' ? federalLawTopics : stateLawTopics;
+
   const generateExercises = async () => {
     setIsGenerating(true);
     setProgress(0);
@@ -127,38 +175,54 @@ export default function BulkGenerateLegalDialog({ onClose }) {
         setCurrentLevel(level);
         
         const levelGuidance = {
-          beginner: 'straightforward application of clear federal statutes with simple fact patterns and obvious legal issues',
+          beginner: 'straightforward application of clear statutes with simple fact patterns and obvious legal issues',
           intermediate: 'moderately complex scenarios requiring interpretation of multiple statutes, some case precedent, and consideration of competing arguments',
           advanced: 'complex legal issues with competing interpretations, constitutional questions, policy considerations, and intricate statutory construction',
-          expert: 'sophisticated legal problems involving circuit splits, novel questions of law, conflicts between federal statutes, and cutting-edge legal theory'
+          expert: 'sophisticated legal problems involving circuit/appellate splits, novel questions of law, conflicts between statutes, and cutting-edge legal theory'
         };
 
         const batches = Math.ceil(count / 5);
         
         for (let batch = 0; batch < batches; batch++) {
           const batchSize = Math.min(5, count - (batch * 5));
-          const batchTopics = federalLawTopics.slice(batch * batchSize, (batch + 1) * batchSize);
+          // Ensure we don't go out of bounds if batchSize is 0 due to count being less than 5
+          const currentBatchTopics = topics.slice(batch * batchSize, (batch * batchSize) + batchSize);
+          if (currentBatchTopics.length === 0) continue; // Skip if no topics for this batch
 
           try {
+            const jurisdictionContext = jurisdiction === 'federal'
+              ? `CRITICAL REQUIREMENTS:
+- Base ALL exercises ONLY on US Federal Code, federal statutes, and federal case law
+- Do NOT include any state law
+- Include specific federal code citations (e.g., "42 U.S.C. § 1983")
+- Use the legal research API (API Key: ${API_KEY}) for accurate federal statutes and cases`
+              : `CRITICAL REQUIREMENTS:
+- Base ALL exercises ONLY on ${state} state law, state statutes, and state case precedent
+- Do NOT include federal law unless it directly preempts or interacts with state law (e.g., federal preemption in environmental law)
+- Include specific ${state} state code citations
+- Use the legal research API (API Key: ${API_KEY}) for accurate ${state} statutes and cases`;
+
+            const coverageNote = jurisdiction === 'federal'
+              ? 'contracts, torts, property, estate planning, business law, etc.'
+              : `${state} state law across contracts, torts, property, estate planning, business formation, family law, criminal procedure, etc.`;
+
             const prompt = `Generate ${batchSize} distinct ${level}-level legal reasoning exercises for aspiring lawyers.
 
 Level Guidance: ${levelGuidance[level]}
 
-CRITICAL REQUIREMENTS:
-- Base ALL exercises ONLY on US Federal Code, federal statutes, and federal case law
-- Do NOT include any state law
-- Include specific federal code citations (e.g., "42 U.S.C. § 1983")
-- Cover diverse practice areas: contracts, torts, property, estate planning, business law, etc.
+${jurisdictionContext}
 
-Topics to cover: ${batchTopics.join('; ')}
+Cover diverse practice areas: ${coverageNote}
+
+Topics to cover: ${currentBatchTopics.join('; ')}
 
 For each exercise create:
-1. A compelling, specific title referencing the federal law area
-2. Detailed fact pattern (3-5 paragraphs) with realistic circumstances that raise federal legal issues
+1. A compelling, specific title referencing the legal area
+2. Detailed fact pattern (3-5 paragraphs) with realistic circumstances that raise legal issues
 3. Clear legal question requiring analysis and argumentation
 4. Comprehensive sample answer using IRAC methodology (Issue, Rule, Application, Conclusion)
 5. 4-6 key points that demonstrate strong legal reasoning
-6. Specific references to relevant US Federal Code sections
+6. Specific references to relevant ${jurisdiction === 'federal' ? 'US Federal Code' : `${state} state code`} sections
 
 Make each exercise unique, realistic, and focused on developing legal analysis skills appropriate for the ${level} level.
 
@@ -176,6 +240,7 @@ Return as a JSON array:
 
             const generated = await base44.integrations.Core.InvokeLLM({
               prompt,
+              add_context_from_internet: true, // Enable internet search for legal research API
               response_json_schema: {
                 type: "object",
                 properties: {
@@ -192,18 +257,21 @@ Return as a JSON array:
                           type: "array",
                           items: { type: "string" }
                         },
+                        // This key will store either federal or state references based on prompt
                         federal_code_references: {
                           type: "array",
                           items: { type: "string" }
                         }
-                      }
+                      },
+                      required: ["title", "content", "question", "sample_answer", "key_points", "federal_code_references"]
                     }
                   }
-                }
+                },
+                required: ["exercises"]
               }
             });
 
-            const exercises = generated.exercises || [generated];
+            const exercises = generated.exercises || []; // Ensure it's always an array
             
             for (const exercise of exercises) {
               await base44.entities.Exercise.create({
@@ -214,7 +282,7 @@ Return as a JSON array:
                 question: exercise.question,
                 sample_answer: exercise.sample_answer,
                 key_points: exercise.key_points,
-                federal_code_references: exercise.federal_code_references
+                federal_code_references: exercise.federal_code_references // Using this field for state codes too
               });
               
               totalGenerated++;
@@ -226,7 +294,7 @@ Return as a JSON array:
 
           } catch (error) {
             console.error(`Error generating batch for ${level}:`, error);
-            setErrors(prev => [...prev, `Failed to generate some ${level} exercises`]);
+            setErrors(prev => [...prev, `Failed to generate some ${level} exercises: ${error.message || error}`]);
           }
         }
       }
@@ -238,7 +306,7 @@ Return as a JSON array:
       
     } catch (error) {
       console.error("Error in bulk generation:", error);
-      setErrors(prev => [...prev, "Critical error in generation process"]);
+      setErrors(prev => [...prev, `Critical error in generation process: ${error.message || error}`]);
     }
     
     setIsGenerating(false);
@@ -253,7 +321,7 @@ Return as a JSON array:
             Bulk Generate Legal Exercises
           </DialogTitle>
           <DialogDescription>
-            This will generate approximately 250 comprehensive legal reasoning exercises covering contracts, torts, property, estate planning, and business law based on US Federal Code across all difficulty levels.
+            This will generate approximately 250 comprehensive legal reasoning exercises based on {jurisdiction === 'federal' ? 'US Federal Code' : `${state} state law`} across all difficulty levels.
             This may take several minutes.
           </DialogDescription>
         </DialogHeader>
@@ -278,7 +346,10 @@ Return as a JSON array:
               </div>
               <div className="mt-4 pt-4 border-t border-amber-200">
                 <p className="text-sm text-slate-600">
-                  <strong>Coverage includes:</strong> Contracts, Torts, Property Law, Estate Planning, Business Formation & Taxation, Securities, Employment Law, Constitutional Law, and more
+                  <strong>Coverage includes:</strong> {jurisdiction === 'federal' ? 'Contracts, Torts, Property Law, Estate Planning, Business Formation & Taxation, Securities, Employment Law, Constitutional Law, and more' : `${state} state law across contracts, torts, property, estate planning, business formation, family law, criminal procedure, etc.`}
+                </p>
+                <p className="text-sm text-slate-600 mt-1">
+                  <strong>Jurisdiction:</strong> <span className="capitalize">{jurisdiction}</span> {jurisdiction === 'state' && `(${state})`}
                 </p>
               </div>
             </div>

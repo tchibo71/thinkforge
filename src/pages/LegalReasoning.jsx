@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Scale, Sparkles, Zap } from "lucide-react";
+import { Scale, Sparkles, Zap, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
 import { motion } from "framer-motion";
 
 import ExerciseCard from "../components/ExerciseCard";
@@ -12,6 +14,17 @@ import GenerateLegalExerciseDialog from "../components/GenerateLegalExerciseDial
 import BulkGenerateLegalDialog from "../components/BulkGenerateLegalDialog";
 import EditExerciseDialog from "../components/EditExerciseDialog";
 
+const US_STATES = [
+  "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut", 
+  "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", 
+  "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", 
+  "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", 
+  "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Ohio", 
+  "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina", "South Dakota", 
+  "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington", "West Virginia", 
+  "Wisconsin", "Wyoming"
+];
+
 export default function LegalReasoning() {
   const [selectedLevel, setSelectedLevel] = useState("beginner");
   const [selectedExercise, setSelectedExercise] = useState(null);
@@ -19,10 +32,23 @@ export default function LegalReasoning() {
   const [showBulkDialog, setShowBulkDialog] = useState(false);
   const [editingExercise, setEditingExercise] = useState(null);
   const [user, setUser] = useState(null);
+  const [jurisdiction, setJurisdiction] = useState(() => {
+    return localStorage.getItem('legal_jurisdiction') || 'federal';
+  });
+  const [selectedState, setSelectedState] = useState(() => {
+    return localStorage.getItem('legal_selected_state') || 'California';
+  });
 
   useEffect(() => {
     base44.auth.me().then(setUser);
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem('legal_jurisdiction', jurisdiction);
+    if (jurisdiction === 'state') {
+      localStorage.setItem('legal_selected_state', selectedState);
+    }
+  }, [jurisdiction, selectedState]);
 
   const { data: exercises = [], isLoading } = useQuery({
     queryKey: ['exercises', 'legal_reasoning'],
@@ -55,7 +81,7 @@ export default function LegalReasoning() {
             </div>
             <div className="flex-1">
               <h1 className="text-3xl md:text-4xl font-bold text-slate-900">Legal Reasoning & Arguments</h1>
-              <p className="text-slate-600">Master legal thinking based on US Federal Code</p>
+              <p className="text-slate-600">Master legal thinking with US Federal or State Law</p>
             </div>
             <div className="text-right">
               <p className="text-2xl font-bold text-amber-600">{exercises.length}</p>
@@ -63,6 +89,47 @@ export default function LegalReasoning() {
             </div>
           </div>
         </motion.div>
+
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-lg p-6 mb-8 border border-amber-200">
+          <div className="flex items-center gap-2 mb-4">
+            <MapPin className="w-5 h-5 text-amber-600" />
+            <h3 className="font-semibold text-slate-900">Legal Jurisdiction Settings</h3>
+          </div>
+          <div className="grid md:grid-cols-2 gap-4">
+            <div>
+              <Label htmlFor="jurisdiction" className="text-sm font-medium mb-2 block">Jurisdiction Type</Label>
+              <Select value={jurisdiction} onValueChange={setJurisdiction}>
+                <SelectTrigger id="jurisdiction" className="bg-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="federal">US Federal Law Only</SelectItem>
+                  <SelectItem value="state">State-Specific Law</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {jurisdiction === 'state' && (
+              <div>
+                <Label htmlFor="state" className="text-sm font-medium mb-2 block">Select State</Label>
+                <Select value={selectedState} onValueChange={setSelectedState}>
+                  <SelectTrigger id="state" className="bg-white">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="max-h-[300px]">
+                    {US_STATES.map(state => (
+                      <SelectItem key={state} value={state}>{state}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+          <p className="text-sm text-slate-600 mt-3">
+            {jurisdiction === 'federal' 
+              ? 'All generated exercises will focus on US Federal Code and federal case law.'
+              : `All generated exercises will focus on ${selectedState} state law, statutes, and case precedent.`}
+          </p>
+        </div>
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <Tabs value={selectedLevel} onValueChange={setSelectedLevel} className="w-full md:w-auto">
@@ -153,12 +220,16 @@ export default function LegalReasoning() {
         {showGenerateDialog && (
           <GenerateLegalExerciseDialog
             level={selectedLevel}
+            jurisdiction={jurisdiction}
+            state={selectedState}
             onClose={() => setShowGenerateDialog(false)}
           />
         )}
 
         {showBulkDialog && (
           <BulkGenerateLegalDialog
+            jurisdiction={jurisdiction}
+            state={selectedState}
             onClose={() => setShowBulkDialog(false)}
           />
         )}
