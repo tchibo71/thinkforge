@@ -11,14 +11,20 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Send, CheckCircle2, BookOpen } from "lucide-react";
-import { motion } from "framer-motion";
+import { Loader2, Send, CheckCircle2, BookOpen, MessageSquare, Sparkles } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function LegalExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(progress?.ai_feedback || null);
   const [score, setScore] = useState(progress?.score || null);
+  const [showArgumentSection, setShowArgumentSection] = useState(false);
+  const [counterArgument, setCounterArgument] = useState("");
+  const [isDebating, setIsDebating] = useState(false);
+  const [debateHistory, setDebateHistory] = useState([]);
+  const [finalScore, setFinalScore] = useState(null);
   const queryClient = useQueryClient();
 
   const submitAnswer = async () => {
@@ -99,11 +105,89 @@ Return your response as JSON:
     setIsSubmitting(false);
   };
 
+  const submitCounterArgument = async () => {
+    if (!counterArgument.trim()) return;
+
+    setIsDebating(true);
+    try {
+      const debatePrompt = `You are an expert legal educator engaged in a Socratic dialogue with a law student about their legal reasoning.
+
+Original Exercise:
+${exercise.title}
+
+Original Student Answer:
+${answer}
+
+Your Initial Feedback & Score (${score}/100):
+${feedback}
+
+Student's Counter-Argument:
+${counterArgument}
+
+The student is challenging your evaluation. Please:
+1. Carefully consider their counter-argument
+2. Acknowledge any valid points they make
+3. Explain whether their argument changes your assessment
+4. If their counter-argument demonstrates deeper legal understanding you initially missed, adjust the score upward (maximum increase: 15 points)
+5. If their counter-argument reveals fundamental misunderstandings, explain why and maintain or lower the score
+6. Provide a thoughtful, educational response that continues the legal dialogue
+
+Consider:
+- Did they cite additional relevant law or precedent?
+- Did they identify flaws in your reasoning?
+- Did they demonstrate deeper understanding than initially shown?
+- Are they making valid legal arguments or just defending a weak position?
+
+Return your response as JSON:
+{
+  "response": "<your thoughtful response to their counter-argument>",
+  "adjusted_score": <number 0-100, can be same or different from original>,
+  "score_justification": "<brief explanation of score adjustment or maintenance>"
+}`;
+
+      const aiResponse = await base44.integrations.Core.InvokeLLM({
+        prompt: debatePrompt,
+        response_json_schema: {
+          type: "object",
+          properties: {
+            response: { type: "string" },
+            adjusted_score: { type: "number" },
+            score_justification: { type: "string" }
+          }
+        }
+      });
+
+      const newDebateEntry = {
+        studentArgument: counterArgument,
+        aiResponse: aiResponse.response,
+        scoreChange: aiResponse.adjusted_score - score
+      };
+
+      setDebateHistory([...debateHistory, newDebateEntry]);
+      setFinalScore(aiResponse.adjusted_score);
+      setCounterArgument("");
+
+      // Update the progress record if score changed significantly
+      if (Math.abs(aiResponse.adjusted_score - score) >= 5) {
+        await base44.entities.UserProgress.update(progress.id, {
+          score: aiResponse.adjusted_score,
+          ai_feedback: feedback + "\n\n[After Counter-Argument]\n" + aiResponse.response
+        });
+        queryClient.invalidateQueries({ queryKey: ['userProgress'] });
+      }
+
+    } catch (error) {
+      console.error("Error in debate:", error);
+    }
+    setIsDebating(false);
+  };
+
   const isCompleted = progress?.completed || score !== null;
+  const displayScore = finalScore !== null ? finalScore : score;
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center gap-2 mb-2">
             <Badge className={
@@ -166,14 +250,34 @@ Conclusion: Draw your legal conclusion..."
           ) : (
             <div className="space-y-4">
               <div className="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
-                <div className="flex items-center gap-2 mb-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-600" />
-                  <h3 className="font-semibold text-green-900">Your Score: {score}%</h3>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <h3 className="font-semibold text-green-900">
+                      Your Score: {displayScore}%
+                      {finalScore !== null && finalScore !== score && (
+                        <span className={`ml-2 text-sm ${finalScore > score ? 'text-green-700' : 'text-red-700'}`}>
+                          ({finalScore > score ? '+' : ''}{finalScore - score} after debate)
+                        </span>
+                      )}
+                    </h3>
+                  </div>
+                  {!showArgumentSection && debateHistory.length === 0 && (
+                    <Button
+                      onClick={() => setShowArgumentSection(true)}
+                      variant="outline"
+                      size="sm"
+                      className="border-amber-300 text-amber-700 hover:bg-amber-50"
+                    >
+                      <MessageSquare className="w-4 h-4 mr-2" />
+                      Challenge This Evaluation
+                    </Button>
+                  )}
                 </div>
                 <div className="h-3 bg-green-200 rounded-full overflow-hidden">
                   <motion.div
                     initial={{ width: 0 }}
-                    animate={{ width: `${score}%` }}
+                    animate={{ width: `${displayScore}%` }}
                     transition={{ duration: 1, ease: "easeOut" }}
                     className="h-full bg-green-600"
                   />
@@ -193,6 +297,112 @@ Conclusion: Draw your legal conclusion..."
                   <p className="text-slate-700 whitespace-pre-wrap">{feedback}</p>
                 </div>
               </div>
+
+              <AnimatePresence>
+                {showArgumentSection && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                  >
+                    <Card className="border-2 border-amber-300 bg-gradient-to-br from-amber-50 to-orange-50">
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-lg">
+                          <MessageSquare className="w-5 h-5 text-amber-600" />
+                          Legal Debate: Challenge the AI's Evaluation
+                        </CardTitle>
+                        <p className="text-sm text-slate-600">
+                          Make a counter-argument if you believe the AI missed important legal points or misunderstood your reasoning. 
+                          A strong counter-argument with valid legal basis may improve your score.
+                        </p>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <Textarea
+                          value={counterArgument}
+                          onChange={(e) => setCounterArgument(e.target.value)}
+                          placeholder="Your counter-argument:
+- Cite specific statutes or case law the AI may have overlooked
+- Explain why your reasoning is legally sound
+- Point out any flaws in the AI's evaluation
+- Provide additional legal authority to support your position"
+                          className="min-h-[150px] bg-white"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <Button
+                            variant="outline"
+                            onClick={() => {
+                              setShowArgumentSection(false);
+                              setCounterArgument("");
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            onClick={submitCounterArgument}
+                            disabled={isDebating || !counterArgument.trim()}
+                            className="bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-700 hover:to-orange-800 text-white"
+                          >
+                            {isDebating ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                AI is considering...
+                              </>
+                            ) : (
+                              <>
+                                <Sparkles className="w-4 h-4 mr-2" />
+                                Submit Counter-Argument
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {debateHistory.length > 0 && (
+                <div className="space-y-4">
+                  <h3 className="font-semibold text-slate-900 flex items-center gap-2">
+                    <MessageSquare className="w-5 h-5" />
+                    Legal Debate Exchange
+                  </h3>
+                  {debateHistory.map((entry, index) => (
+                    <div key={index} className="space-y-3">
+                      <Card className="border-l-4 border-blue-500 bg-blue-50">
+                        <CardContent className="pt-4">
+                          <p className="text-sm font-semibold text-blue-900 mb-2">Your Counter-Argument:</p>
+                          <p className="text-slate-700 whitespace-pre-wrap">{entry.studentArgument}</p>
+                        </CardContent>
+                      </Card>
+                      <Card className="border-l-4 border-amber-500 bg-amber-50">
+                        <CardContent className="pt-4">
+                          <div className="flex items-center justify-between mb-2">
+                            <p className="text-sm font-semibold text-amber-900">AI Response:</p>
+                            {entry.scoreChange !== 0 && (
+                              <Badge className={entry.scoreChange > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}>
+                                {entry.scoreChange > 0 ? '+' : ''}{entry.scoreChange} points
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-slate-700 whitespace-pre-wrap">{entry.aiResponse}</p>
+                        </CardContent>
+                      </Card>
+                      {index === debateHistory.length - 1 && (
+                        <Button
+                          onClick={() => setShowArgumentSection(true)}
+                          variant="outline"
+                          size="sm"
+                          className="w-full border-amber-300 text-amber-700 hover:bg-amber-50"
+                        >
+                          <MessageSquare className="w-4 h-4 mr-2" />
+                          Continue the Debate
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
