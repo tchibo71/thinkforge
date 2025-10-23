@@ -1,10 +1,9 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale } from "lucide-react"; // Added Scale icon
+import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -44,7 +43,7 @@ export default function Dashboard() {
 
   const scenarioExercises = exercises.filter(e => e.type === 'scenario_analysis');
   const logicExercises = exercises.filter(e => e.type === 'logic_rules');
-  const legalExercises = exercises.filter(e => e.type === 'legal_reasoning'); // Added legalExercises filter
+  const legalExercises = exercises.filter(e => e.type === 'legal_reasoning');
 
   const scenarioProgress = progress.filter(p => {
     const ex = exercises.find(e => e.id === p.exercise_id);
@@ -56,7 +55,7 @@ export default function Dashboard() {
     return ex?.type === 'logic_rules';
   });
 
-  const legalProgress = progress.filter(p => { // Added legalProgress filter
+  const legalProgress = progress.filter(p => {
     const ex = exercises.find(e => e.id === p.exercise_id);
     return ex?.type === 'legal_reasoning';
   });
@@ -128,7 +127,7 @@ export default function Dashboard() {
           </motion.div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8"> {/* Changed to lg:grid-cols-3 */}
+        <div className="grid lg:grid-cols-3 gap-8">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
             <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
               <div className="bg-gradient-to-r from-purple-500 to-blue-600 p-6 text-white">
@@ -231,7 +230,6 @@ export default function Dashboard() {
             </Card>
           </motion.div>
 
-          {/* New Legal Reasoning Card */}
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 }}>
             <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
               <div className="bg-gradient-to-r from-amber-600 to-orange-700 p-6 text-white">

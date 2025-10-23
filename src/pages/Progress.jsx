@@ -1,8 +1,7 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, TrendingUp, Award, Calendar, Brain, Target, Scale } from "lucide-react"; // Added Scale
+import { BookOpen, TrendingUp, Award, Calendar, Brain, Target, Scale } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -244,8 +243,8 @@ export default function Progress() {
               })}
               {progress.length === 0 && (
                 <p className="text-center text-slate-500 py-8">No activity yet. Start practicing!</p>
-              )}
-            </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
