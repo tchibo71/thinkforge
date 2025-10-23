@@ -9,10 +9,8 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Loader2, Sparkles } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { Sparkles } from "lucide-react";
 
 export default function GenerateCourseDialog({ onClose }) {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -68,7 +66,6 @@ export default function GenerateCourseDialog({ onClose }) {
     setProgress(0);
 
     try {
-      // Create the course
       setCurrentStep("Creating course...");
       const course = await base44.entities.Course.create({
         title: "Comprehensive University Logic Course",
@@ -79,7 +76,6 @@ export default function GenerateCourseDialog({ onClose }) {
         free_lessons: 5
       });
 
-      // Generate each lesson
       for (let i = 0; i < courseOutline.length; i++) {
         setCurrentStep(`Generating lesson ${i + 1} of ${courseOutline.length}...`);
         setProgress(((i + 1) / courseOutline.length) * 100);
@@ -142,7 +138,7 @@ Return as JSON:
           title: lessonData.title,
           content: generated.content,
           exercises: generated.exercises,
-          is_free: i < 5 // First 5 lessons are free
+          is_free: i < 5
         });
 
         await new Promise(resolve => setTimeout(resolve, 500));
