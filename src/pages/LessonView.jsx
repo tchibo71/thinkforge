@@ -17,11 +17,10 @@ export default function LessonView() {
   const queryClient = useQueryClient();
   const [user, setUser] = useState(null);
   const [userNotes, setUserNotes] = useState("");
-  const [showExercises, setShowExercises] = useState(false);
   const [exerciseAnswers, setExerciseAnswers] = useState({});
 
   useEffect(() => {
-    base44.auth.me().then(setUser);
+    base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
   const { data: lesson } = useQuery({
@@ -33,19 +32,11 @@ export default function LessonView() {
     enabled: !!lessonId,
   });
 
-  const { data: course } = useQuery({
-    queryKey: ['course', lesson?.course_id],
-    queryFn: async () => {
-      const courses = await base44.entities.Course.filter({ id: lesson.course_id });
-      return courses[0];
-    },
-    enabled: !!lesson?.course_id,
-  });
-
   const { data: allLessons = [] } = useQuery({
     queryKey: ['lessons', lesson?.course_id],
     queryFn: () => base44.entities.Lesson.filter({ course_id: lesson.course_id }, 'lesson_number'),
     enabled: !!lesson?.course_id,
+    initialData: [],
   });
 
   const { data: progress } = useQuery({
@@ -110,7 +101,9 @@ export default function LessonView() {
   const nextLesson = currentIndex < allLessons.length - 1 ? allLessons[currentIndex + 1] : null;
   const prevLesson = currentIndex > 0 ? allLessons[currentIndex - 1] : null;
 
-  if (!lesson) return null;
+  if (!lesson) return <div className="min-h-screen flex items-center justify-center">
+    <p>Loading...</p>
+  </div>;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">

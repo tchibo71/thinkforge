@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { GraduationCap, Lock, Unlock, CheckCircle, Circle, ArrowLeft, CreditCard } from "lucide-react";
+import { GraduationCap, Lock, CheckCircle, Circle, ArrowLeft, CreditCard } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,7 @@ export default function CourseView() {
   const [isPurchasing, setIsPurchasing] = useState(false);
 
   useEffect(() => {
-    base44.auth.me().then(setUser);
+    base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
   const { data: course } = useQuery({
@@ -36,18 +36,21 @@ export default function CourseView() {
     queryKey: ['lessons', courseId],
     queryFn: () => base44.entities.Lesson.filter({ course_id: courseId }, 'lesson_number'),
     enabled: !!courseId,
+    initialData: [],
   });
 
   const { data: subscriptions = [] } = useQuery({
     queryKey: ['subscriptions', user?.email],
     queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email }) : [],
     enabled: !!user,
+    initialData: [],
   });
 
   const { data: lessonProgress = [] } = useQuery({
     queryKey: ['lessonProgress', user?.email],
     queryFn: () => user ? base44.entities.LessonProgress.filter({ user_email: user.email }) : [],
     enabled: !!user,
+    initialData: [],
   });
 
   const hasAccess = subscriptions.some(sub => sub.course_id === courseId && sub.is_active);
@@ -83,7 +86,9 @@ export default function CourseView() {
   const completedCount = lessons.filter(l => isLessonCompleted(l.id)).length;
   const progressPercentage = lessons.length > 0 ? (completedCount / lessons.length) * 100 : 0;
 
-  if (!course) return null;
+  if (!course) return <div className="min-h-screen flex items-center justify-center">
+    <p>Loading...</p>
+  </div>;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">

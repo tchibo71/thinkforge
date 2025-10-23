@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { GraduationCap, BookOpen, Lock, Unlock, CheckCircle, Clock, Sparkles } from "lucide-react";
+import { GraduationCap, BookOpen, Lock, Unlock, CheckCircle, Sparkles } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,29 +16,33 @@ export default function Courses() {
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
 
   useEffect(() => {
-    base44.auth.me().then(setUser);
+    base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
   const { data: courses = [] } = useQuery({
     queryKey: ['courses'],
     queryFn: () => base44.entities.Course.list(),
+    initialData: [],
   });
 
   const { data: subscriptions = [] } = useQuery({
     queryKey: ['subscriptions', user?.email],
     queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email }) : [],
     enabled: !!user,
+    initialData: [],
   });
 
   const { data: lessons = [] } = useQuery({
     queryKey: ['lessons'],
     queryFn: () => base44.entities.Lesson.list(),
+    initialData: [],
   });
 
   const { data: lessonProgress = [] } = useQuery({
     queryKey: ['lessonProgress', user?.email],
     queryFn: () => user ? base44.entities.LessonProgress.filter({ user_email: user.email }) : [],
     enabled: !!user,
+    initialData: [],
   });
 
   const hasAccess = (courseId) => {
