@@ -1,7 +1,7 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Brain, Target, BookOpen, User, Home, Scale } from "lucide-react";
+import { Brain, Target, BookOpen, User, Home, Scale, GraduationCap } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -21,6 +21,11 @@ const navigationItems = [
     title: "Dashboard",
     url: createPageUrl("Dashboard"),
     icon: Home,
+  },
+  {
+    title: "Logic Course",
+    url: createPageUrl("Courses"),
+    icon: GraduationCap,
   },
   {
     title: "Scenario Analysis",

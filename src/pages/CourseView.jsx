@@ -1,0 +1,230 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { createPageUrl } from "@/utils";
+import { GraduationCap, Lock, Unlock, CheckCircle, Circle, ArrowLeft, CreditCard } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { motion } from "framer-motion";
+
+export default function CourseView() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const courseId = urlParams.get('courseId');
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [user, setUser] = useState(null);
+  const [isPurchasing, setIsPurchasing] = useState(false);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser);
+  }, []);
+
+  const { data: course } = useQuery({
+    queryKey: ['course', courseId],
+    queryFn: async () => {
+      const courses = await base44.entities.Course.filter({ id: courseId });
+      return courses[0];
+    },
+    enabled: !!courseId,
+  });
+
+  const { data: lessons = [] } = useQuery({
+    queryKey: ['lessons', courseId],
+    queryFn: () => base44.entities.Lesson.filter({ course_id: courseId }, 'lesson_number'),
+    enabled: !!courseId,
+  });
+
+  const { data: subscriptions = [] } = useQuery({
+    queryKey: ['subscriptions', user?.email],
+    queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email }) : [],
+    enabled: !!user,
+  });
+
+  const { data: lessonProgress = [] } = useQuery({
+    queryKey: ['lessonProgress', user?.email],
+    queryFn: () => user ? base44.entities.LessonProgress.filter({ user_email: user.email }) : [],
+    enabled: !!user,
+  });
+
+  const hasAccess = subscriptions.some(sub => sub.course_id === courseId && sub.is_active);
+
+  const isLessonAccessible = (lesson) => {
+    return lesson.is_free || hasAccess;
+  };
+
+  const isLessonCompleted = (lessonId) => {
+    return lessonProgress.some(p => p.lesson_id === lessonId && p.completed);
+  };
+
+  const handlePurchase = async () => {
+    if (!user || !course) return;
+    
+    setIsPurchasing(true);
+    try {
+      await base44.entities.Subscription.create({
+        user_email: user.email,
+        course_id: courseId,
+        purchase_date: new Date().toISOString(),
+        amount_paid: course.price,
+        is_active: true
+      });
+
+      queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
+    } catch (error) {
+      console.error("Error purchasing course:", error);
+    }
+    setIsPurchasing(false);
+  };
+
+  const completedCount = lessons.filter(l => isLessonCompleted(l.id)).length;
+  const progressPercentage = lessons.length > 0 ? (completedCount / lessons.length) * 100 : 0;
+
+  if (!course) return null;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8">
+      <div className="max-w-5xl mx-auto">
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+        >
+          <Button
+            variant="ghost"
+            onClick={() => navigate(createPageUrl("Courses"))}
+            className="mb-6"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Courses
+          </Button>
+
+          <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-xl p-8 mb-8">
+            <div className="flex items-start justify-between mb-6">
+              <div className="flex-1">
+                <div className="flex items-center gap-3 mb-3">
+                  <GraduationCap className="w-10 h-10 text-indigo-600" />
+                  <div>
+                    <h1 className="text-3xl font-bold text-slate-900">{course.title}</h1>
+                    <p className="text-slate-600">{lessons.length} comprehensive lessons</p>
+                  </div>
+                </div>
+                <p className="text-slate-700 mb-4">{course.description}</p>
+
+                {hasAccess && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-slate-600">Your Progress</span>
+                      <span className="font-semibold">{completedCount}/{lessons.length} lessons</span>
+                    </div>
+                    <Progress value={progressPercentage} className="h-3" />
+                  </div>
+                )}
+              </div>
+
+              {!hasAccess && (
+                <Card className="ml-6 border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-purple-50">
+                  <CardContent className="p-6 text-center">
+                    <p className="text-sm text-slate-600 mb-2">Full Course Access</p>
+                    <p className="text-4xl font-bold text-indigo-600 mb-3">${course.price}</p>
+                    <Button
+                      onClick={handlePurchase}
+                      disabled={isPurchasing}
+                      className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white"
+                    >
+                      {isPurchasing ? (
+                        <>Purchasing...</>
+                      ) : (
+                        <>
+                          <CreditCard className="w-4 h-4 mr-2" />
+                          Purchase Course
+                        </>
+                      )}
+                    </Button>
+                    <p className="text-xs text-slate-500 mt-3">
+                      {course.free_lessons} lessons free • Lifetime access
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            {!hasAccess && (
+              <Alert className="bg-amber-50 border-amber-200">
+                <Lock className="w-4 h-4 text-amber-600" />
+                <AlertDescription className="text-amber-800">
+                  <strong>{course.free_lessons} free lessons</strong> available to try. Purchase full access to unlock all {lessons.length} lessons.
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+
+          <div className="space-y-4">
+            {lessons.map((lesson, index) => {
+              const accessible = isLessonAccessible(lesson);
+              const completed = isLessonCompleted(lesson.id);
+
+              return (
+                <motion.div
+                  key={lesson.id}
+                  initial={{ opacity: 0, x: -20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: index * 0.05 }}
+                >
+                  <Card 
+                    className={`hover:shadow-lg transition-all duration-300 ${
+                      accessible ? 'cursor-pointer border-2 hover:border-indigo-300' : 'opacity-60'
+                    } ${completed ? 'bg-green-50 border-green-200' : 'bg-white'}`}
+                    onClick={() => accessible && navigate(createPageUrl(`LessonView?lessonId=${lesson.id}`))}
+                  >
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold ${
+                          completed ? 'bg-green-500 text-white' :
+                          accessible ? 'bg-indigo-100 text-indigo-700' :
+                          'bg-slate-200 text-slate-500'
+                        }`}>
+                          {completed ? <CheckCircle className="w-6 h-6" /> : lesson.lesson_number}
+                        </div>
+                        
+                        <div className="flex-1">
+                          <div className="flex items-center gap-2 mb-1">
+                            <h3 className="text-lg font-semibold text-slate-900">{lesson.title}</h3>
+                            {lesson.is_free && (
+                              <Badge className="bg-green-100 text-green-700">Free</Badge>
+                            )}
+                            {!accessible && (
+                              <Badge className="bg-slate-200 text-slate-700">
+                                <Lock className="w-3 h-3 mr-1" />
+                                Locked
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-slate-600">
+                            Lesson {lesson.lesson_number} • {lesson.exercises?.length || 0} exercises
+                          </p>
+                        </div>
+
+                        {accessible ? (
+                          completed ? (
+                            <CheckCircle className="w-6 h-6 text-green-500" />
+                          ) : (
+                            <Circle className="w-6 h-6 text-slate-300" />
+                          )
+                        ) : (
+                          <Lock className="w-6 h-6 text-slate-400" />
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              );
+            })}
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}

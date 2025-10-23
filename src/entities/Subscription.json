@@ -1,0 +1,33 @@
+{
+  "name": "Subscription",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the subscribed user"
+    },
+    "course_id": {
+      "type": "string",
+      "description": "ID of the purchased course"
+    },
+    "purchase_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the course was purchased"
+    },
+    "amount_paid": {
+      "type": "number",
+      "description": "Amount paid in USD"
+    },
+    "is_active": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether subscription is active"
+    }
+  },
+  "required": [
+    "user_email",
+    "course_id",
+    "amount_paid"
+  ]
+}
