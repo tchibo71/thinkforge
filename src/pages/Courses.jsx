@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -55,479 +56,750 @@ export default function Courses() {
     setIsCreatingCourse(true);
     try {
       const course = await base44.entities.Course.create({
-        title: "Comprehensive University Logic Course",
-        description: "A complete university-level course covering propositional logic, predicate logic, formal reasoning, fallacies, proof techniques, and advanced logical systems.",
-        price: 199,
+        title: "Metalogic: Foundations and Limits of Formal Systems",
+        description: "A comprehensive university-level course on metalogic - the study of facts about and properties of logical systems. Learn to distinguish syntactic from semantic features, master truth-functional completeness, and explore soundness, completeness, compactness, and undecidability of First-Order Logic.",
+        price: 249,
         is_premium: true,
         total_lessons: 40,
         free_lessons: 5
       });
 
-      // Create 5 sample lessons
       const sampleLessons = [
         {
-          title: "Introduction to Logic",
-          content: `# Introduction to Logic
+          title: "Introduction to Metalogic",
+          content: `# Introduction to Metalogic
 
-## What is Logic?
+## What is Metalogic?
 
-Logic is the systematic study of the principles of valid reasoning and inference. It provides us with tools to distinguish good arguments from bad ones, helping us think clearly and reason effectively.
+**Metalogic** is the study of facts about and properties of logical systems as a whole. Unlike learning to use a particular logic system (such as constructing proofs), metalogic examines:
 
-### Key Concepts
+- The scope and limits of formal theorizing
+- What is and is not possible to accomplish with a formal system
+- What can and cannot be determined by purely formal processing
+- What can be modeled formally
 
-**Formal vs Informal Logic**
-- **Formal logic** uses symbolic representations and mathematical methods
-- **Informal logic** deals with everyday reasoning and natural language arguments
+## The Central Distinction: Syntax vs. Semantics
 
-**Why Study Logic?**
-1. Improves critical thinking skills
-2. Helps identify fallacies in arguments
-3. Essential for mathematics, computer science, and philosophy
-4. Enhances problem-solving abilities
+One of the most fundamental concepts in metalogic is the distinction between:
 
-### The Importance of Logical Thinking
+### Syntactic Features
+The **syntax** of a formal system concerns:
+- The symbols and strings of symbols in the language
+- Rules for forming well-formed formulas (wffs)
+- Rules for deriving formulas from other formulas (proof rules)
+- Purely structural/mechanical aspects
 
-In everyday life, we constantly make decisions based on reasoning. Logic helps us:
-- Evaluate evidence objectively
-- Construct persuasive arguments
-- Identify weaknesses in reasoning
-- Make better decisions
+**Example**: In propositional logic, "P ∧ Q" is syntactically well-formed, while "∧ P Q" is not.
 
-## Basic Terminology
+### Semantic Features
+The **semantics** of a formal system concerns:
+- What the symbols mean or represent
+- Truth conditions for formulas
+- Interpretations and models
+- The relationship between formulas and what they're about
 
-- **Argument**: A set of statements where one (the conclusion) is claimed to follow from the others (the premises)
-- **Premise**: A statement offered as support for a conclusion
-- **Conclusion**: The statement that is claimed to follow from the premises
-- **Valid**: An argument where if the premises are true, the conclusion must be true
+**Example**: Under an interpretation where P = "It is raining" and Q = "It is cold", "P ∧ Q" means "It is raining and it is cold."
 
-### Example
+## Why Study Metalogic?
 
-**Premise 1**: All humans are mortal  
-**Premise 2**: Socrates is human  
-**Conclusion**: Therefore, Socrates is mortal
+Understanding metalogic allows us to answer crucial questions:
 
-This is a valid argument because the conclusion logically follows from the premises.`,
+1. **Completeness**: Can every truth expressible in the language be proven?
+2. **Soundness**: Does every provable formula correspond to a truth?
+3. **Decidability**: Is there an algorithm to determine if any formula is provable?
+4. **Expressive Completeness**: Can we express everything we want with a given set of operators?
+5. **Compactness**: What's the relationship between infinite and finite satisfiability?
+
+## The Remarkable Alignment
+
+In certain formal systems, syntactic and semantic features line up exactly:
+- Everything that's semantically true can be syntactically proven (completeness)
+- Everything that's syntactically provable is semantically true (soundness)
+
+We will prove this alignment for First-Order Logic in this course.
+
+## Course Overview
+
+We will cover:
+1. Mathematical preliminaries (sets, functions, relations)
+2. Formal language syntax
+3. Interpretations and models
+4. Truth-functional expressive completeness
+5. Soundness of First-Order Logic
+6. Completeness of First-Order Logic
+7. Compactness theorem
+8. Undecidability results
+
+## Philosophy and Logic
+
+As a Philosophy course, you will need to:
+- **Master concepts**: Understand and explain key distinctions
+- **Learn techniques**: Solve problems and construct proofs
+- **Think critically**: Evaluate arguments about logical systems
+- **Synthesize**: Connect metalogical results to broader philosophical questions`,
           exercises: [
             {
-              question: "What is the difference between formal and informal logic?",
-              answer: "Formal logic uses symbolic representations and mathematical methods, while informal logic deals with everyday reasoning and natural language arguments.",
-              explanation: "This distinction is important because formal logic provides precise, mathematical tools for analyzing arguments, while informal logic helps us understand and evaluate the arguments we encounter in daily life."
+              question: "Explain the difference between syntax and semantics in your own words. Give an example of each.",
+              answer: "Syntax concerns the form and structure of expressions (how they're written), while semantics concerns meaning and truth conditions (what they represent). Example: Syntactically, 'P → Q' is well-formed. Semantically, if P means 'It rains' and Q means 'Streets are wet', then 'P → Q' means 'If it rains, then streets are wet'.",
+              explanation: "This distinction is fundamental to metalogic. Syntax is about symbols and rules; semantics is about meaning and truth."
             },
             {
-              question: "Identify the premises and conclusion in this argument: 'All birds have wings. Penguins are birds. Therefore, penguins have wings.'",
-              answer: "Premises: (1) All birds have wings, (2) Penguins are birds. Conclusion: Therefore, penguins have wings.",
-              explanation: "The premises provide support for the conclusion. The conclusion is typically indicated by words like 'therefore', 'thus', or 'so'."
+              question: "What does it mean for a formal system to be 'complete'?",
+              answer: "A formal system is complete if every semantic truth (formula that is true under all interpretations) can be syntactically proven within the system.",
+              explanation: "Completeness bridges the gap between semantic truth and syntactic proof - it means our proof system can capture all the truths."
             },
             {
-              question: "Why is studying logic valuable in everyday life?",
-              answer: "Logic helps us evaluate evidence objectively, construct persuasive arguments, identify weaknesses in reasoning, and make better decisions.",
-              explanation: "These skills are applicable in many contexts, from evaluating news articles to making important life decisions and participating in debates."
+              question: "Why is the study of metalogic important for understanding the limits of formal systems?",
+              answer: "Metalogic reveals what is and isn't possible with formal systems - what can be proven, what can be expressed, what can be decided algorithmically. This shows us both the power and limitations of formal reasoning.",
+              explanation: "Understanding metalogic helps us know when formal methods will work and when they won't, preventing us from attempting the impossible."
             }
           ],
           is_free: true
         },
         {
-          title: "Basic Logical Concepts",
-          content: `# Basic Logical Concepts
+          title: "Mathematical Preliminaries: Sets",
+          content: `# Mathematical Preliminaries: Sets
 
-## Statements and Truth Values
+## Why Mathematical Foundations?
 
-A **statement** (or proposition) is a declarative sentence that is either true or false, but not both.
+Metalogic requires precise mathematical reasoning. We need to establish a foundation of mathematical concepts that we'll use throughout the course.
 
-### Examples of Statements:
-- "Paris is the capital of France" (TRUE)
-- "2 + 2 = 5" (FALSE)
-- "The sky is blue" (TRUE - generally)
+## Set Theory Basics
 
-### Not Statements:
-- "What time is it?" (question)
-- "Close the door!" (command)
-- "This statement is false" (paradox)
+### What is a Set?
 
-## Logical Connectives
+A **set** is a collection of distinct objects, considered as a whole. The objects in a set are called its **elements** or **members**.
 
-Logical connectives are words or symbols that combine simple statements into compound statements.
+**Notation**:
+- x ∈ A means "x is an element of set A"
+- x ∉ A means "x is not an element of set A"
 
-### The Five Basic Connectives:
+### Ways to Specify Sets
 
-1. **Negation (NOT)**: ¬p or ~p
-   - "It is not raining"
+**1. Roster Notation** (listing elements):
+- A = {1, 2, 3, 4, 5}
+- B = {red, blue, green}
 
-2. **Conjunction (AND)**: p ∧ q
-   - "It is raining AND it is cold"
+**2. Set-Builder Notation** (defining by property):
+- A = {x | x is a natural number less than 6}
+- B = {x | x is a primary color}
+- C = {x ∈ ℕ | x is even}
 
-3. **Disjunction (OR)**: p ∨ q
-   - "It is raining OR it is snowing"
+## Important Sets
 
-4. **Conditional (IF...THEN)**: p → q
-   - "IF it rains, THEN the ground gets wet"
+- **ℕ** = {0, 1, 2, 3, ...} (natural numbers)
+- **ℤ** = {..., -2, -1, 0, 1, 2, ...} (integers)
+- **ℚ** = {p/q | p, q ∈ ℤ, q ≠ 0} (rational numbers)
+- **ℝ** = real numbers
+- **∅** = { } (empty set)
 
-5. **Biconditional (IF AND ONLY IF)**: p ↔ q
-   - "The number is even IF AND ONLY IF it is divisible by 2"
+## Set Relations
 
-## Truth Tables
+### Subset
+A ⊆ B means every element of A is also in B.
 
-Truth tables show all possible truth values for compound statements.
+**Examples**:
+- {1, 2} ⊆ {1, 2, 3, 4}
+- ℕ ⊆ ℤ ⊆ ℚ ⊆ ℝ
 
-### Example: Conjunction (AND)
+### Proper Subset
+A ⊂ B means A ⊆ B but A ≠ B.
 
-| p | q | p ∧ q |
+### Equality
+A = B means A ⊆ B and B ⊆ A (they have exactly the same elements).
+
+## Set Operations
+
+### Union
+A ∪ B = {x | x ∈ A or x ∈ B}
+
+**Example**: {1, 2, 3} ∪ {3, 4, 5} = {1, 2, 3, 4, 5}
+
+### Intersection
+A ∩ B = {x | x ∈ A and x ∈ B}
+
+**Example**: {1, 2, 3} ∩ {3, 4, 5} = {3}
+
+### Difference
+A - B = {x | x ∈ A and x ∉ B}
+
+**Example**: {1, 2, 3} - {3, 4, 5} = {1, 2}
+
+### Complement
+If we're working within a universe U, then:
+Ā = U - A = {x ∈ U | x ∉ A}
+
+### Cartesian Product
+A × B = {(a, b) | a ∈ A and b ∈ B}
+
+**Example**: {1, 2} × {a, b} = {(1,a), (1,b), (2,a), (2,b)}
+
+## Power Set
+
+The **power set** of A, written P(A) or 2^A, is the set of all subsets of A.
+
+**Example**: If A = {1, 2}, then
+P(A) = {∅, {1}, {2}, {1, 2}}
+
+**Important Property**: If |A| = n, then |P(A)| = 2^n
+
+## Cardinality
+
+The **cardinality** of a set A, written |A|, is the number of elements in A.
+
+**Examples**:
+- |{1, 2, 3}| = 3
+- |∅| = 0
+- |ℕ| = ℵ₀ (infinite, but countable)
+
+## Why This Matters for Metalogic
+
+In metalogic, we use sets to define:
+- **Languages**: Sets of symbols and formulas
+- **Interpretations**: Functions from symbols to objects in a domain (a set)
+- **Models**: Structures consisting of a domain set and interpretations
+- **Proofs**: Finite sequences (which can be treated as sets) of formulas`,
+          exercises: [
+            {
+              question: "Let A = {1, 2, 3} and B = {2, 3, 4, 5}. Find: (a) A ∪ B, (b) A ∩ B, (c) A - B, (d) B - A",
+              answer: "(a) A ∪ B = {1, 2, 3, 4, 5}, (b) A ∩ B = {2, 3}, (c) A - B = {1}, (d) B - A = {4, 5}",
+              explanation: "Union combines all elements; intersection finds common elements; difference removes elements of the second set from the first."
+            },
+            {
+              question: "Find the power set of A = {a, b, c}. What is its cardinality?",
+              answer: "P(A) = {∅, {a}, {b}, {c}, {a,b}, {a,c}, {b,c}, {a,b,c}}. |P(A)| = 8 = 2³",
+              explanation: "The power set contains all possible subsets, including the empty set and the set itself. Since |A| = 3, |P(A)| = 2³ = 8."
+            },
+            {
+              question: "Express in set-builder notation: the set of all even natural numbers.",
+              answer: "{n ∈ ℕ | n is even} or {2k | k ∈ ℕ} or {n ∈ ℕ | ∃k ∈ ℕ (n = 2k)}",
+              explanation: "Set-builder notation precisely defines sets by specifying the properties that elements must satisfy."
+            }
+          ],
+          is_free: true
+        },
+        {
+          title: "Functions and Relations",
+          content: `# Functions and Relations
+
+## Relations
+
+A **relation** R from set A to set B is a subset of the Cartesian product A × B.
+
+We write:
+- a R b to mean (a, b) ∈ R
+- "a is related to b by R"
+
+### Example Relations
+
+1. **"Less than" on ℕ**: R = {(a, b) | a < b}
+   - 2 R 5 (because 2 < 5)
+   - 5 R 2 is false
+
+2. **"Divides" on ℤ**: R = {(a, b) | a divides b}
+   - 3 R 12 (because 3 divides 12)
+   - 4 R 10 is false
+
+3. **"Parent of"**: R = {(p, c) | p is a parent of c}
+
+## Properties of Relations
+
+A relation R on a set A (i.e., R ⊆ A × A) can have these properties:
+
+### Reflexive
+∀x ∈ A: x R x
+
+**Example**: "≤" is reflexive (every number ≤ itself)
+
+### Symmetric
+∀x, y ∈ A: if x R y, then y R x
+
+**Example**: "is married to" is symmetric
+
+### Antisymmetric
+∀x, y ∈ A: if x R y and y R x, then x = y
+
+**Example**: "≤" is antisymmetric
+
+### Transitive
+∀x, y, z ∈ A: if x R y and y R z, then x R z
+
+**Example**: "<" is transitive
+
+## Special Types of Relations
+
+### Equivalence Relation
+A relation that is reflexive, symmetric, and transitive.
+
+**Examples**:
+- Equality (=)
+- "has the same birthday as"
+- "is congruent to (mod n)"
+
+### Partial Order
+A relation that is reflexive, antisymmetric, and transitive.
+
+**Examples**:
+- ≤ on numbers
+- ⊆ on sets
+- "divides" on natural numbers
+
+## Functions
+
+A **function** f from A to B (written f: A → B) is a special relation where:
+- Every element of A is related to exactly one element of B
+- f ⊆ A × B
+- For each a ∈ A, there exists exactly one b ∈ B such that (a, b) ∈ f
+
+We write f(a) = b instead of (a, b) ∈ f.
+
+### Function Terminology
+
+- **Domain**: The set A (all inputs)
+- **Codomain**: The set B (possible outputs)
+- **Range**: {b ∈ B | ∃a ∈ A: f(a) = b} (actual outputs)
+
+### Types of Functions
+
+**Injective (One-to-One)**
+∀x, y ∈ A: if f(x) = f(y), then x = y
+
+Different inputs → different outputs
+
+**Surjective (Onto)**
+∀b ∈ B: ∃a ∈ A such that f(a) = b
+
+Every element of codomain is hit
+
+**Bijective**
+Both injective and surjective (one-to-one correspondence)
+
+## Composition of Functions
+
+If f: A → B and g: B → C, then (g ∘ f): A → C is defined by:
+(g ∘ f)(x) = g(f(x))
+
+**Example**:
+- f(x) = x + 2
+- g(x) = 3x
+- (g ∘ f)(x) = g(x + 2) = 3(x + 2) = 3x + 6
+
+## Why Functions Matter in Metalogic
+
+Functions are crucial for:
+
+1. **Interpretations**: Assigning meanings to symbols
+   - I: {P, Q, R, ...} → {true, false}
+
+2. **Variable Assignments**: Assigning values to variables
+   - v: {x, y, z, ...} → Domain
+
+3. **Valuation Functions**: Computing truth values
+   - V: {formulas} → {true, false}
+
+4. **Encodings**: Representing formulas as numbers (for undecidability proofs)
+   - g: {formulas} → ℕ
+
+## Sequences
+
+A **sequence** is a function from ℕ (or a subset) to some set.
+
+**Notation**: ⟨a₀, a₁, a₂, ...⟩ or (aₙ)
+
+**Examples**:
+- ⟨2, 4, 6, 8, 10⟩ (finite sequence)
+- ⟨1, 2, 3, 4, ...⟩ (infinite sequence of natural numbers)
+
+Sequences are important for representing:
+- Formulas (sequences of symbols)
+- Proofs (sequences of formulas)
+- Infinite structures`,
+          exercises: [
+            {
+              question: "Is the relation R = {(1,1), (2,2), (3,3), (1,2), (2,3), (1,3)} on {1, 2, 3} transitive? Is it reflexive?",
+              answer: "Yes, it is transitive: (1,2) and (2,3) are in R, and (1,3) is in R. Yes, it is reflexive: (1,1), (2,2), and (3,3) are all in R.",
+              explanation: "Check transitivity by finding all pairs (x,y) and (y,z) and verifying (x,z) is present. Check reflexivity by verifying (x,x) for all x."
+            },
+            {
+              question: "Let f(x) = 2x + 1 and g(x) = x². Find (f ∘ g)(x) and (g ∘ f)(x).",
+              answer: "(f ∘ g)(x) = f(g(x)) = f(x²) = 2x² + 1. (g ∘ f)(x) = g(f(x)) = g(2x + 1) = (2x + 1)² = 4x² + 4x + 1.",
+              explanation: "Function composition applies the inner function first, then the outer. Note that composition is not commutative: f ∘ g ≠ g ∘ f."
+            },
+            {
+              question: "Is the function f: ℕ → ℕ defined by f(n) = 2n injective? Surjective? Bijective?",
+              answer: "Injective: Yes (if 2m = 2n, then m = n). Surjective: No (odd numbers are not in the range). Bijective: No (not surjective).",
+              explanation: "This function is one-to-one but not onto. Every even number is hit exactly once, but no odd numbers are hit."
+            }
+          ],
+          is_free: true
+        },
+        {
+          title: "Formal Language Syntax",
+          content: `# Formal Language Syntax
+
+## What is a Formal Language?
+
+A **formal language** is a precisely defined set of strings constructed from a specified alphabet according to explicit formation rules.
+
+Unlike natural languages (English, Spanish, etc.), formal languages have:
+- **Precise syntax**: Exact rules for what counts as well-formed
+- **No ambiguity**: Each string has exactly one structural reading
+- **Decidable well-formedness**: Algorithm to check if a string is well-formed
+
+## Components of Propositional Logic Syntax
+
+### 1. The Alphabet
+
+**Propositional Variables (Sentence Letters)**:
+- P, Q, R, S, P₁, P₂, P₃, ... (infinitely many)
+- Represent atomic propositions
+
+**Logical Connectives**:
+- ¬ (negation, "not")
+- ∧ (conjunction, "and")
+- ∨ (disjunction, "or")
+- → (conditional, "if...then")
+- ↔ (biconditional, "if and only if")
+
+**Parentheses**:
+- ( and )
+- Used for grouping
+
+### 2. Formation Rules
+
+A string is a **well-formed formula (wff)** if and only if it can be generated by these rules:
+
+**Base Case**:
+- Every propositional variable is a wff
+- (P, Q, R are wffs)
+
+**Recursive Cases**:
+- If φ is a wff, then (¬φ) is a wff
+- If φ and ψ are wffs, then:
+  - (φ ∧ ψ) is a wff
+  - (φ ∨ ψ) is a wff
+  - (φ → ψ) is a wff
+  - (φ ↔ ψ) is a wff
+
+**Nothing Else**:
+- Only strings generated by these rules are wffs
+
+### Examples
+
+**Well-Formed**:
+- P
+- (¬Q)
+- (P ∧ Q)
+- ((P ∧ Q) → R)
+- (¬(P ∨ (Q ∧ R)))
+
+**Not Well-Formed**:
+- ∧ P Q (operator in wrong position)
+- P ∧ (connective requires two arguments)
+- (P Q) (missing connective)
+- P ∧ Q ∨ R (ambiguous without parentheses)
+
+## Parsing Trees
+
+We can represent the structure of a wff with a **parsing tree** (or formation tree).
+
+**Example**: ((P ∧ Q) → R)
+
+\`\`\`
+        →
+       / \\
+      ∧   R
+     / \\
+    P   Q
+\`\`\`
+
+This shows:
+- R is atomic
+- (P ∧ Q) is formed by conjoining P and Q
+- The whole formula is formed by making a conditional from (P ∧ Q) to R
+
+## Structural Induction
+
+Since wffs are defined recursively, we can prove properties of ALL wffs using **structural induction**:
+
+**Base Case**: Prove the property holds for all atomic formulas
+
+**Inductive Step**: Assume the property holds for wffs φ and ψ (inductive hypothesis), then prove it holds for:
+- (¬φ)
+- (φ ∧ ψ), (φ ∨ ψ), (φ → ψ), (φ ↔ ψ)
+
+**Conclusion**: The property holds for all wffs
+
+### Example Proof
+
+**Theorem**: Every wff has an equal number of left and right parentheses.
+
+**Proof**:
+
+*Base Case*: Propositional variables P, Q, R, ... have 0 left parentheses and 0 right parentheses. ✓
+
+*Inductive Step*:
+
+Assume φ and ψ have equal numbers of left and right parentheses (IH).
+
+- For (¬φ): Adds 1 left and 1 right parenthesis to φ. Still equal. ✓
+- For (φ ∧ ψ): Adds 1 left and 1 right to the total from φ and ψ. Still equal. ✓
+- Similarly for ∨, →, ↔. ✓
+
+**Conclusion**: All wffs have equal numbers of left and right parentheses. ∎
+
+## Unique Readability
+
+**Theorem**: Every wff has a unique parsing tree.
+
+This means there's no ambiguity in how to parse a wff - it has exactly one structure.
+
+This is why we need parentheses: without them, "P ∧ Q ∨ R" could mean either ((P ∧ Q) ∨ R) or (P ∧ (Q ∨ R)).
+
+## Conventions
+
+To reduce parentheses, we often use conventions:
+
+1. **Outermost parentheses**: Can be omitted
+   - Write: P ∧ Q instead of (P ∧ Q)
+
+2. **Precedence**: ¬ binds tightest, then ∧ and ∨, then →, then ↔
+   - ¬P ∧ Q means (¬P) ∧ Q, not ¬(P ∧ Q)
+   - P ∧ Q → R means (P ∧ Q) → R
+
+3. **Association**: Same connectives associate to the right
+   - P → Q → R means P → (Q → R)
+
+These are just abbreviations - the fully parenthesized version is the "real" formula.
+
+## Why Syntax Matters
+
+Understanding formal syntax is crucial because:
+
+1. **Clarity**: We need to know exactly what counts as a formula
+2. **Proofs about formulas**: We can prove properties of ALL formulas using structural induction
+3. **Syntax vs. Semantics**: This purely syntactic definition is separate from meaning
+4. **Decidability**: There's an algorithm to check if a string is well-formed`,
+          exercises: [
+            {
+              question: "Which of the following are well-formed formulas? (a) (P ∧ Q), (b) ∧PQ, (c) ((¬P) ∨ (Q → R)), (d) (P →)",
+              answer: "(a) Yes - conjunction of two propositional variables. (c) Yes - disjunction of ¬P and Q→R. (b) No - connective in wrong position. (d) No - conditional needs two arguments.",
+              explanation: "Check each against the formation rules. Each wff must be built from atomic formulas using the connectives properly."
+            },
+            {
+              question: "Draw the parsing tree for: ((P ∨ Q) ∧ (¬R))",
+              answer: "Root is ∧, left child is ∨ with children P and Q, right child is ¬ with child R.",
+              explanation: "The main connective is ∧ (determines the root), connecting (P ∨ Q) and (¬R)."
+            },
+            {
+              question: "Using our conventions, write ((((¬P) ∧ Q) → R) ∧ S) in abbreviated form.",
+              answer: "¬P ∧ Q → R ∧ S",
+              explanation: "Remove outer parentheses. Use precedence: ¬ tightest, then ∧, then →. So ¬P ∧ Q groups as (¬P) ∧ Q, and ¬P ∧ Q → R groups as (¬P ∧ Q) → R."
+            }
+          ],
+          is_free: true
+        },
+        {
+          title: "Truth, Interpretations, and Models",
+          content: `# Truth, Interpretations, and Models
+
+## From Syntax to Semantics
+
+We've defined the **syntax** of propositional logic - which strings are well-formed. Now we turn to **semantics** - what these formulas mean and when they're true.
+
+## Interpretations
+
+An **interpretation** (or truth assignment) is a function:
+
+I: {propositional variables} → {T, F}
+
+An interpretation assigns a truth value (true or false) to each propositional variable.
+
+### Example Interpretation
+
+I₁(P) = T
+I₁(Q) = F  
+I₁(R) = T
+
+This says: In interpretation I₁, P is true, Q is false, and R is true.
+
+## Truth Valuation Function
+
+Given an interpretation I, we extend it to a **truth valuation function** V_I that assigns truth values to ALL wffs.
+
+The truth value of a complex formula depends on:
+1. The truth values of its components (given by I)
+2. The truth tables for the logical connectives
+
+### Truth Tables for Connectives
+
+**Negation**: ¬φ
+| φ | ¬φ |
+|---|---|
+| T | F |
+| F | T |
+
+**Conjunction**: φ ∧ ψ
+| φ | ψ | φ ∧ ψ |
 |---|---|-------|
 | T | T |   T   |
 | T | F |   F   |
 | F | T |   F   |
 | F | F |   F   |
 
-The conjunction is true only when both statements are true.
-
-### Example: Disjunction (OR)
-
-| p | q | p ∨ q |
+**Disjunction**: φ ∨ ψ
+| φ | ψ | φ ∨ ψ |
 |---|---|-------|
 | T | T |   T   |
 | T | F |   T   |
 | F | T |   T   |
 | F | F |   F   |
 
-The disjunction is true when at least one statement is true.`,
-          exercises: [
-            {
-              question: "Which of the following are statements? (a) 'The Earth is flat' (b) 'Please sit down' (c) '5 is greater than 3'",
-              answer: "(a) and (c) are statements. (b) is a command, not a statement.",
-              explanation: "Statements must be declarative sentences that can be evaluated as true or false. Commands, questions, and exclamations are not statements."
-            },
-            {
-              question: "If p = 'It is sunny' and q = 'It is warm', translate 'It is sunny and warm' into logical notation.",
-              answer: "p ∧ q",
-              explanation: "The word 'and' corresponds to the conjunction connective (∧) in logic."
-            },
-            {
-              question: "Using a truth table, determine when 'p OR q' is false.",
-              answer: "'p OR q' is false only when both p and q are false.",
-              explanation: "A disjunction is true whenever at least one of its components is true, so it's only false when both components are false."
-            }
-          ],
-          is_free: true
-        },
-        {
-          title: "Propositional Logic",
-          content: `# Propositional Logic
-
-## Introduction to Propositions
-
-Propositional logic (also called sentential logic) is the branch of logic that studies propositions and how they combine using logical operators.
-
-### Atomic vs Compound Propositions
-
-- **Atomic proposition**: A simple statement that cannot be broken down further
-  - Example: "It is raining" (p)
-
-- **Compound proposition**: Formed by combining atomic propositions with logical operators
-  - Example: "It is raining and it is cold" (p ∧ q)
-
-## Logical Operators in Detail
-
-### 1. Negation (¬)
-The negation of a statement p is true when p is false, and false when p is true.
-
-**Truth Table:**
-| p | ¬p |
-|---|---| 
-| T | F  |
-| F | T  |
-
-### 2. Conjunction (∧)
-The conjunction p ∧ q is true only when both p and q are true.
-
-**Example:** "I will go to the store AND I will buy milk"
-- True only if I do both things
-
-### 3. Disjunction (∨)
-The disjunction p ∨ q is true when at least one of p or q is true.
-
-**Types of "OR":**
-- **Inclusive OR** (∨): "You can have cake or ice cream" (can have both)
-- **Exclusive OR** (⊕): "The number is even or odd" (but not both)
-
-### 4. Conditional (→)
-The conditional p → q is read as "if p then q"
-- p is the **antecedent** (hypothesis)
-- q is the **consequent** (conclusion)
-
-**Truth Table:**
-| p | q | p → q |
+**Conditional**: φ → ψ
+| φ | ψ | φ → ψ |
 |---|---|-------|
 | T | T |   T   |
 | T | F |   F   |
 | F | T |   T   |
 | F | F |   T   |
 
-**Important**: A conditional is false only when the antecedent is true and the consequent is false!
+**Biconditional**: φ ↔ ψ
+| φ | ψ | φ ↔ ψ |
+|---|---|-------|
+| T | T |   T   |
+| T | F |   F   |
+| F | T |   F   |
+| F | F |   T   |
 
-### 5. Biconditional (↔)
-The biconditional p ↔ q is true when p and q have the same truth value.
+### Computing Truth Values
 
-**Example:** "A triangle is equilateral if and only if all its sides are equal"
+**Definition**: V_I(φ) is defined recursively:
 
-## Complex Formulas
+**Base Case**:
+- If φ is a propositional variable P, then V_I(φ) = I(P)
 
-We can combine multiple operators:
-- (p ∧ q) → r
-- ¬(p ∨ q) ↔ (¬p ∧ ¬q)  [De Morgan's Law]
+**Recursive Cases**:
+- V_I(¬φ) = T iff V_I(φ) = F
+- V_I(φ ∧ ψ) = T iff V_I(φ) = T and V_I(ψ) = T
+- V_I(φ ∨ ψ) = T iff V_I(φ) = T or V_I(ψ) = T (or both)
+- V_I(φ → ψ) = T iff V_I(φ) = F or V_I(ψ) = T
+- V_I(φ ↔ ψ) = T iff V_I(φ) = V_I(ψ)
 
-### Order of Operations
-1. Negation (¬)
-2. Conjunction (∧)
-3. Disjunction (∨)
-4. Conditional (→)
-5. Biconditional (↔)`,
-          exercises: [
-            {
-              question: "What is the truth value of (T → F)?",
-              answer: "False (F)",
-              explanation: "A conditional is false only when the antecedent is true and the consequent is false, which is exactly this case."
-            },
-            {
-              question: "Translate into logical notation: 'If it rains, then the ground is wet, but it is not raining.'",
-              answer: "(p → q) ∧ ¬p, where p = 'it rains' and q = 'the ground is wet'",
-              explanation: "We use the conditional (→) for 'if...then', conjunction (∧) for 'but' (which means 'and'), and negation (¬) for 'not'."
-            },
-            {
-              question: "Create a truth table for ¬p ∨ q and compare it to p → q",
-              answer: "They have identical truth tables, making them logically equivalent.",
-              explanation: "This is an important logical equivalence: ¬p ∨ q ≡ p → q. This means 'if p then q' is equivalent to 'not p or q'."
-            }
-          ],
-          is_free: true
-        },
-        {
-          title: "Logical Equivalence",
-          content: `# Logical Equivalence
+### Example Computation
 
-## Understanding Equivalence
+Given I(P) = T, I(Q) = F, I(R) = T
 
-Two propositional formulas are **logically equivalent** if they have the same truth value in every possible case.
+Find V_I((P ∧ Q) → R)
 
-**Notation**: p ≡ q or p ⟺ q
+1. V_I(P) = T (from I)
+2. V_I(Q) = F (from I)
+3. V_I(P ∧ Q) = T ∧ F = F
+4. V_I(R) = T (from I)
+5. V_I((P ∧ Q) → R) = F → T = T
 
-## Tautologies, Contradictions, and Contingencies
+Therefore, (P ∧ Q) → R is **true** under interpretation I.
+
+## Semantic Concepts
+
+### Satisfiability
+
+A formula φ is **satisfiable** if there exists some interpretation I such that V_I(φ) = T.
+
+**Example**: P ∧ Q is satisfiable (true when both P and Q are true)
 
 ### Tautology
-A formula that is always true, regardless of truth values of its components.
 
-**Example**: p ∨ ¬p (Law of Excluded Middle)
-- "It is either raining or not raining" - always true!
+A formula φ is a **tautology** (or **valid**) if V_I(φ) = T for ALL interpretations I.
+
+**Notation**: ⊨ φ
+
+**Examples**:
+- P ∨ ¬P (law of excluded middle)
+- P → P
+- (P → Q) ↔ (¬Q → ¬P)
 
 ### Contradiction
-A formula that is always false.
 
-**Example**: p ∧ ¬p
-- "It is raining and not raining" - always false!
+A formula φ is a **contradiction** (or **unsatisfiable**) if V_I(φ) = F for ALL interpretations I.
+
+**Examples**:
+- P ∧ ¬P
+- (P ∨ Q) ∧ ¬P ∧ ¬Q
 
 ### Contingency
-A formula that is sometimes true and sometimes false.
 
-**Example**: p ∧ q
-- Depends on the truth values of p and q
+A formula is **contingent** if it's neither a tautology nor a contradiction - it's true under some interpretations and false under others.
 
-## Important Laws of Logic
+**Example**: P ∧ Q
 
-### 1. Identity Laws
-- p ∧ T ≡ p
-- p ∨ F ≡ p
+## Logical Consequence
 
-### 2. Domination Laws
-- p ∨ T ≡ T
-- p ∧ F ≡ F
+φ is a **logical consequence** of a set of formulas Γ (written Γ ⊨ φ) if:
 
-### 3. Idempotent Laws
-- p ∨ p ≡ p
-- p ∧ p ≡ p
+For every interpretation I, if V_I(γ) = T for all γ ∈ Γ, then V_I(φ) = T.
 
-### 4. Double Negation
-- ¬(¬p) ≡ p
+In other words: φ is true whenever all formulas in Γ are true.
 
-### 5. Commutative Laws
-- p ∨ q ≡ q ∨ p
-- p ∧ q ≡ q ∧ p
+### Example
 
-### 6. Associative Laws
-- (p ∨ q) ∨ r ≡ p ∨ (q ∨ r)
-- (p ∧ q) ∧ r ≡ p ∧ (q ∧ r)
+{P, P → Q} ⊨ Q
 
-### 7. Distributive Laws
-- p ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r)
-- p ∨ (q ∧ r) ≡ (p ∨ q) ∧ (p ∨ r)
+This says: Q is a logical consequence of P and P → Q.
 
-### 8. De Morgan's Laws (Very Important!)
-- ¬(p ∧ q) ≡ ¬p ∨ ¬q
-- ¬(p ∨ q) ≡ ¬p ∧ ¬q
+Proof: Suppose I is an interpretation where V_I(P) = T and V_I(P → Q) = T.
 
-**Example**: "It is not the case that it is raining and cold"
-is equivalent to:
-"It is not raining or it is not cold"
+From V_I(P → Q) = T and V_I(P) = T, we must have V_I(Q) = T (otherwise the conditional would be false).
 
-### 9. Conditional Equivalences
-- p → q ≡ ¬p ∨ q
-- p → q ≡ ¬q → ¬p (Contrapositive)
-- ¬(p → q) ≡ p ∧ ¬q
+Therefore, whenever P and P → Q are both true, Q must also be true. ∎
 
-## Proving Equivalence
+## Logical Equivalence
 
-We can prove equivalence using:
-1. **Truth tables** - Show both formulas have identical truth values
-2. **Algebraic manipulation** - Apply known equivalences step by step
+Formulas φ and ψ are **logically equivalent** (written φ ≡ ψ or φ ⊨⊢ ψ) if:
 
-### Example Proof
+V_I(φ) = V_I(ψ) for all interpretations I.
 
-Prove: ¬(p → q) ≡ p ∧ ¬q
+**Examples**:
+- φ → ψ ≡ ¬φ ∨ ψ
+- ¬(φ ∧ ψ) ≡ ¬φ ∨ ¬ψ (De Morgan's law)
+- φ ↔ ψ ≡ (φ → ψ) ∧ (ψ → φ)
 
-**Step 1**: ¬(p → q)  
-**Step 2**: ¬(¬p ∨ q)         [Conditional equivalence]  
-**Step 3**: ¬(¬p) ∧ ¬q        [De Morgan's law]  
-**Step 4**: p ∧ ¬q            [Double negation]
+## Models
 
-Therefore, ¬(p → q) ≡ p ∧ ¬q ✓`,
+When V_I(φ) = T, we say I is a **model** of φ, written I ⊨ φ.
+
+More generally:
+- I ⊨ φ means "I makes φ true" or "φ is true in I" or "I satisfies φ"
+- I ⊨ Γ means I ⊨ γ for all γ ∈ Γ
+
+## The Semantic Method
+
+To determine if something is a tautology, contradiction, or to check logical consequence, we can use **truth tables** that systematically check all interpretations.
+
+### Example: Is (P → Q) → (¬Q → ¬P) a tautology?
+
+| P | Q | P→Q | ¬Q | ¬P | ¬Q→¬P | (P→Q)→(¬Q→¬P) |
+|---|---|-----|----|----|-------|---------------|
+| T | T |  T  | F  | F  |   T   |       T       |
+| T | F |  F  | T  | F  |   F   |       T       |
+| F | T |  T  | F  | T  |   T   |       T       |
+| F | F |  T  | T  | T  |   T   |       T       |
+
+Since the final column is all T, yes, it's a tautology! ⊨ (P → Q) → (¬Q → ¬P)`,
           exercises: [
             {
-              question: "Is 'p → p' a tautology, contradiction, or contingency?",
-              answer: "Tautology - it is always true.",
-              explanation: "'If p then p' is always true regardless of whether p is true or false. When p is true, the conditional is true. When p is false, the conditional is vacuously true."
+              question: "Given I(P) = T, I(Q) = T, I(R) = F, compute V_I(¬P ∨ (Q → R)).",
+              answer: "V_I(¬P) = F, V_I(Q) = T, V_I(R) = F, so V_I(Q → R) = T → F = F. Therefore V_I(¬P ∨ (Q → R)) = F ∨ F = F.",
+              explanation: "Work from the atomic formulas up through the structure. The main connective is ∨, connecting ¬P (false) and Q → R (false)."
             },
             {
-              question: "Use De Morgan's Law to simplify: ¬(p ∨ ¬q)",
-              answer: "¬p ∧ q",
-              explanation: "Apply De Morgan's: ¬(p ∨ ¬q) ≡ ¬p ∧ ¬(¬q). Then apply double negation: ¬p ∧ ¬(¬q) ≡ ¬p ∧ q."
+              question: "Is P → (Q → P) a tautology? Prove your answer.",
+              answer: "Yes. Case 1: If P is true, then Q → P is true (true consequent), so P → (Q → P) is true. Case 2: If P is false, then P → (Q → P) is true (false antecedent). Therefore it's true in all cases.",
+              explanation: "We can prove it's a tautology either by case analysis or by truth table. This particular formula says 'if P, then (if Q then P)' - a valid principle."
             },
             {
-              question: "Prove that p → q is equivalent to its contrapositive ¬q → ¬p using a truth table.",
-              answer: "Both have the truth values TFTT for inputs TT, TF, FT, FF respectively.",
-              explanation: "The contrapositive always has the same truth value as the original conditional, which is why it's a valid form of logical reasoning."
-            }
-          ],
-          is_free: true
-        },
-        {
-          title: "Arguments and Validity",
-          content: `# Arguments and Validity
-
-## What is an Argument?
-
-An **argument** consists of:
-- **Premises**: Statements offered as support or evidence
-- **Conclusion**: The statement being supported
-
-**Example:**
-- Premise 1: All mammals are warm-blooded
-- Premise 2: Whales are mammals  
-- Conclusion: Therefore, whales are warm-blooded
-
-## Valid vs Invalid Arguments
-
-### Valid Argument
-An argument is **valid** if: whenever all the premises are true, the conclusion MUST be true.
-
-**Important**: Validity is about the *logical structure*, not whether the premises are actually true!
-
-### Invalid Argument
-An argument where the premises can be true but the conclusion false.
-
-**Example of Invalid Argument:**
-- Premise: If it rains, the ground is wet
-- Premise: The ground is wet
-- Conclusion: Therefore, it rained
-
-This is invalid because the ground could be wet for other reasons (sprinkler, etc.)
-
-## Sound vs Unsound Arguments
-
-### Sound Argument
-An argument that is:
-1. Valid (correct logical structure)
-2. Has all true premises
-
-**Example:**
-- All humans are mortal (TRUE)
-- Socrates is human (TRUE)
-- Therefore, Socrates is mortal (MUST BE TRUE)
-
-This is both valid and sound!
-
-### Unsound Argument
-Either invalid OR has at least one false premise.
-
-**Example:**
-- All birds can fly (FALSE - penguins can't)
-- Penguins are birds (TRUE)
-- Therefore, penguins can fly (FALSE)
-
-This is valid in structure but unsound because the first premise is false.
-
-## Testing Validity
-
-### Method 1: Truth Tables
-Show that there's no row where all premises are true and conclusion is false.
-
-### Method 2: Counterexample
-Try to find a case where premises are true but conclusion is false.
-- If you can find one → INVALID
-- If you can't → likely VALID (but need to prove it)
-
-### Method 3: Formal Proof
-Use rules of inference to derive the conclusion from premises.
-
-## Common Argument Forms
-
-### Valid Forms:
-
-**Modus Ponens**
-- If p then q
-- p
-- Therefore, q
-
-**Modus Tollens**
-- If p then q  
-- Not q
-- Therefore, not p
-
-**Hypothetical Syllogism**
-- If p then q
-- If q then r
-- Therefore, if p then r
-
-### Invalid Forms:
-
-**Affirming the Consequent** (INVALID!)
-- If p then q
-- q
-- Therefore, p
-
-**Denying the Antecedent** (INVALID!)
-- If p then q
-- Not p
-- Therefore, not q
-
-## Strength of Arguments
-
-In addition to validity, we can evaluate:
-- **Cogency**: For inductive arguments
-- **Persuasiveness**: How convincing to an audience
-- **Relevance**: Do premises actually support conclusion?`,
-          exercises: [
-            {
-              question: "Is this argument valid? 'If I study, I pass. I passed. Therefore, I studied.'",
-              answer: "No, this is invalid. This is the fallacy of affirming the consequent.",
-              explanation: "You could have passed without studying (lucky guess, easy test, etc.). Just because the consequent is true doesn't mean the antecedent must be true."
-            },
-            {
-              question: "Identify the logical form: 'If it's a dog, it's a mammal. It's not a mammal. Therefore, it's not a dog.'",
-              answer: "This is Modus Tollens, a valid argument form.",
-              explanation: "The structure is: p → q, ¬q, therefore ¬p. This is always valid."
-            },
-            {
-              question: "Can an argument be valid but unsound? Give an example.",
-              answer: "Yes. Example: All fish can fly (false). Sharks are fish (true). Therefore, sharks can fly (false). The structure is valid, but the first premise is false, making it unsound.",
-              explanation: "Validity is about logical structure, soundness requires both valid structure AND true premises."
+              question: "Show that {P ∨ Q, ¬P} ⊨ Q.",
+              answer: "Suppose I ⊨ P ∨ Q and I ⊨ ¬P. Then V_I(P ∨ Q) = T and V_I(¬P) = T. Since V_I(¬P) = T, we have V_I(P) = F. Since V_I(P ∨ Q) = T and V_I(P) = F, we must have V_I(Q) = T. Therefore Q is a logical consequence.",
+              explanation: "This is disjunctive syllogism: if P or Q is true, and P is false, then Q must be true."
             }
           ],
           is_free: true
@@ -612,8 +884,8 @@ In addition to validity, we can evaluate:
                 <GraduationCap className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">University Logic Course</h1>
-                <p className="text-slate-600">Master formal logic and critical reasoning</p>
+                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">Metalogic: Foundations and Limits</h1>
+                <p className="text-slate-600">Explore the properties and limits of formal logical systems</p>
               </div>
             </div>
             {user?.role === 'admin' && (
@@ -730,9 +1002,9 @@ In addition to validity, we can evaluate:
           >
             <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-xl p-12 max-w-2xl mx-auto">
               <GraduationCap className="w-20 h-20 mx-auto text-indigo-300 mb-6" />
-              <h2 className="text-2xl font-bold text-slate-900 mb-3">No Logic Course Available</h2>
+              <h2 className="text-2xl font-bold text-slate-900 mb-3">No Metalogic Course Available</h2>
               <p className="text-slate-600 text-lg mb-6">
-                Create the comprehensive 40-lesson logic course with 5 free lessons.
+                Create a comprehensive metalogic course covering the foundations and limits of formal systems.
               </p>
               <div className="flex gap-3 justify-center">
                 <Button 
@@ -749,7 +1021,7 @@ In addition to validity, we can evaluate:
                   ) : (
                     <>
                       <Sparkles className="w-5 h-5 mr-2" />
-                      Create Sample Course (5 Lessons)
+                      Create Metalogic Course (5 Lessons)
                     </>
                   )}
                 </Button>
