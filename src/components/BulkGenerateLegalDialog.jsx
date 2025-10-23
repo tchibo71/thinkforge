@@ -24,19 +24,12 @@ export default function BulkGenerateLegalDialog({ jurisdiction, state, onClose }
   const targetCounts = { beginner: 15, intermediate: 20, advanced: 20, expert: 15 };
   const totalTarget = 70;
 
-  const topicsByCategory = jurisdiction === 'federal' ? {
-    contracts: ['Government contract disputes', 'Federal arbitration agreements', 'Interstate commerce contracts'],
-    torts: ['Federal Tort Claims Act scenarios', 'Constitutional tort claims', 'Product liability under federal standards'],
-    property: ['Eminent domain takings', 'Copyright infringement', 'Patent disputes'],
-    estate: ['Federal estate tax planning', 'ERISA retirement plan disputes', 'Gift tax scenarios'],
-    business: ['Securities fraud claims', 'Corporate tax planning', 'Federal bankruptcy proceedings']
-  } : {
-    contracts: [`${state} contract formation`, `${state} breach of contract`, `${state} UCC sales disputes`],
-    torts: [`${state} negligence claims`, `${state} personal injury`, `${state} product liability`],
-    property: [`${state} real estate disputes`, `${state} landlord-tenant`, `${state} property rights`],
-    estate: [`${state} probate matters`, `${state} will contests`, `${state} trust administration`],
-    business: [`${state} LLC formation`, `${state} corporate governance`, `${state} business contracts`]
-  };
+  const topics = [
+    'Contract disputes', 'Negligence claims', 'Property rights',
+    'Estate planning', 'Business formation', 'Employment law',
+    'Personal injury', 'Real estate transactions', 'Liability issues',
+    'Civil procedure', 'Evidence rules', 'Constitutional rights'
+  ];
 
   const generateExercises = async () => {
     setIsGenerating(true);
@@ -49,47 +42,29 @@ export default function BulkGenerateLegalDialog({ jurisdiction, state, onClose }
       for (const [level, count] of Object.entries(targetCounts)) {
         setCurrentLevel(level);
         
-        const levelGuidance = {
-          beginner: 'straightforward application with simple facts',
-          intermediate: 'moderate complexity requiring deeper analysis',
-          advanced: 'complex issues with competing interpretations',
-          expert: 'sophisticated problems with novel legal questions'
-        };
-
-        const batches = Math.ceil(count / 5);
+        const batches = Math.ceil(count / 3);
         
         for (let batch = 0; batch < batches; batch++) {
-          const batchSize = Math.min(5, count - (batch * 5));
+          const batchSize = Math.min(3, count - (batch * 3));
+          const batchTopics = topics.slice(batch * batchSize, (batch + 1) * batchSize);
 
           try {
-            const categories = Object.keys(topicsByCategory);
-            const selectedTopics = [];
-            for (let i = 0; i < batchSize; i++) {
-              const category = categories[i % categories.length];
-              const topics = topicsByCategory[category];
-              selectedTopics.push(topics[Math.floor(Math.random() * topics.length)]);
-            }
+            const jurisdictionContext = jurisdiction === 'federal'
+              ? 'US Federal law'
+              : `${state} state law`;
 
-            const jurisdictionFocus = jurisdiction === 'federal'
-              ? `Focus ONLY on US Federal Code. Include citations like "42 U.S.C. § 1983" or "26 U.S.C. § 2001".`
-              : `Focus ONLY on ${state} state law. Include citations like "${state} Code § XXX".`;
+            const prompt = `Generate ${batchSize} ${level}-level legal reasoning exercises.
 
-            const prompt = `Generate ${batchSize} distinct ${level}-level legal reasoning exercises.
+Context: ${jurisdictionContext}
+Topics: ${batchTopics.join(', ')}
 
-Level: ${levelGuidance[level]}
-Jurisdiction: ${jurisdiction === 'federal' ? 'US Federal Law' : `${state} State Law`}
-
-${jurisdictionFocus}
-
-Topics: ${selectedTopics.join('; ')}
-
-For EACH exercise create:
-1. Title: Specific legal issue
-2. Content: 3-paragraph fact pattern with names, dates, amounts
-3. Question: What legal analysis is needed?
-4. Sample Answer: IRAC format with statute citations
-5. Key Points: 4-6 points for strong analysis
-6. Code References: 3-5 specific statute citations
+For each exercise create:
+1. Title
+2. Fact pattern (2-3 paragraphs)
+3. Legal question
+4. Sample answer (IRAC format)
+5. Key points (3-4 items)
+6. Legal references (2-3 citations)
 
 Return as JSON array:
 {
@@ -132,27 +107,29 @@ Return as JSON array:
             const exercises = generated.exercises || [];
             
             for (const exercise of exercises) {
-              await base44.entities.Exercise.create({
-                title: exercise.title,
-                type: 'legal_reasoning',
-                level,
-                content: exercise.content,
-                question: exercise.question,
-                sample_answer: exercise.sample_answer,
-                key_points: exercise.key_points || [],
-                federal_code_references: exercise.federal_code_references || []
-              });
-              
-              totalGenerated++;
-              setGeneratedCount(totalGenerated);
-              setProgress((totalGenerated / totalTarget) * 100);
+              if (exercise.title && exercise.content && exercise.question) {
+                await base44.entities.Exercise.create({
+                  title: exercise.title,
+                  type: 'legal_reasoning',
+                  level,
+                  content: exercise.content,
+                  question: exercise.question,
+                  sample_answer: exercise.sample_answer || '',
+                  key_points: exercise.key_points || [],
+                  federal_code_references: exercise.federal_code_references || []
+                });
+                
+                totalGenerated++;
+                setGeneratedCount(totalGenerated);
+                setProgress((totalGenerated / totalTarget) * 100);
+              }
             }
 
-            await new Promise(resolve => setTimeout(resolve, 1500));
+            await new Promise(resolve => setTimeout(resolve, 1000));
 
           } catch (error) {
-            console.error(`Error generating batch for ${level}:`, error);
-            setErrors(prev => [...prev, `Failed batch for ${level}: ${error.message}`]);
+            console.error(`Error in batch for ${level}:`, error);
+            setErrors(prev => [...prev, `Skipped some ${level} exercises`]);
           }
         }
       }
@@ -162,8 +139,8 @@ Return as JSON array:
       onClose();
       
     } catch (error) {
-      console.error("Error in bulk generation:", error);
-      setErrors(prev => [...prev, `Critical error: ${error.message}`]);
+      console.error("Bulk generation error:", error);
+      setErrors(prev => [...prev, "Generation stopped due to error"]);
     }
     
     setIsGenerating(false);
@@ -178,7 +155,7 @@ Return as JSON array:
             Bulk Generate Legal Exercises
           </DialogTitle>
           <DialogDescription>
-            Generate {totalTarget} exercises based on {jurisdiction === 'federal' ? 'US Federal Law' : `${state} state law`}. This will take 3-5 minutes.
+            Generate {totalTarget} exercises for {jurisdiction === 'federal' ? 'US Federal Law' : `${state} state law`}
           </DialogDescription>
         </DialogHeader>
 
@@ -190,23 +167,9 @@ Return as JSON array:
                 {Object.entries(targetCounts).map(([level, count]) => (
                   <div key={level} className="flex items-center justify-between p-3 bg-white rounded-lg">
                     <span className="capitalize font-medium">{level}</span>
-                    <span className="text-amber-700 font-bold">{count} exercises</span>
+                    <span className="text-amber-700 font-bold">{count}</span>
                   </div>
                 ))}
-              </div>
-              <div className="mt-4 pt-4 border-t border-amber-200">
-                <div className="flex items-center justify-between">
-                  <span className="font-semibold">Total:</span>
-                  <span className="text-2xl font-bold text-amber-700">{totalTarget} exercises</span>
-                </div>
-              </div>
-              <div className="mt-4 pt-4 border-t border-amber-200">
-                <p className="text-sm text-slate-600">
-                  <strong>Jurisdiction:</strong> {jurisdiction === 'federal' ? 'US Federal Code' : `${state} State Law`}
-                </p>
-                <p className="text-sm text-slate-600 mt-1">
-                  <strong>Coverage:</strong> Contracts, Torts, Property, Estate Planning, Business Law
-                </p>
               </div>
             </div>
 
@@ -234,7 +197,7 @@ Return as JSON array:
                 <Sparkles className="w-16 h-16 text-amber-600" />
               </motion.div>
               <h3 className="text-xl font-semibold mb-2">
-                Generating {currentLevel} level exercises...
+                Generating {currentLevel} level...
               </h3>
               <p className="text-slate-600">
                 {generatedCount} of {totalTarget} exercises created
@@ -258,10 +221,6 @@ Return as JSON array:
                 ))}
               </div>
             )}
-
-            <p className="text-sm text-slate-500 text-center">
-              Please wait. This process takes 3-5 minutes.
-            </p>
           </div>
         )}
       </DialogContent>
