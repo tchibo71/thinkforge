@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -19,8 +19,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const API_KEY = "1371d0095106fc1734b24c114cfce53a";
 
 export default function GenerateLegalExerciseDialog({ level, jurisdiction, state, onClose }) {
   const [topic, setTopic] = useState("");
@@ -56,76 +54,51 @@ export default function GenerateLegalExerciseDialog({ level, jurisdiction, state
     try {
       const levelGuidance = {
         beginner: 'straightforward application of clear statutes with simple fact patterns',
-        intermediate: 'moderately complex scenarios requiring interpretation of multiple statutes and case precedent',
-        advanced: 'complex legal issues with competing interpretations, constitutional questions, and policy considerations',
-        expert: 'sophisticated legal problems involving circuit/appellate splits, novel questions of law, and intricate statutory construction'
+        intermediate: 'moderately complex scenarios requiring interpretation of multiple statutes',
+        advanced: 'complex legal issues with competing interpretations and constitutional questions',
+        expert: 'sophisticated legal problems involving novel questions of law and intricate analysis'
       };
 
-      const jurisdictionContext = jurisdiction === 'federal'
-        ? `CRITICAL: Base this exercise ONLY on US Federal Code, federal statutes, and federal case law. Do NOT include any state law.
+      const jurisdictionFocus = jurisdiction === 'federal'
+        ? `Focus ONLY on US Federal Code and federal statutes. Include specific citations like "42 U.S.C. § 1983" or "26 U.S.C. § 2001". Reference actual federal statutes and landmark Supreme Court cases.`
+        : `Focus ONLY on ${state} state law and state statutes. Include specific citations like "${state} Code § XXX" or "${state} Statutes § XXX". Reference actual ${state} state statutes and state court cases.`;
 
-Use the legal research API (API Key: ${API_KEY}) to retrieve accurate federal statutes and case law relevant to: ${topic}`
-        : `CRITICAL: Base this exercise ONLY on ${state} state law, state statutes, and state case precedent. Do NOT include federal law unless it directly preempts or interacts with state law.
+      const prompt = `You are a law professor creating a legal reasoning exercise about: ${topic}
 
-Use the legal research API (API Key: ${API_KEY}) to retrieve accurate ${state} state statutes and case law relevant to: ${topic}`;
+Level: ${level} (${levelGuidance[level]})
+Jurisdiction: ${jurisdiction === 'federal' ? 'US Federal Law' : `${state} State Law`}
 
-      const categoryGuidance = {
-        general: jurisdiction === 'federal'
-          ? 'Focus on general federal law principles and foundational legal concepts.'
-          : `Focus on ${state} state constitutional law, general state statutes, and state administrative procedures.`,
-        contracts: jurisdiction === 'federal'
-          ? 'Focus on federal contract law, including government contracts (FAR), federal arbitration, and interstate commercial transactions.'
-          : `Focus on ${state} state contract law, the Uniform Commercial Code as adopted by ${state}, and state-specific contract requirements.`,
-        torts: jurisdiction === 'federal'
-          ? 'Focus on federal tort liability including the Federal Tort Claims Act, constitutional torts (Bivens actions), and federal safety standards.'
-          : `Focus on ${state} state tort law, state negligence standards, and ${state}-specific liability rules and damages caps.`,
-        property: jurisdiction === 'federal'
-          ? 'Focus on federal property law including eminent domain (Fifth Amendment Takings), intellectual property (patents, copyrights, trademarks), and federal land disputes.'
-          : `Focus on ${state} state property law, state real estate regulations, ${state} landlord-tenant law, and state property rights.`,
-        estate: jurisdiction === 'federal'
-          ? 'Focus on federal estate and gift taxation (26 U.S.C.), ERISA regulations for retirement plans, and federal fiduciary standards for trusts.'
-          : `Focus on ${state} probate code, state inheritance law, state trust regulations, and ${state}-specific estate planning requirements.`,
-        business: jurisdiction === 'federal'
-          ? 'Focus on federal business law including corporate taxation, securities regulation, business formation under federal tax law, and bankruptcy code.'
-          : `Focus on ${state} business entity formation, state corporate law, ${state} business regulations, and state-specific business requirements.`
-      };
+${jurisdictionFocus}
 
-      const codeReferences = jurisdiction === 'federal'
-        ? 'Specific references to relevant sections of US Federal Code (e.g., "42 U.S.C. § 1983", "26 U.S.C. § 2001")'
-        : `Specific references to relevant sections of ${state} state code (e.g., "${state} Code § XXX", "${state} Statutes § XXX")`;
+Create a realistic legal scenario with:
 
-      const prompt = `Generate a ${level}-level legal reasoning exercise for aspiring lawyers about: ${topic}
+1. **Title**: Clear, specific title about the legal issue
+2. **Fact Pattern** (3-4 paragraphs): Detailed scenario with:
+   - Specific parties involved (use realistic names)
+   - Clear timeline of events
+   - Relevant facts that raise legal issues
+   - Realistic details (amounts, dates, locations)
 
-Level Guidance: ${levelGuidance[level]}
-Category Focus: ${categoryGuidance[category]}
+3. **Legal Question**: What must the student analyze or determine?
 
-${jurisdictionContext}
+4. **Sample Answer**: Demonstrate IRAC methodology:
+   - Issue: What is the legal question?
+   - Rule: What law applies? (cite specific statutes)
+   - Application: How does the law apply to these facts?
+   - Conclusion: What is the legal outcome?
 
-Create a realistic legal scenario that includes:
-1. A compelling title
-2. Detailed fact pattern (3-5 paragraphs) with specific circumstances that raise legal issues
-3. Clear identification of the legal question(s)
-4. A thoughtful question that requires legal analysis and argumentation
-5. A comprehensive sample answer demonstrating strong legal reasoning using IRAC or similar methodology
-6. 4-6 key points that a good legal argument should cover
-7. ${codeReferences}
+5. **Key Points** (4-6 points): What should a strong answer include?
 
-The exercise should teach:
-- Statutory interpretation
-- Application of law to facts
-- Legal reasoning structure
-- Issue spotting
-- Counterargument analysis
-- Legal conclusions
+6. **Code References** (3-5 citations): Specific statute or case citations
 
-Return as JSON:
+Return ONLY valid JSON (no markdown):
 {
-  "title": "...",
-  "content": "... (detailed fact pattern)",
-  "question": "...",
-  "sample_answer": "... (comprehensive legal analysis)",
-  "key_points": ["...", "...", "..."],
-  "federal_code_references": ["...", "...", "..."]
+  "title": "string",
+  "content": "string",
+  "question": "string", 
+  "sample_answer": "string",
+  "key_points": ["string"],
+  "federal_code_references": ["string"]
 }`;
 
       const generated = await base44.integrations.Core.InvokeLLM({
@@ -146,7 +119,8 @@ Return as JSON:
               type: "array",
               items: { type: "string" }
             }
-          }
+          },
+          required: ["title", "content", "question", "sample_answer", "key_points", "federal_code_references"]
         }
       });
 
@@ -157,14 +131,15 @@ Return as JSON:
         content: generated.content,
         question: generated.question,
         sample_answer: generated.sample_answer,
-        key_points: generated.key_points,
-        federal_code_references: generated.federal_code_references
+        key_points: generated.key_points || [],
+        federal_code_references: generated.federal_code_references || []
       });
 
       queryClient.invalidateQueries({ queryKey: ['exercises'] });
       onClose();
     } catch (error) {
       console.error("Error generating exercise:", error);
+      alert(`Failed to generate exercise: ${error.message || 'Unknown error'}. Please try again.`);
     }
     setIsGenerating(false);
   };
@@ -227,7 +202,7 @@ Return as JSON:
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose}>
+          <Button variant="outline" onClick={onClose} disabled={isGenerating}>
             Cancel
           </Button>
           <Button 
