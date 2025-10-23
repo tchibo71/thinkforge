@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -243,8 +244,8 @@ export default function Progress() {
               })}
               {progress.length === 0 && (
                 <p className="text-center text-slate-500 py-8">No activity yet. Start practicing!</p>
-              </div>
-            )}
+              )}
+            </div>
           </CardContent>
         </Card>
       </div>
