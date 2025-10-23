@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { GraduationCap, Lock, CheckCircle, Circle, ArrowLeft, CreditCard } from "lucide-react";
+import { GraduationCap, Lock, CheckCircle, Circle, ArrowLeft, CreditCard, Star } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -87,7 +87,7 @@ export default function CourseView() {
   const progressPercentage = lessons.length > 0 ? (completedCount / lessons.length) * 100 : 0;
 
   if (!course) return <div className="min-h-screen flex items-center justify-center">
-    <p>Loading...</p>
+    <p>Loading course...</p>
   </div>;
 
   return (
@@ -107,7 +107,7 @@ export default function CourseView() {
           </Button>
 
           <div className="bg-white/80 backdrop-blur-sm rounded-xl shadow-xl p-8 mb-8">
-            <div className="flex items-start justify-between mb-6">
+            <div className="flex items-start gap-6 mb-6">
               <div className="flex-1">
                 <div className="flex items-center gap-3 mb-3">
                   <GraduationCap className="w-10 h-10 text-indigo-600" />
@@ -118,7 +118,7 @@ export default function CourseView() {
                 </div>
                 <p className="text-slate-700 mb-4">{course.description}</p>
 
-                {hasAccess && (
+                {hasAccess ? (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-slate-600">Your Progress</span>
@@ -126,17 +126,24 @@ export default function CourseView() {
                     </div>
                     <Progress value={progressPercentage} className="h-3" />
                   </div>
+                ) : (
+                  <Alert className="bg-gradient-to-r from-amber-50 to-orange-50 border-amber-300">
+                    <Star className="w-4 h-4 text-amber-600" />
+                    <AlertDescription className="text-amber-900">
+                      <strong>Try {course.free_lessons} lessons free!</strong> Purchase full access to unlock all {lessons.length} lessons and support our platform.
+                    </AlertDescription>
+                  </Alert>
                 )}
               </div>
 
               {!hasAccess && (
-                <Card className="ml-6 border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-purple-50">
+                <Card className="border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-purple-50 w-64">
                   <CardContent className="p-6 text-center">
-                    <p className="text-sm text-slate-600 mb-2">Full Course Access</p>
+                    <p className="text-sm text-slate-600 mb-2">Unlock Full Course</p>
                     <p className="text-4xl font-bold text-indigo-600 mb-3">${course.price}</p>
                     <Button
                       onClick={handlePurchase}
-                      disabled={isPurchasing}
+                      disabled={isPurchasing || !user}
                       className="w-full bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white"
                     >
                       {isPurchasing ? (
@@ -144,26 +151,17 @@ export default function CourseView() {
                       ) : (
                         <>
                           <CreditCard className="w-4 h-4 mr-2" />
-                          Purchase Course
+                          Purchase Now
                         </>
                       )}
                     </Button>
                     <p className="text-xs text-slate-500 mt-3">
-                      {course.free_lessons} lessons free • Lifetime access
+                      Lifetime access • All lessons
                     </p>
                   </CardContent>
                 </Card>
               )}
             </div>
-
-            {!hasAccess && (
-              <Alert className="bg-amber-50 border-amber-200">
-                <Lock className="w-4 h-4 text-amber-600" />
-                <AlertDescription className="text-amber-800">
-                  <strong>{course.free_lessons} free lessons</strong> available to try. Purchase full access to unlock all {lessons.length} lessons.
-                </AlertDescription>
-              </Alert>
-            )}
           </div>
 
           <div className="space-y-4">
@@ -176,17 +174,17 @@ export default function CourseView() {
                   key={lesson.id}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.05 }}
+                  transition={{ delay: index * 0.03 }}
                 >
                   <Card 
-                    className={`hover:shadow-lg transition-all duration-300 ${
-                      accessible ? 'cursor-pointer border-2 hover:border-indigo-300' : 'opacity-60'
+                    className={`transition-all duration-300 ${
+                      accessible ? 'cursor-pointer border-2 hover:border-indigo-300 hover:shadow-xl' : 'opacity-70'
                     } ${completed ? 'bg-green-50 border-green-200' : 'bg-white'}`}
                     onClick={() => accessible && navigate(createPageUrl(`LessonView?lessonId=${lesson.id}`))}
                   >
                     <CardContent className="p-6">
                       <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold ${
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold flex-shrink-0 ${
                           completed ? 'bg-green-500 text-white' :
                           accessible ? 'bg-indigo-100 text-indigo-700' :
                           'bg-slate-200 text-slate-500'
@@ -194,32 +192,32 @@ export default function CourseView() {
                           {completed ? <CheckCircle className="w-6 h-6" /> : lesson.lesson_number}
                         </div>
                         
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 mb-1 flex-wrap">
                             <h3 className="text-lg font-semibold text-slate-900">{lesson.title}</h3>
                             {lesson.is_free && (
-                              <Badge className="bg-green-100 text-green-700">Free</Badge>
+                              <Badge className="bg-green-100 text-green-700 border-green-300">Free</Badge>
                             )}
                             {!accessible && (
-                              <Badge className="bg-slate-200 text-slate-700">
+                              <Badge className="bg-slate-200 text-slate-700 border-slate-300">
                                 <Lock className="w-3 h-3 mr-1" />
-                                Locked
+                                Premium
                               </Badge>
                             )}
                           </div>
                           <p className="text-sm text-slate-600">
-                            Lesson {lesson.lesson_number} • {lesson.exercises?.length || 0} exercises
+                            Lesson {lesson.lesson_number} • {lesson.exercises?.length || 0} practice exercises
                           </p>
                         </div>
 
                         {accessible ? (
                           completed ? (
-                            <CheckCircle className="w-6 h-6 text-green-500" />
+                            <CheckCircle className="w-6 h-6 text-green-500 flex-shrink-0" />
                           ) : (
-                            <Circle className="w-6 h-6 text-slate-300" />
+                            <Circle className="w-6 h-6 text-slate-300 flex-shrink-0" />
                           )
                         ) : (
-                          <Lock className="w-6 h-6 text-slate-400" />
+                          <Lock className="w-6 h-6 text-slate-400 flex-shrink-0" />
                         )}
                       </div>
                     </CardContent>
@@ -228,6 +226,15 @@ export default function CourseView() {
               );
             })}
           </div>
+
+          {lessons.length === 0 && (
+            <Card className="bg-white/80 backdrop-blur-sm shadow-xl">
+              <CardContent className="p-12 text-center">
+                <GraduationCap className="w-16 h-16 mx-auto text-slate-300 mb-4" />
+                <p className="text-slate-600 text-lg">No lessons available yet for this course.</p>
+              </CardContent>
+            </Card>
+          )}
         </motion.div>
       </div>
     </div>
