@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -56,874 +55,1048 @@ export default function Courses() {
     setIsCreatingCourse(true);
     try {
       const course = await base44.entities.Course.create({
-        title: "Advanced Metalogic and Formal Systems",
-        description: "A comprehensive course on basic metalogic with mathematical preliminaries. Study the scope and limits of formal theorizing, the syntax and semantics of formal languages, and major results including soundness, completeness, compactness, and undecidability of First-Order Logic.",
-        price: 199,
+        title: "Introduction to Symbolic Logic",
+        description: "Master categorical logic, propositional logic, and predicate logic. Learn to clarify argument structure, translate natural language into formal symbols, use truth tables, apply inference rules, and evaluate deductive reasoning.",
+        price: 149,
         is_premium: true,
         total_lessons: 40,
         free_lessons: 5
       });
 
-      // Create 5 sample lessons
       const sampleLessons = [
         {
-          title: "Introduction to Metalogic",
-          content: `# Introduction to Metalogic
-
-## What is Metalogic?
-
-Metalogic is the study of facts about and properties of logical systems as a whole. Unlike learning to use a particular logic system (e.g., to construct proofs within that system), metalogic examines the scope and limits of formal theorizing itself.
-
-### Metalogic vs Object Logic
-
-- **Object Logic**: Working within a logical system (constructing proofs, deriving conclusions)
-- **Metalogic**: Studying properties of the logical system itself (what the system can and cannot do)
-
-**Example:**
-- Object Logic: Proving "P implies Q, P therefore Q" (modus ponens) within a system
-- Metalogic: Proving that the logical system is complete (every valid formula is provable)
-
-## The Scope and Limits of Formal Systems
-
-Metalogical facts determine:
-- What can be determined by purely formal processing
-- What can be modeled formally
-- The limitations of formal systems
-- Relationships between different formal systems
-
-### Key Questions in Metalogic
-
-1. **Consistency**: Can we derive a contradiction in the system?
-2. **Completeness**: Can we prove every truth expressible in the system?
-3. **Decidability**: Is there an algorithm to determine if any formula is provable?
-4. **Expressiveness**: What can and cannot be expressed in the formal language?
-
-## Syntax vs Semantics: The Central Distinction
-
-One of the central issues in metalogic is the distinction between:
-
-### Syntactic Features
-- The formal symbols and rules for manipulating them
-- Proof systems and derivations
-- What can be proven using formal rules
-- Notation: turnstile for "provable"
-
-### Semantic Features
-- The meaning or interpretation of symbols
-- Truth conditions
-- What is actually true in interpretations
-- Notation: double turnstile for "semantically entails"
-
-**The Remarkable Fact**: In certain formal systems, these features line up exactly! We will prove this alignment for First-Order Logic.
-
-## Course Roadmap
-
-Throughout this course, we will cover:
-
-1. **Mathematical Preliminaries**: Set theory, functions, relations, induction
-2. **Formal Language Syntax**: How to construct well-formed formulas
-3. **Interpretations and Models**: Giving meaning to formal symbols
-4. **Expressive Completeness**: Which logical operators are sufficient
-5. **Soundness**: If it's provable, it must be true
-6. **Completeness**: If it's true, it must be provable
-7. **Compactness**: A set of formulas has a model iff every finite subset does
-8. **Undecidability**: Some questions cannot be algorithmically decided
-
-## Why Study Metalogic?
-
-### Philosophical Significance
-- Understanding the limits of formal reasoning
-- Gödel's incompleteness theorems show fundamental limits
-- Insight into the nature of mathematical truth
-
-### Practical Applications
-- Computer science: automated theorem proving
-- Artificial intelligence: knowledge representation
-- Mathematics: foundations of mathematics
-- Linguistics: formal semantics
-
-## Learning Approach
-
-This course requires:
-- **Conceptual Understanding**: Grasp key distinctions and concepts
-- **Technical Skill**: Master techniques for problems and proofs
-- **Philosophical Reflection**: Consider implications of metalogical results
-
-Each lesson will combine:
-- Clear explanations of concepts
-- Worked examples
-- Practice exercises
-- Proofs and proof techniques`,
-          exercises: [
-            {
-              question: "Explain the difference between object logic and metalogic. Give an example of each.",
-              answer: "Object logic involves working within a logical system, such as using modus ponens to derive Q from P implies Q and P. Metalogic involves studying properties of the logical system itself, such as proving that the system is sound (everything provable is true) or complete (everything true is provable).",
-              explanation: "This distinction is fundamental to understanding metalogic. Object logic is first-order reasoning; metalogic is reasoning about reasoning."
-            },
-            {
-              question: "What is the difference between syntactic and semantic features of a formal system?",
-              answer: "Syntactic features concern the formal symbols and rules for manipulating them (what can be proven using formal rules). Semantic features concern the meaning or interpretation of symbols (what is actually true in interpretations). The remarkable fact is that in certain systems like First-Order Logic, these align: a formula is provable if and only if it's semantically valid.",
-              explanation: "Understanding this syntax-semantics distinction is crucial for appreciating major metalogical results like soundness and completeness theorems."
-            },
-            {
-              question: "Why is the study of metalogic philosophically significant?",
-              answer: "Metalogic reveals the fundamental limits of formal reasoning. Results like Gödel's incompleteness theorems show that no consistent formal system can prove all truths about arithmetic. This has profound implications for understanding the nature of mathematical truth, the limits of computation, and the scope of formal methods in philosophy and science.",
-              explanation: "Metalogic doesn't just tell us how to use logic—it tells us what logic can and cannot accomplish in principle."
-            }
-          ],
-          is_free: true
-        },
-        {
-          title: "Mathematical Preliminaries: Sets and Functions",
-          content: `# Mathematical Preliminaries: Sets and Functions
-
-## Set Theory Basics
-
-### What is a Set?
-
-A **set** is a collection of objects (called elements or members). Sets are fundamental to mathematical logic and metalogic.
-
-**Notation:**
-- Capital letters for sets: A, B, C
-- The symbol for "is an element of": x is in A means "x is in set A"
-- The symbol for "is not an element of": x is not in A
-
-### Ways to Specify Sets
-
-**1. Roster Notation (listing elements):**
-- A = {1, 2, 3, 4, 5}
-- B = {red, blue, green}
-
-**2. Set-Builder Notation (describing properties):**
-- A = {x | x is a natural number and x < 6}
-- B = {x | x is a primary color}
-
-### Important Sets
-
-- **Natural numbers**: {0, 1, 2, 3, ...}
-- **Integers**: {..., -2, -1, 0, 1, 2, ...}
-- **Rational numbers**: All fractions
-- **Real numbers**: All points on the number line
-- **Empty set**: The set with no elements
-
-## Set Operations
-
-### Basic Operations
-
-**1. Union**: All elements in either set
-- A union B contains x if x is in A or x is in B
-- Example: {1,2,3} union {3,4,5} = {1,2,3,4,5}
-
-**2. Intersection**: Elements in both sets
-- A intersect B contains x if x is in A and x is in B
-- Example: {1,2,3} intersect {3,4,5} = {3}
-
-**3. Difference**: Elements in first set but not second
-- A minus B contains x if x is in A and x is not in B
-- Example: {1,2,3} minus {3,4,5} = {1,2}
-
-**4. Complement**: Elements not in the set
-- Complement of A contains x if x is not in A
-- (Relative to a universal set U)
-
-### Subset Relation
-
-**Definition**: A is a subset of B means every element of A is also in B
-
-- A is a subset of B iff for all x, if x is in A then x is in B
-- **Proper subset**: A is a proper subset of B means A is a subset of B and A is not equal to B
-
-**Examples:**
-- {1,2} is a subset of {1,2,3,4}
-- Empty set is a subset of any set A
-- A is a subset of A for any set A
-
-## Functions
-
-### Definition
-
-A **function** f from set A to set B (written f: A to B) is a rule that assigns to each element of A exactly one element of B.
-
-- **Domain**: Set A (input values)
-- **Codomain**: Set B (possible output values)
-- **Range**: Actual output values
-
-### Types of Functions
-
-**1. Injective (One-to-One)**
-- Different inputs give different outputs
-- If f(x1) = f(x2), then x1 = x2
-- Example: f(x) = 2x on real numbers
-
-**2. Surjective (Onto)**
-- Every element of codomain is hit
-- For all y in B, there exists x in A such that f(x) = y
-- Example: f(x) = x squared from reals to positive reals
-
-**3. Bijective (One-to-One Correspondence)**
-- Both injective and surjective
-- Perfect pairing between domain and codomain
-- Example: f(x) = x on any set to itself
-
-## Cardinality
-
-**Definition**: The cardinality of a set is its "size" or number of elements.
-
-### Finite Sets
-- Size of {1,2,3} is 3
-- Size of empty set is 0
-
-### Infinite Sets
-- Natural numbers are countably infinite
-- Real numbers are uncountably infinite
-
-**Key Fact**: Two sets have the same cardinality if there exists a bijection between them.
-
-## Cartesian Product
-
-**Definition**: A cross B is the set of all ordered pairs with first element from A and second from B.
-
-**Example:**
-- {1,2} cross {a,b} = {(1,a), (1,b), (2,a), (2,b)}
-- Size of A cross B equals size of A times size of B
-
-## Relations
-
-A **binary relation** R from A to B is a subset of A cross B.
-
-We write aRb to mean the pair (a,b) is in R.
-
-**Examples:**
-- "Less than" on numbers
-- "Parent of" on people
-- "Divides" on integers
-
-### Properties of Relations (on a single set A)
-
-**1. Reflexive**: For all x in A, xRx
-- Example: less than or equal (every number is less than or equal to itself)
-
-**2. Symmetric**: For all x,y in A, if xRy then yRx
-- Example: "is sibling of"
-
-**3. Transitive**: For all x,y,z in A, if xRy and yRz then xRz
-- Example: less than (if x < y and y < z, then x < z)
-
-**4. Antisymmetric**: For all x,y in A, if xRy and yRx then x = y
-- Example: less than or equal
-
-## Why This Matters for Metalogic
-
-These mathematical tools are essential for:
-
-1. **Formal Languages**: Sets of symbols, sets of formulas
-2. **Interpretations**: Functions from symbols to meanings
-3. **Models**: Relations on domains
-4. **Cardinality**: Countable vs uncountable sets of formulas
-5. **Induction Proofs**: Based on well-founded relations
-
-In the next lessons, we'll use these tools to precisely define formal languages and their properties.`,
-          exercises: [
-            {
-              question: "Let A = {1, 2, 3, 4} and B = {3, 4, 5, 6}. Find A union B, A intersect B, and A minus B.",
-              answer: "A union B = {1, 2, 3, 4, 5, 6}, A intersect B = {3, 4}, A minus B = {1, 2}",
-              explanation: "Union takes all elements from both sets, intersection takes only common elements, and difference takes elements in A but not in B."
-            },
-            {
-              question: "Is the function f(x) = x squared from reals to reals injective? Surjective? Explain.",
-              answer: "Not injective because f(2) = f(-2) = 4 (different inputs give same output). Not surjective because negative numbers are never output (range is only non-negative reals). Therefore, not bijective.",
-              explanation: "However, if we restrict the domain to non-negative reals and codomain to non-negative reals, it becomes bijective."
-            },
-            {
-              question: "Give an example of a relation on the set of people that is reflexive and symmetric but not transitive.",
-              answer: "The relation 'shares at least one parent with' is reflexive (everyone shares parents with themselves) and symmetric (if A shares a parent with B, then B shares a parent with A), but not transitive (A and B might share mother, B and C might share father, but A and C might share no parents).",
-              explanation: "This shows that relations can have some properties without having all properties. An equivalence relation must be reflexive, symmetric, AND transitive."
-            }
-          ],
-          is_free: true
-        },
-        {
-          title: "Mathematical Induction",
-          content: `# Mathematical Induction and Recursive Definitions
-
-## Principle of Mathematical Induction
-
-Mathematical induction is a fundamental proof technique for establishing properties that hold for all natural numbers.
-
-### The Structure of Induction Proofs
-
-To prove that P(n) holds for all natural numbers n greater than or equal to n0:
-
-**1. Base Case**: Prove P(n0) is true
-**2. Inductive Step**: Prove that if P(k) is true (inductive hypothesis), then P(k+1) is true
-**3. Conclusion**: By the principle of induction, P(n) holds for all n greater than or equal to n0
-
-### Why Induction Works
-
-Think of dominoes:
-- The base case knocks over the first domino
-- The inductive step ensures each domino knocks over the next
-- Therefore, all dominoes fall
-
-**Formal Justification**: Based on the well-ordering principle of natural numbers—every non-empty set of natural numbers has a least element.
-
-## Standard Induction Examples
-
-### Example 1: Sum of First n Natural Numbers
-
-**Claim**: For all n greater than or equal to 1, 1 + 2 + 3 + ... + n = n(n+1)/2
-
-**Proof**:
-
-*Base Case* (n = 1):
-- LHS = 1
-- RHS = 1(1+1)/2 = 1
-- Base case holds
-
-*Inductive Step*: Assume P(k) holds, i.e., 1 + 2 + ... + k = k(k+1)/2
-
-We must prove P(k+1): 1 + 2 + ... + k + (k+1) = (k+1)(k+2)/2
-
-Starting from LHS:
-1 + 2 + ... + k + (k+1)
-= [k(k+1)/2] + (k+1) [by inductive hypothesis]
-= k(k+1)/2 + 2(k+1)/2
-= [k(k+1) + 2(k+1)]/2
-= (k+1)(k+2)/2 [factoring]
-= RHS
-
-*Conclusion*: By mathematical induction, the formula holds for all n greater than or equal to 1.
-
-### Example 2: Divisibility
-
-**Claim**: For all n greater than or equal to 1, 7 to the power n minus 1 is divisible by 6
-
-**Proof**:
-
-*Base Case* (n = 1):
-- 7 to the power 1 minus 1 = 6, which is divisible by 6
-
-*Inductive Step*: Assume 7 to the power k minus 1 is divisible by 6
-
-This means 7 to the power k minus 1 = 6m for some integer m, so 7 to the power k = 6m + 1
-
-We must show 7 to the power (k+1) minus 1 is divisible by 6:
-
-7 to the power (k+1) minus 1 = 7 times 7 to the power k minus 1
-= 7(6m + 1) minus 1 [substituting 7 to the power k = 6m + 1]
-= 42m + 7 minus 1
-= 42m + 6
-= 6(7m + 1)
-
-Since this is 6 times an integer, 7 to the power (k+1) minus 1 is divisible by 6
-
-*Conclusion*: By induction, 7 to the power n minus 1 is divisible by 6 for all n greater than or equal to 1.
-
-## Strong Induction
-
-Sometimes we need to assume P holds for ALL values less than k, not just k.
-
-### Strong Induction Principle
-
-To prove P(n) for all n greater than or equal to n0:
-
-**1. Base Case(s)**: Prove P(n0), P(n0+1), ... (may need multiple)
-**2. Strong Inductive Step**: Assume P(j) holds for all j from n0 to k, prove P(k+1)
-**3. Conclusion**: By strong induction, P(n) holds for all n greater than or equal to n0
-
-### Example: Fundamental Theorem of Arithmetic
-
-**Claim**: Every integer n greater than or equal to 2 can be written as a product of prime numbers
-
-**Proof**:
-
-*Base Case* (n = 2):
-- 2 is prime, so it's a product of primes (itself)
-
-*Strong Inductive Step*: Assume every integer from 2 to k can be written as a product of primes.
-
-Consider k+1:
-- **Case 1**: k+1 is prime, then it's already a product of primes
-- **Case 2**: k+1 is composite, then k+1 = a times b where 2 is less than or equal to a, b is less than or equal to k
-  - By strong inductive hypothesis, both a and b are products of primes
-  - Therefore k+1 = a times b is a product of primes
-
-*Conclusion*: By strong induction, every integer greater than or equal to 2 is a product of primes.
-
-## Recursive Definitions
-
-Induction and recursion are closely related. We can define objects recursively and prove properties about them inductively.
-
-### Recursive Definition Structure
-
-**1. Base Case**: Define the object for the simplest case(s)
-**2. Recursive Case**: Define complex objects in terms of simpler ones
-
-### Example 1: Factorial
-
-**Definition**:
-- Base: 0! = 1
-- Recursive: n! = n times (n minus 1)! for n greater than or equal to 1
-
-This gives us: 3! = 3 times 2! = 3 times 2 times 1! = 3 times 2 times 1 times 0! = 3 times 2 times 1 times 1 = 6
-
-### Example 2: Fibonacci Numbers
-
-**Definition**:
-- Base: F(0) = 0, F(1) = 1
-- Recursive: F(n) = F(n minus 1) + F(n minus 2) for n greater than or equal to 2
-
-This gives us: 0, 1, 1, 2, 3, 5, 8, 13, 21, ...
-
-## Why This Matters for Metalogic
-
-Induction and recursion are essential for:
-
-1. **Defining Formal Languages**: Formulas are defined recursively
-2. **Proving Properties**: Structural induction on formula complexity
-3. **Building Proofs**: Proof trees are recursive structures
-4. **Counting**: Cardinality of infinite sets of formulas
-
-In the next lesson, we'll use these techniques to precisely define the syntax of propositional logic.`,
-          exercises: [
-            {
-              question: "Use mathematical induction to prove that for all n greater than or equal to 1, the sum 1 squared + 2 squared + 3 squared + ... + n squared = n(n+1)(2n+1)/6",
-              answer: "Base case (n=1): 1 squared = 1 and 1(2)(3)/6 = 1. Inductive step: Assume formula holds for k. Then the sum up to k squared + (k+1) squared = k(k+1)(2k+1)/6 + (k+1) squared. Factor out (k+1) and simplify to get (k+1)((k+1)+1)(2(k+1)+1)/6.",
-              explanation: "The key is to factor out (k+1) after adding (k+1) squared to both sides, then simplify to get the formula with k+1 substituted for k."
-            },
-            {
-              question: "Explain when you would use strong induction instead of regular induction. Give an example.",
-              answer: "Use strong induction when proving P(k+1) requires assuming P holds for multiple previous values, not just P(k). Example: Proving every amount greater than or equal to 12 cents can be made with 4-cent and 5-cent stamps requires knowing results for both k-3 (using a 4-cent) and k-4 (using a 5-cent).",
-              explanation: "Strong induction is necessary when the recursive structure of a problem references multiple previous cases, not just the immediately preceding one."
-            }
-          ],
-          is_free: true
-        },
-        {
-          title: "Syntax of Propositional Logic",
-          content: `# Syntax of Propositional Logic
-
-## What is Syntax?
-
-**Syntax** concerns the formal structure of expressions—the rules for forming well-formed formulas (wffs)—without regard to their meaning.
-
-Think of syntax as grammar: it tells us which strings of symbols are "grammatical" (well-formed) in our formal language.
-
-### Syntax vs Semantics
-
-- **Syntax**: Form, structure, what strings are allowed
-- **Semantics**: Meaning, truth, interpretation
-
-This distinction is central to metalogic!
-
-## The Alphabet of Propositional Logic
-
-Our formal language is built from these symbols:
-
-### 1. Propositional Variables (or Atoms)
-- Typically: p, q, r, s, p1, p2, p3, ...
-- Represent simple propositions like "It is raining" or "2 + 2 = 4"
-- Denote the set of all propositional variables as **Prop**
-
-### 2. Logical Connectives
-- Negation (not)
-- Conjunction (and)
-- Disjunction (or)
-- Conditional (if...then)
-- Biconditional (if and only if)
-
-### 3. Parentheses
-- ( and )
-- Used for grouping to avoid ambiguity
-
-## Recursive Definition of Formulas
-
-We define the set of **well-formed formulas** (wffs) of propositional logic recursively:
-
-### Base Case
-Every propositional variable is a wff:
-- If p is in Prop, then p is a wff
-
-### Recursive Cases
-If phi and psi are wffs, then so are:
-1. (not phi)
-2. (phi and psi)
-3. (phi or psi)
-4. (phi implies psi)
-5. (phi iff psi)
-
-### Nothing Else
-Only strings generated by the above rules are wffs.
-
-**Notation**: We write **Form** for the set of all wffs.
-
-## Examples
-
-### Well-Formed Formulas
-- p
-- (not q)
-- (p and q)
-- ((p implies q) and (q implies r))
-- (not(p or (not q)))
-
-### NOT Well-Formed
-- "and pq" (connective before arguments)
-- "(p and)" (missing second argument)
-- "p and q or r" (ambiguous without parentheses)
-- "(p and and q)" (connective applied to connective)
-
-## Parsing and Parse Trees
-
-For any wff, we can construct a **parse tree** showing how it was built:
-
-### Example: ((p and q) implies r)
-
-\`\`\`
-       implies
-      / \
-     and   r
-    / \
-   p   q
-\`\`\`
-
-This shows the formula was constructed by:
-1. Starting with atoms p, q, r
-2. Forming (p and q)
-3. Forming ((p and q) implies r)
-
-### Unique Readability
-
-**Theorem**: Every wff has a unique parse tree.
-
-This means:
-- No ambiguity in how to "read" a formula
-- Every formula has a unique main connective (the root of its parse tree)
-- Parentheses completely determine structure
-
-## Conventions to Reduce Parentheses
-
-To make formulas more readable, we adopt conventions:
-
-### 1. Outermost Parentheses
-We drop the outermost parentheses:
-- Write: "p and q" instead of "(p and q)"
-- Write: p implies q implies r instead of (p implies (q implies r))
-
-### 2. Precedence Hierarchy
-When parentheses are omitted, apply connectives in this order:
-1. not (highest precedence, binds tightest)
-2. and, or
-3. implies
-4. iff (lowest precedence)
-
-**Examples:**
-- "not p and q" means "(not p) and q", not "not(p and q)"
-- "p or q implies r" means "(p or q) implies r", not "p or (q implies r)"
-- "p implies q implies r" means "p implies (q implies r)" (implies associates right)
-
-### 3. Association
-- implies and iff associate to the right
-- and and or associate to the left
-
-**Always use parentheses when in doubt!** Formal proofs require full parenthesization.
-
-## Subformulas
-
-### Definition
-A **subformula** of phi is any formula that appears in the parse tree of phi.
-
-**Formally** (recursive definition):
-- Every formula phi is a subformula of itself
-- If (not psi) is a subformula of phi, then psi is a subformula of phi
-- If (psi op chi) is a subformula of phi (where op is and, or, implies, or iff), then psi and chi are subformulas of phi
+          title: "Introduction to Logic and Arguments",
+          content: `# Introduction to Logic and Arguments
+
+## What is Logic?
+
+**Logic** is the study of correct reasoning. It provides us with tools to:
+- Distinguish good arguments from bad ones
+- Clarify the structure of reasoning
+- Evaluate whether conclusions follow from premises
+- Think more clearly and systematically
+
+## Symbolic Logic
+
+**Symbolic logic** studies reasoning using formal languages. Instead of working only with natural language (like English), we translate arguments into symbols to:
+- Remove ambiguity
+- Make logical structure explicit
+- Apply precise rules of inference
+- Determine validity with certainty
 
 ### Example
-Subformulas of ((p implies q) and not r):
-1. ((p implies q) and not r) [the whole formula]
-2. (p implies q)
-3. (not r)
-4. p
-5. q
-6. r
 
-## Complexity Measures
+**Natural Language:**
+"If it rains, the streets get wet. It's raining. Therefore, the streets are wet."
 
-We can measure the "complexity" of a formula in different ways:
+**Symbolic Form:**
+- P: It rains
+- Q: The streets get wet
+- Argument: P → Q, P ∴ Q
 
-### 1. Number of Connectives
-**Definition**: c(phi) = number of logical connectives in phi
+## Arguments: Basic Structure
 
-**Recursive definition:**
-- c(p) = 0 for any propositional variable p
-- c(not phi) = c(phi) + 1
-- c(phi op psi) = c(phi) + c(psi) + 1 (where op is any binary connective)
+An **argument** consists of:
+1. **Premises**: Statements offered as evidence or reasons
+2. **Conclusion**: The statement the premises are supposed to support
 
-**Example**: c((p implies q) and not r) = c(p implies q) + c(not r) + 1 = 1 + 1 + 1 = 3
+### Example 1
 
-### 2. Formula Length
-**Definition**: len(phi) = total number of symbols (variables, connectives, parentheses)
+**Premise 1:** All mammals are warm-blooded.
+**Premise 2:** All whales are mammals.
+**Conclusion:** Therefore, all whales are warm-blooded.
 
-### 3. Formula Depth
-**Definition**: depth(phi) = maximum nesting of connectives
+### Example 2
 
-This equals the height of the parse tree.
+**Premise 1:** If John studies, he will pass.
+**Premise 2:** John studies.
+**Conclusion:** Therefore, John will pass.
 
-## Substitution
+## Deductive vs Inductive Arguments
 
-### Definition
-phi[psi/p] means "substitute psi for every occurrence of p in phi"
+### Deductive Arguments
+- Conclusion is meant to follow **necessarily** from premises
+- If premises are true, conclusion **must** be true
+- We evaluate whether arguments are **valid** or **invalid**
 
-**Examples:**
-- (p and q)[r or s/p] = ((r or s) and q)
-- (p implies p)[q and r/p] = ((q and r) implies (q and r))
+**Example:** All dogs are mammals. Fido is a dog. Therefore, Fido is a mammal.
 
-**Important**: Substitution must replace ALL occurrences consistently.
+### Inductive Arguments
+- Conclusion is meant to follow **probably** from premises
+- Even if premises are true, conclusion **might** be false
+- We evaluate whether arguments are **strong** or **weak**
 
-## Induction on Formula Complexity
+**Example:** The sun has risen every day for billions of years. Therefore, the sun will rise tomorrow.
 
-Many properties of formulas are proved by **structural induction** on formula complexity.
+**This course focuses on deductive logic.**
 
-### Proof Template
+## Validity and Soundness
 
-To prove "All wffs have property P":
+### Validity
+An argument is **valid** if:
+- It is impossible for the premises to be true and the conclusion false
+- The conclusion follows necessarily from the premises
 
-*Base Case*: Prove P holds for all propositional variables
+**Key Point:** Validity is about the **logical structure**, not whether premises are actually true.
 
-*Inductive Step*: Assume P holds for formulas phi and psi
-- Prove P holds for not phi
-- Prove P holds for phi and psi
-- Prove P holds for phi or psi
-- Prove P holds for phi implies psi
-- Prove P holds for phi iff psi
+### Invalid Arguments
+An argument is **invalid** if:
+- It's possible for premises to be true but conclusion false
 
-*Conclusion*: By structural induction, P holds for all wffs
+**Example of Invalid Argument:**
+- Premise: If it rains, the streets are wet.
+- Premise: The streets are wet.
+- Conclusion: Therefore, it rained.
 
-### Example Proof
+(The streets could be wet for other reasons!)
 
-**Claim**: Every wff has an equal number of left and right parentheses.
+### Soundness
+An argument is **sound** if:
+1. It is valid (correct logical structure)
+2. All premises are actually true
 
-**Proof** by structural induction:
+**Sound = Valid + True Premises**
 
-*Base Case*: Propositional variables p have 0 left and 0 right parentheses
+## The Three Systems We'll Study
 
-*Inductive Step*: Assume phi and psi each have equal numbers of left and right parentheses.
-- (not phi): Adds 1 left and 1 right parenthesis to phi, so still equal
-- (phi and psi): Adds 1 left and 1 right to the combination of phi and psi, which already have equal numbers, so still equal
-- Same reasoning for or, implies, iff
+### 1. Categorical Logic
+- Deals with relationships among classes, sets, or categories
+- Uses quantifiers: "all," "some," "no"
+- Analyzes arguments like: "All A are B, All B are C, Therefore all A are C"
 
-*Conclusion*: All wffs have equal numbers of parentheses.
+### 2. Propositional Logic
+- Analyzes logical operators: "and," "or," "not," "if...then"
+- Uses truth tables to test validity
+- Applies inference rules to construct proofs
 
-## Summary
+### 3. Predicate Logic
+- Extends propositional logic
+- Represents "some" and "all" symbolically
+- Combines categorical and propositional tools
+- Most powerful system we'll study
 
-We've precisely defined:
-- The alphabet of propositional logic
-- Which strings are well-formed formulas (syntax)
-- How to parse formulas uniquely
-- Structural properties of formulas
+## Why Study Logic?
 
-**Key Insight**: Syntax is purely formal—we haven't mentioned truth or meaning yet! That's semantics, which we'll cover next.
+### Practical Benefits
+- **Critical Thinking**: Identify fallacies and weak reasoning
+- **Clear Communication**: Express ideas precisely
+- **Problem Solving**: Break down complex problems systematically
+- **Professional Skills**: Essential for law, computer science, philosophy, mathematics
 
-In the next lesson, we'll give these syntactic objects meaning through interpretations and models.`,
+### Academic Applications
+- **Philosophy**: Analyze philosophical arguments
+- **Mathematics**: Construct rigorous proofs
+- **Computer Science**: Programming and artificial intelligence
+- **Law**: Legal reasoning and argumentation
+
+## Course Approach
+
+In this course, you will:
+1. **Learn concepts**: Understand key logical terms and distinctions
+2. **Practice translation**: Convert English arguments to symbols
+3. **Master techniques**: Apply rules and methods systematically
+4. **Evaluate arguments**: Determine validity and construct proofs
+
+Each lesson includes:
+- Clear explanations with examples
+- Practice exercises
+- AI tutor support for questions
+- Progressive skill building`,
           exercises: [
             {
-              question: "Which of the following are well-formed formulas? For those that aren't, explain why. (a) ((p and q) implies r)  (b) (p implies q implies)  (c) not(p and not q)  (d) p and or q",
-              answer: "(a) WFF - properly formed conditional. (b) NOT WFF - missing second argument for second implies. (c) WFF - negation of a conjunction. (d) NOT WFF - or missing first argument, connectives can't be adjacent.",
-              explanation: "A formula is well-formed only if it follows the recursive definition: atoms are WFFs, and new WFFs are formed by properly applying connectives to existing WFFs."
+              question: "Identify the premises and conclusion in this argument: 'Since all mammals breathe air, and dolphins are mammals, it follows that dolphins breathe air.'",
+              answer: "Premise 1: All mammals breathe air. Premise 2: Dolphins are mammals. Conclusion: Dolphins breathe air.",
+              explanation: "The word 'since' introduces premises, and 'it follows that' signals the conclusion. The argument has a clear deductive structure."
             },
             {
-              question: "Draw the parse tree for ((p or q) implies (r and s)) and list all its subformulas.",
-              answer: "Parse tree has implies at root, with (p or q) as left subtree and (r and s) as right subtree. Subformulas: ((p or q) implies (r and s)), (p or q), (r and s), p, q, r, s.",
-              explanation: "The parse tree shows the main connective (implies) at the root, with its two arguments as subtrees. Subformulas are all formulas appearing in the tree."
+              question: "Is this argument valid or invalid? 'If Maria studies hard, she will pass. Maria passed. Therefore, she studied hard.'",
+              answer: "Invalid. Maria could have passed for other reasons (natural talent, easy test, luck). Just because the conclusion is true doesn't mean it follows necessarily from the premises.",
+              explanation: "This commits the fallacy of affirming the consequent. The conditional only tells us what happens IF she studies, not that studying is the ONLY way to pass."
             },
             {
-              question: "Use structural induction to prove that every wff has at least as many propositional variables as connectives.",
-              answer: "Base case: Propositional variables have 1 variable and 0 connectives, so 1 >= 0. Inductive step: Assume phi has vars(phi) >= conn(phi) and psi has vars(psi) >= conn(psi). For not phi: vars(not phi) = vars(phi) >= conn(phi) = conn(not phi) - 1, so vars(not phi) >= conn(not phi) - 1, thus vars(not phi) + 1 > conn(not phi), giving vars(not phi) >= conn(not phi). For phi and psi: vars(phi and psi) = vars(phi) + vars(psi) >= conn(phi) + conn(psi) = conn(phi and psi) - 1, so vars(phi and psi) >= conn(phi and psi)",
-              explanation: "Structural induction follows the recursive definition of formulas. We prove the base case for atoms, then show the property is preserved by each connective operation."
+              question: "Explain the difference between validity and soundness.",
+              answer: "Validity is about logical structure - whether the conclusion follows necessarily from premises. Soundness requires both valid structure AND true premises. An argument can be valid but unsound (correct structure, false premises) or invalid but have true premises and conclusion.",
+              explanation: "Validity is about the 'if the premises were true...' relationship. Soundness is about that relationship PLUS the premises actually being true."
             }
           ],
           is_free: true
         },
         {
-          title: "Semantics and Truth",
-          content: `# Semantics: Interpretations and Models
+          title: "Categorical Logic: Standard Form",
+          content: `# Categorical Logic: Standard Form
 
-## From Syntax to Semantics
+## What is Categorical Logic?
 
-We've defined the **syntax** of propositional logic—which strings are well-formed formulas. Now we give these formulas **meaning** by assigning truth values to them.
+**Categorical logic** analyzes arguments based on relationships among classes, sets, or categories of things.
 
-### The Semantic Question
-Given a formula phi, when is phi **true**?
+### Key Features
+- Uses **quantifiers**: all, some, no
+- Deals with **categorical statements** about groups
+- Focuses on **class membership** and **class relationships**
 
-The answer depends on what the propositional variables mean!
+## The Four Standard Forms
 
-## Truth Valuations
+Every categorical statement has one of four standard forms, labeled A, E, I, O:
 
-### Definition
-A **truth valuation** (or **interpretation**) v is a function:
+### A Statement (Universal Affirmative)
+**Form:** All S are P
 
-v: Prop goes to {T, F}
-
-That assigns a truth value (True or False) to each propositional variable.
-
-**Example:**
-v(p) = T
-v(q) = F
-v(r) = T
-
-This valuation says "p is true, q is false, r is true" in this particular interpretation.
-
-## Extending Valuations to Formulas
-
-Given a valuation v, we extend it to a function v-bar that assigns truth values to ALL formulas:
-
-v-bar: Form goes to {T, F}
-
-### Recursive Definition of v-bar
-
-**Base Case:**
-- v-bar(p) = v(p) for any propositional variable p
-
-**Recursive Cases** (using truth tables):
-
-1. **Negation:**
-   - v-bar(not phi) = T if v-bar(phi) = F
-   - v-bar(not phi) = F if v-bar(phi) = T
-
-2. **Conjunction:**
-   - v-bar(phi and psi) = T if v-bar(phi) = T and v-bar(psi) = T
-   - v-bar(phi and psi) = F otherwise
-
-3. **Disjunction:**
-   - v-bar(phi or psi) = T if v-bar(phi) = T or v-bar(psi) = T (or both)
-   - v-bar(phi or psi) = F if both v-bar(phi) = F and v-bar(psi) = F
-
-4. **Conditional:**
-   - v-bar(phi implies psi) = F if v-bar(phi) = T and v-bar(psi) = F
-   - v-bar(phi implies psi) = T otherwise
-
-5. **Biconditional:**
-   - v-bar(phi iff psi) = T if v-bar(phi) = v-bar(psi)
-   - v-bar(phi iff psi) = F if v-bar(phi) is not equal to v-bar(psi)
-
-## Satisfiability and Validity
-
-### Models and Satisfaction
-
-**Definition**: A valuation v **satisfies** formula phi (written v models phi) if v-bar(phi) = T.
-
-We say "v is a **model** of phi" or "phi is **true under** v".
-
-### Satisfiability
-
-**Definition**: A formula phi is **satisfiable** if there exists some valuation v such that v models phi.
+**Meaning:** Every member of class S is also a member of class P
 
 **Examples:**
-- "p and q" is satisfiable (set both to T)
-- "p and not p" is **unsatisfiable** (no valuation makes it true)
+- All dogs are mammals
+- All students in this class are logic learners
+- All triangles are three-sided figures
 
-### Validity (Tautology)
+### E Statement (Universal Negative)
+**Form:** No S are P
 
-**Definition**: A formula phi is **valid** (or a **tautology**) if v models phi for ALL valuations v.
+**Meaning:** No member of class S is a member of class P
 
 **Examples:**
-- "p or not p" is valid (law of excluded middle)
-- "(p implies q) iff (not q implies not p)" is valid (contrapositive equivalence)
-- "p and q" is not valid (true in some valuations, false in others)
+- No fish are mammals
+- No prime numbers greater than 2 are even
+- No circles are squares
+
+### I Statement (Particular Affirmative)
+**Form:** Some S are P
+
+**Meaning:** At least one member of class S is also a member of class P
+
+**Examples:**
+- Some dogs are brown
+- Some students are athletes
+- Some numbers are prime
+
+**Important:** "Some" means "at least one" (possibly all)
+
+### O Statement (Particular Negative)
+**Form:** Some S are not P
+
+**Meaning:** At least one member of class S is not a member of class P
+
+**Examples:**
+- Some dogs are not brown
+- Some students are not athletes
+- Some numbers are not prime
+
+## Standard Form Components
+
+Every categorical statement has:
+
+### 1. Quantifier
+- Universal: "All" or "No"
+- Particular: "Some"
+
+### 2. Subject Term (S)
+- The class we're making a claim about
+- Always comes first in standard form
+
+### 3. Copula
+- The linking verb "are" or "are not"
+- Connects subject and predicate
+
+### 4. Predicate Term (P)
+- The class we're relating the subject to
+- Always comes second in standard form
+
+## Quality and Quantity
+
+### Quality
+- **Affirmative**: Asserts class membership (A and I)
+- **Negative**: Denies class membership (E and O)
+
+### Quantity
+- **Universal**: Makes claim about entire class (A and E)
+- **Particular**: Makes claim about part of class (I and O)
+
+## Translation to Standard Form
+
+Natural language is often messy. We must translate statements into standard form:
+
+### Example 1
+**Natural:** "Every student passed"
+**Standard Form:** All students are people who passed (A statement)
+
+### Example 2
+**Natural:** "Not all politicians are honest"
+**Standard Form:** Some politicians are not honest people (O statement)
+
+### Example 3
+**Natural:** "There are no unicorns"
+**Standard Form:** No unicorns are existing things (E statement)
+
+### Example 4
+**Natural:** "Cats are animals"
+**Standard Form:** All cats are animals (A statement)
+
+## Common Translation Patterns
+
+### "Every," "Each," "Any" → All
+- Every dog → All dogs
+- Each student → All students
+- Any mammal → All mammals
+
+### "Not any," "None" → No
+- Not any fish → No fish
+- None of the students → No students
+
+### "There are," "There exists" → Some
+- There are brown dogs → Some dogs are brown
+- There exists a prime number → Some numbers are prime
+
+### "Not all," "Not every" → Some...not
+- Not all dogs → Some dogs are not
+- Not every student → Some students are not
+
+## Translating Complex Statements
+
+### With "Only"
+**Pattern:** "Only P are S" → All S are P
+
+**Example:** "Only mammals nurse their young"
+**Translation:** All things that nurse their young are mammals
+
+### With "The Only"
+**Pattern:** "The only P are S" → All P are S
+
+**Example:** "The only passing grades are A, B, and C"
+**Translation:** All passing grades are grades in {A, B, C}
+
+### With "Except," "Unless"
+**Pattern:** "All S except T are P" → All S that are not T are P
+
+**Example:** "All students except seniors must take the exam"
+**Translation:** All students who are not seniors are people who must take the exam
+
+## Distribution
+
+A term is **distributed** if the statement makes a claim about every member of that class.
+
+### Distribution Rules:
+- **A statements:** S is distributed, P is not
+  - "All dogs are mammals" - we're talking about ALL dogs, but not necessarily ALL mammals
+
+- **E statements:** Both S and P are distributed
+  - "No fish are mammals" - we're talking about ALL fish and ALL mammals
+
+- **I statements:** Neither S nor P is distributed
+  - "Some dogs are brown" - only some dogs, only some brown things
+
+- **O statements:** P is distributed, S is not
+  - "Some dogs are not brown" - only some dogs, but ALL brown things (excluded)
+
+## Why Standard Form Matters
+
+Converting to standard form allows us to:
+1. Remove ambiguity from natural language
+2. Make logical relationships explicit
+3. Apply systematic rules to test validity
+4. Compare and evaluate arguments precisely
+
+In the next lesson, we'll learn how to visualize these relationships using Venn diagrams and test categorical syllogisms for validity.`,
+          exercises: [
+            {
+              question: "Translate to standard form and identify the type (A, E, I, or O): 'Every rose is a flower.'",
+              answer: "All roses are flowers. Type: A statement (Universal Affirmative)",
+              explanation: "The word 'every' signals a universal quantifier 'all.' We're affirming that the entire class of roses is included in the class of flowers."
+            },
+            {
+              question: "Translate to standard form: 'Only citizens can vote.'",
+              answer: "All people who can vote are citizens. Type: A statement",
+              explanation: "The word 'only' reverses the order. 'Only P are S' becomes 'All S are P.' We're saying that everyone in the voting class must be in the citizen class."
+            },
+            {
+              question: "Which terms are distributed in this statement: 'No politicians are honest people'?",
+              answer: "Both terms are distributed. In E statements (No S are P), we make claims about ALL members of both the subject class (politicians) and the predicate class (honest people).",
+              explanation: "When we say NO politicians are honest, we're excluding ALL politicians from ALL honest people - making claims about both entire classes."
+            },
+            {
+              question: "Translate to standard form: 'Not every student passed the exam.'",
+              answer: "Some students are not people who passed the exam. Type: O statement",
+              explanation: "'Not every' or 'not all' translates to 'some...not' (O statement). We're saying at least one student is excluded from the class of exam passers."
+            }
+          ],
+          is_free: true
+        },
+        {
+          title: "Venn Diagrams and Categorical Syllogisms",
+          content: `# Venn Diagrams and Categorical Syllogisms
+
+## Venn Diagrams for Categorical Statements
+
+**Venn diagrams** are visual tools that represent relationships between classes using overlapping circles.
+
+### Basic Setup
+- Each class is represented by a circle
+- Overlapping regions show potential class intersections
+- We use shading and X marks to represent statements
+
+## Representing the Four Forms
+
+### A Statement: All S are P
+- Shade the region of S that does NOT overlap with P
+- This shows: everything in S must also be in P
+
+**Example:** All dogs are mammals
+- Shade the part of the dog circle outside the mammal circle
+- This shows there are no dogs outside the mammal class
+
+### E Statement: No S are P
+- Shade the overlapping region between S and P
+- This shows: nothing can be both S and P
+
+**Example:** No fish are mammals
+- Shade the intersection of fish and mammal circles
+- This shows there's nothing in both classes
+
+### I Statement: Some S are P
+- Place an X in the overlapping region
+- This shows: at least one thing is both S and P
+
+**Example:** Some students are athletes
+- Place X where student and athlete circles overlap
+- This shows at least one thing is in both classes
+
+### O Statement: Some S are not P
+- Place an X in the region of S that does NOT overlap with P
+- This shows: at least one S exists outside P
+
+**Example:** Some students are not athletes
+- Place X in student circle outside athlete circle
+- This shows at least one student is not an athlete
+
+## Categorical Syllogisms
+
+A **categorical syllogism** is an argument with:
+- Exactly **three terms** (called S, P, and M)
+- Exactly **two premises**
+- Exactly **one conclusion**
+- All statements in standard categorical form
+
+### The Three Terms
+
+**Major Term (P):** The predicate of the conclusion
+**Minor Term (S):** The subject of the conclusion
+**Middle Term (M):** Appears in both premises but NOT in the conclusion
+
+### Standard Syllogism Form
+
+**Major Premise:** Contains P and M
+**Minor Premise:** Contains S and M
+**Conclusion:** Contains S and P (in form "S...P")
+
+### Example Syllogism
+
+All mammals are warm-blooded. (Major Premise: M-P)
+All whales are mammals. (Minor Premise: S-M)
+Therefore, all whales are warm-blooded. (Conclusion: S-P)
+
+- S = whales (minor term)
+- P = warm-blooded things (major term)
+- M = mammals (middle term)
+
+## Testing Validity with Venn Diagrams
+
+To test a syllogism's validity using Venn diagrams:
+
+### Step 1: Draw three overlapping circles
+- Label them S, P, and M
+- This creates 8 regions
+
+### Step 2: Diagram the premises
+- Diagram universal statements (A and E) first
+- Then particular statements (I and O)
+- Shade for universals, place X for particulars
+
+### Step 3: Check if the conclusion is shown
+- Look at the diagram with only the premises drawn
+- If the conclusion is already visible, the argument is VALID
+- If the conclusion is not shown, the argument is INVALID
+
+### Example: Valid Syllogism
+
+**Premises:**
+All M are P
+All S are M
+
+**Procedure:**
+1. Shade the part of M outside P (first premise)
+2. Shade the part of S outside M (second premise)
+3. Result: The part of S outside P is shaded
+
+**Conclusion visible:** All S are P ✓ VALID
+
+### Example: Invalid Syllogism
+
+**Premises:**
+All P are M
+All M are S
+
+**Procedure:**
+1. Shade the part of P outside M
+2. Shade the part of M outside S
+3. Result: We can't determine the relationship between S and P
+
+**Conclusion not shown:** INVALID
+
+## Rules for Valid Syllogisms
+
+A syllogism is valid if and only if it satisfies ALL these rules:
+
+### Rule 1: Middle Term Distribution
+The middle term must be distributed in at least one premise.
+
+**Why:** The middle term connects S and P. If it's never distributed, we're not making a claim about the entire middle class, so we can't guarantee a connection.
+
+### Rule 2: Distributed Terms in Conclusion
+If a term is distributed in the conclusion, it must be distributed in its premise.
+
+**Why:** We can't make a claim about an entire class in the conclusion unless we made that claim in a premise.
+
+### Rule 3: Negative Premises
+From two negative premises, no valid conclusion follows.
+
+**Why:** Two negative premises only tell us what classes DON'T overlap, but don't establish any positive connection.
+
+### Rule 4: Negative Premise and Conclusion
+If one premise is negative, the conclusion must be negative.
+
+**Why:** A negative premise breaks the connection between S and P through M. You can't get a positive conclusion from a broken connection.
+
+### Rule 5: Particular Premises
+From two particular premises, no valid conclusion follows.
+
+**Why:** Particular premises only tell us about "some" members, which isn't enough to establish a definite conclusion.
+
+### Rule 6: Particular Premise and Conclusion
+If one premise is particular, the conclusion must be particular.
+
+**Why:** A particular premise limits what we can conclude. We can't make a universal claim from partial information.
+
+## Common Valid Forms
+
+### Barbara (AAA-1)
+All M are P
+All S are M
+∴ All S are P
+
+### Celarent (EAE-1)
+No M are P
+All S are M
+∴ No S are P
+
+### Darii (AII-1)
+All M are P
+Some S are M
+∴ Some S are P
+
+### Ferio (EIO-1)
+No M are P
+Some S are M
+∴ Some S are not P
+
+## Why Categorical Logic Matters
+
+Categorical logic teaches us to:
+- Recognize class relationships in everyday reasoning
+- Identify middle terms that connect ideas
+- Spot invalid reasoning patterns
+- Translate complex arguments into testable forms
+
+This foundation prepares us for propositional and predicate logic, where we'll develop even more powerful analytical tools.`,
+          exercises: [
+            {
+              question: "Draw a Venn diagram for 'No reptiles are mammals' and explain what you shaded.",
+              answer: "Draw two overlapping circles labeled 'Reptiles' and 'Mammals.' Shade the overlapping region between them. This shows that nothing can be both a reptile and a mammal - the intersection is empty.",
+              explanation: "E statements (No S are P) require shading the overlap to show the two classes are mutually exclusive."
+            },
+            {
+              question: "Identify S, P, and M in this syllogism: 'All cats are felines. All felines are carnivores. Therefore, all cats are carnivores.'",
+              answer: "S = cats (subject of conclusion), P = carnivores (predicate of conclusion), M = felines (appears in both premises, not in conclusion)",
+              explanation: "The minor term (S) and major term (P) appear in the conclusion. The middle term (M) connects them in the premises but doesn't appear in the conclusion."
+            },
+            {
+              question: "Is this syllogism valid? 'All dogs are mammals. Some pets are dogs. Therefore, some pets are mammals.'",
+              answer: "Valid (Darii form: AII-1). The middle term 'dogs' is distributed in the first premise. When diagrammed: shade dogs outside mammals, place X in the overlap of pets and dogs. The X must be in the overlap of pets and mammals, showing the conclusion.",
+              explanation: "This follows the Darii pattern and satisfies all validity rules. The middle term is properly distributed, and the particular conclusion follows from the particular premise."
+            },
+            {
+              question: "Why is this syllogism invalid? 'All P are M. All M are S. Therefore, All P are S.'",
+              answer: "Invalid due to Rule 2 (undistributed major term). In the conclusion 'All P are S,' the term S is distributed. But S was not distributed in its premise 'All M are S' (where S is the predicate of an A statement). We can't make a universal claim about S in the conclusion when we didn't make that claim in the premise.",
+              explanation: "This is the fallacy of the illicit major. Just because all M are S doesn't mean all S are M, so we can't conclude that all P are S."
+            }
+          ],
+          is_free: true
+        },
+        {
+          title: "Introduction to Propositional Logic",
+          content: `# Introduction to Propositional Logic
+
+## From Categories to Propositions
+
+While categorical logic analyzes relationships between classes, **propositional logic** (also called sentential logic) analyzes relationships between entire propositions or statements.
+
+### Key Difference
+- **Categorical:** Looks inside statements at subjects and predicates
+- **Propositional:** Treats entire statements as single units
+
+## Simple vs Compound Statements
+
+### Simple Statements (Atomic)
+Statements that cannot be broken down into smaller statements
+
+**Examples:**
+- It is raining
+- Sarah is a student
+- 2 + 2 = 4
+- The cat is on the mat
+
+### Compound Statements (Molecular)
+Statements built from simpler statements using logical operators
+
+**Examples:**
+- It is raining AND the streets are wet
+- Either John passed OR he will retake the course
+- IF you study hard, THEN you will succeed
+- It is NOT snowing
+
+## The Five Logical Operators
+
+### 1. Negation (NOT)
+**Symbol:** ¬ or ~
+**Example:** "It is not raining"
+**Form:** ¬P
+
+**Truth Condition:** True when P is false; false when P is true
+
+### 2. Conjunction (AND)
+**Symbol:** ∧ or &
+**Example:** "It is raining AND it is cold"
+**Form:** P ∧ Q
+
+**Truth Condition:** True only when BOTH P and Q are true
+
+### 3. Disjunction (OR)
+**Symbol:** ∨
+**Example:** "I will study OR I will fail"
+**Form:** P ∨ Q
+
+**Truth Condition:** True when AT LEAST ONE of P or Q is true (inclusive OR)
+
+### 4. Conditional (IF...THEN)
+**Symbol:** → or ⊃
+**Example:** "IF it rains, THEN the streets will be wet"
+**Form:** P → Q
+
+**Components:**
+- **Antecedent:** The "if" part (P)
+- **Consequent:** The "then" part (Q)
+
+**Truth Condition:** False only when P is true and Q is false
+
+### 5. Biconditional (IF AND ONLY IF)
+**Symbol:** ↔ or ≡
+**Example:** "I will pass IF AND ONLY IF I study"
+**Form:** P ↔ Q
+
+**Truth Condition:** True when P and Q have the SAME truth value
+
+## Translation from English to Symbols
+
+### Step 1: Identify Simple Statements
+Assign a capital letter to each distinct simple statement
+
+**Example:** "If it rains, the game will be cancelled"
+- P: It rains
+- Q: The game will be cancelled
+
+### Step 2: Identify Logical Operators
+Determine which operators connect the simple statements
+
+### Step 3: Use Parentheses
+Group operations properly to avoid ambiguity
+
+### Common Translation Patterns
+
+#### Negation Indicators
+- "not," "it is false that," "it is not the case that"
+- **Example:** "It is not true that Sarah passed" → ¬P
+
+#### Conjunction Indicators
+- "and," "but," "although," "however," "moreover," "also"
+- **Example:** "John is tall but Mary is short" → P ∧ Q
+
+#### Disjunction Indicators  
+- "or," "unless," "either...or"
+- **Example:** "Either we leave now or we'll be late" → P ∨ Q
+
+#### Conditional Indicators
+- "if...then," "only if," "provided that," "given that," "implies"
+- **Example:** "You will succeed if you work hard" → P → Q
+
+**Note:** "Only if" reverses order!
+- "You pass only if you study" → P → Q (P = you pass, Q = you study)
+
+#### Biconditional Indicators
+- "if and only if," "just in case," "exactly when," "necessary and sufficient"
+- **Example:** "I am happy if and only if you are happy" → P ↔ Q
+
+## Complex Translations
+
+### Example 1: Multiple Operators
+**English:** "If it rains and the game is outdoors, then the game will be cancelled"
+
+**Translation:**
+- P: It rains
+- Q: The game is outdoors
+- R: The game will be cancelled
+- Form: (P ∧ Q) → R
+
+### Example 2: Negation of Compounds
+**English:** "It is not the case that both John and Mary attended"
+
+**Translation:**
+- P: John attended
+- Q: Mary attended
+- Form: ¬(P ∧ Q)
+
+**Note:** This is DIFFERENT from "Neither John nor Mary attended": ¬P ∧ ¬Q
+
+### Example 3: "Unless"
+**English:** "We will go unless it rains"
+
+**Translation:** "Unless" means "if not"
+- P: We will go
+- Q: It rains
+- Form: ¬Q → P or equivalently P ∨ Q
+
+## Operator Precedence
+
+When operators appear without parentheses, apply them in this order:
+
+1. **¬** (Negation) - highest precedence
+2. **∧** (Conjunction)
+3. **∨** (Disjunction)
+4. **→** (Conditional)
+5. **↔** (Biconditional) - lowest precedence
+
+**Example:** P → Q ∨ R means P → (Q ∨ R), not (P → Q) ∨ R
+
+**Best Practice:** When in doubt, use parentheses to make your meaning clear!
+
+## Why Propositional Logic?
+
+Propositional logic allows us to:
+1. **Formalize arguments** from natural language
+2. **Test validity** using truth tables
+3. **Construct proofs** using inference rules
+4. **Analyze complex reasoning** systematically
+5. **Remove ambiguity** from everyday arguments
+
+### Applications
+- **Mathematics:** Formalizing mathematical reasoning
+- **Computer Science:** Logic gates, programming, AI
+- **Philosophy:** Analyzing philosophical arguments
+- **Law:** Legal reasoning and precedent
+- **Linguistics:** Meaning and inference in natural language
+
+## Moving Forward
+
+Now that we can translate English into propositional logic, we're ready to:
+- Use **truth tables** to determine when statements are true
+- Test **validity** of propositional arguments
+- Learn **inference rules** to construct formal proofs
+- Master **logical equivalences** to simplify expressions
+
+In the next lesson, we'll explore truth tables - a powerful tool for analyzing the truth conditions of compound statements.`,
+          exercises: [
+            {
+              question: "Translate to symbolic form: 'If Sarah studies and attends class, then she will pass.'",
+              answer: "(P ∧ Q) → R, where P = Sarah studies, Q = Sarah attends class, R = Sarah will pass",
+              explanation: "The 'if' clause contains a conjunction ('and'), which must be grouped with parentheses. The whole conjunction is the antecedent of the conditional."
+            },
+            {
+              question: "Translate: 'You will succeed only if you work hard.' (Careful with 'only if'!)",
+              answer: "P → Q, where P = You will succeed, Q = You work hard",
+              explanation: "'Only if' introduces the consequent (necessary condition). 'You succeed only if you work hard' means working hard is necessary for success, so if you succeed, you must have worked hard."
+            },
+            {
+              question: "What is the difference between ¬(P ∧ Q) and ¬P ∧ ¬Q?",
+              answer: "¬(P ∧ Q) means 'It is not the case that both P and Q are true' (at least one is false). ¬P ∧ ¬Q means 'Both P is false AND Q is false' (neither is true). The first is true when at least one is false; the second requires both to be false.",
+              explanation: "This is a common mistake! The negation of 'both' is not 'neither' - it's 'not both' (which allows one or both to be false)."
+            },
+            {
+              question: "Translate: 'Neither John nor Mary passed the exam.'",
+              answer: "¬P ∧ ¬Q, where P = John passed, Q = Mary passed. Alternative form: ¬(P ∨ Q)",
+              explanation: "'Neither...nor' means both are false. This can be written as 'not P and not Q' or as 'not (P or Q)' by De Morgan's Law."
+            }
+          ],
+          is_free: true
+        },
+        {
+          title: "Truth Tables and Validity Testing",
+          content: `# Truth Tables and Validity Testing
+
+## What is a Truth Table?
+
+A **truth table** is a systematic method for displaying all possible truth values of compound statements based on the truth values of their components.
+
+### Purpose
+- Show precisely when a statement is true or false
+- Test logical relationships between statements
+- Determine validity of arguments
+- Verify logical equivalences
+
+## Truth Tables for Simple Operators
+
+### Negation (¬P)
+
+| P | ¬P |
+|---|-----|
+| T | F   |
+| F | T   |
+
+**Rule:** Opposite of P
+
+### Conjunction (P ∧ Q)
+
+| P | Q | P ∧ Q |
+|---|---|-------|
+| T | T | T     |
+| T | F | F     |
+| F | T | F     |
+| F | F | F     |
+
+**Rule:** True only when BOTH are true
+
+### Disjunction (P ∨ Q)
+
+| P | Q | P ∨ Q |
+|---|---|-------|
+| T | T | T     |
+| T | F | T     |
+| F | T | T     |
+| F | F | F     |
+
+**Rule:** False only when BOTH are false
+
+### Conditional (P → Q)
+
+| P | Q | P → Q |
+|---|---|-------|
+| T | T | T     |
+| T | F | F     |
+| F | T | T     |
+| F | F | T     |
+
+**Rule:** False only when antecedent is true and consequent is false
+
+**Key Insight:** A conditional with a false antecedent is automatically true (vacuously true)
+
+### Biconditional (P ↔ Q)
+
+| P | Q | P ↔ Q |
+|---|---|-------|
+| T | T | T     |
+| T | F | F     |
+| F | T | F     |
+| F | F | T     |
+
+**Rule:** True when both sides have the SAME truth value
+
+## Building Truth Tables for Complex Statements
+
+### Step 1: Determine the number of rows
+- Count the number of distinct simple statements (n)
+- Number of rows = 2^n
+- 2 statements → 4 rows
+- 3 statements → 8 rows
+- 4 statements → 16 rows
+
+### Step 2: List all possible combinations
+- First variable: Alternate T and F every 2^(n-1) rows
+- Second variable: Alternate every 2^(n-2) rows
+- Continue pattern for each variable
+
+### Step 3: Build up from simple to complex
+- Start with the simplest sub-expressions
+- Work outward to more complex expressions
+- The final column is your answer
+
+### Example: (P ∧ Q) → R
+
+| P | Q | R | P ∧ Q | (P ∧ Q) → R |
+|---|---|---|-------|-------------|
+| T | T | T | T     | T           |
+| T | T | F | T     | F           |
+| T | F | T | F     | T           |
+| T | F | F | F     | T           |
+| F | T | T | F     | T           |
+| F | T | F | F     | T           |
+| F | F | T | F     | T           |
+| F | F | F | F     | T           |
+
+## Types of Statements
+
+### Tautology
+A statement that is **always true** (true in every row)
+
+**Example:** P ∨ ¬P (Law of Excluded Middle)
+
+| P | ¬P | P ∨ ¬P |
+|---|-----|--------|
+| T | F   | T      |
+| F | T   | T      |
 
 ### Contradiction
+A statement that is **always false** (false in every row)
 
-**Definition**: A formula phi is a **contradiction** if no valuation satisfies phi (no model).
+**Example:** P ∧ ¬P (Law of Non-Contradiction)
 
-**Example:** "p and not p" is a contradiction
+| P | ¬P | P ∧ ¬P |
+|---|-----|--------|
+| T | F   | F      |
+| F | T   | F      |
 
-### Contingency
+### Contingent
+A statement that is **sometimes true, sometimes false**
 
-**Definition**: A formula is **contingent** if it is satisfiable but not valid (true in some models, false in others).
+**Example:** P ∧ Q
 
-**Example:** "p and q" is contingent
+## Testing Argument Validity
 
-## Semantic Entailment
+An argument is **valid** if:
+- Whenever all premises are true, the conclusion must be true
+- There is NO row where all premises are true and conclusion is false
 
-### Definition
-A set of formulas Gamma **semantically entails** formula phi (written Gamma models phi) if:
+### Method
+1. Construct a truth table with columns for each premise and the conclusion
+2. Find rows where ALL premises are true
+3. Check if the conclusion is true in those rows
+4. If conclusion is true in all such rows → VALID
+5. If conclusion is false in any such row → INVALID
 
-Every valuation that satisfies all formulas in Gamma also satisfies phi.
+### Example: Valid Argument
 
-**Formally:** For all v, if v models psi for all psi in Gamma, then v models phi.
+**Argument:**
+- Premise 1: P → Q
+- Premise 2: P
+- Conclusion: Q
 
-### Examples
+| P | Q | P → Q | P | Q |
+|---|---|-------|---|---|
+| T | T | T     | T | T | ← All premises true, conclusion true ✓
+| T | F | F     | T | F | ← Not all premises true (skip)
+| F | T | T     | F | T | ← Not all premises true (skip)
+| F | F | T     | F | F | ← Not all premises true (skip)
 
-**1.** {p, p implies q} models q (modus ponens)
-- Any valuation making p and p implies q both true must make q true
+**Result:** VALID (Modus Ponens)
 
-**2.** {p implies q, q implies r} models p implies r (hypothetical syllogism)
+### Example: Invalid Argument
 
-**3.** {p or q, not p} models q (disjunctive syllogism)
+**Argument:**
+- Premise 1: P → Q
+- Premise 2: Q
+- Conclusion: P
+
+| P | Q | P → Q | Q | P |
+|---|---|-------|---|---|
+| T | T | T     | T | T | ← All premises true, conclusion true
+| T | F | F     | F | T | ← Not all premises true (skip)
+| F | T | T     | T | F | ← All premises true, conclusion FALSE ✗
+| F | F | T     | F | F | ← Not all premises true (skip)
+
+**Result:** INVALID (Affirming the Consequent)
+
+## Important Valid Argument Forms
+
+### Modus Ponens
+P → Q, P ∴ Q
+
+### Modus Tollens
+P → Q, ¬Q ∴ ¬P
+
+### Hypothetical Syllogism
+P → Q, Q → R ∴ P → R
+
+### Disjunctive Syllogism
+P ∨ Q, ¬P ∴ Q
+
+### Constructive Dilemma
+(P → Q) ∧ (R → S), P ∨ R ∴ Q ∨ S
+
+## Common Invalid Forms (Fallacies)
+
+### Affirming the Consequent
+P → Q, Q ∴ P (INVALID)
+
+### Denying the Antecedent
+P → Q, ¬P ∴ ¬Q (INVALID)
 
 ## Logical Equivalence
 
-### Definition
-Formulas phi and psi are **logically equivalent** (written phi equivalent psi) if:
+Two statements are **logically equivalent** if they have identical truth values in every row of their truth tables.
 
-For all valuations v, v-bar(phi) = v-bar(psi)
+### De Morgan's Laws
+1. ¬(P ∧ Q) ≡ ¬P ∨ ¬Q
+2. ¬(P ∨ Q) ≡ ¬P ∧ ¬Q
 
-**Equivalently:** phi models psi and psi models phi
+### Conditional Equivalences
+1. P → Q ≡ ¬P ∨ Q
+2. P → Q ≡ ¬Q → ¬P (Contrapositive)
 
-**Equivalently:** The biconditional "phi iff psi" is valid
+### Double Negation
+¬¬P ≡ P
 
-### Important Equivalences
+## Practical Tips
 
-**De Morgan's Laws:**
-- not(phi and psi) equivalent not phi or not psi
-- not(phi or psi) equivalent not phi and not psi
+### For Large Truth Tables
+- Work systematically, one column at a time
+- Double-check your work
+- Look for patterns to simplify
 
-**Conditional Equivalences:**
-- phi implies psi equivalent not phi or psi
-- phi implies psi equivalent not psi implies not phi (contrapositive)
+### For Validity Testing
+- Only check rows where ALL premises are true
+- One counterexample (premises true, conclusion false) proves invalidity
+- If no counterexample exists, argument is valid
 
-**Double Negation:**
-- not not phi equivalent phi
+### For Logical Equivalence
+- Build truth tables for both statements
+- Compare final columns
+- If identical in every row, statements are equivalent
 
-**Commutativity:**
-- phi and psi equivalent psi and phi
-- phi or psi equivalent psi or phi
+## Why Truth Tables Matter
 
-**Associativity:**
-- (phi and psi) and chi equivalent phi and (psi and chi)
-- (phi or psi) or chi equivalent phi or (psi or chi)
+Truth tables are:
+- **Mechanical:** Follow clear, systematic rules
+- **Decisive:** Give definitive answers about validity
+- **Complete:** Show all possible scenarios
+- **Foundational:** Basis for computer logic and circuit design
 
-**Distributivity:**
-- phi and (psi or chi) equivalent (phi and psi) or (phi and chi)
-- phi or (psi and chi) equivalent (phi or psi) and (phi or chi)
+However, they become impractical for many variables (16 statements = 65,536 rows!). 
 
-## Summary: Syntax vs Semantics
-
-| Syntax | Semantics |
-|--------|-----------|
-| Form (structure) | Meaning (truth) |
-| Formulas (strings) | Truth values |
-| Concatenation | Truth tables |
-| Subformula | Valuation |
-| Nothing | Satisfiability, validity |
-
-**Key Insight:** We've now defined BOTH what formulas are (syntax) AND what they mean (semantics).
-
-The next major question: How do syntax and semantics relate? This leads to soundness and completeness theorems!`,
+This is why we also learn proof methods in the next lessons - more efficient for complex arguments.`,
           exercises: [
             {
-              question: "Let v(p) = F, v(q) = T, v(r) = F. Compute v-bar((p implies q) and (q implies r)).",
-              answer: "v-bar((p implies q) and (q implies r)) = v-bar(p implies q) and v-bar(q implies r) = (F implies T) and (T implies F) = T and F = F",
-              explanation: "We evaluate from the inside out. F implies T = T (a conditional with false antecedent is true), but T implies F = F (only false case for conditionals)."
+              question: "Complete this truth table for ¬P → Q. Is it a tautology, contradiction, or contingent?",
+              answer: "T,T,T | T,F,F | F,T,T | F,F,T. It is contingent (true in 3 rows, false in 1 row).",
+              explanation: "When P=F, ¬P=T. Then ¬P → Q has the same truth values as T → Q. When P=T, ¬P=F, making the conditional vacuously true regardless of Q."
             },
             {
-              question: "Determine whether {p or q, not p, not q} models r. Explain your reasoning.",
-              answer: "No. The set {p or q, not p, not q} is unsatisfiable (contradictory). If p or q is true, then at least one of p or q must be true, but not p and not q say both are false. Since there's no model of the premises, the entailment technically holds vacuously (models is satisfied trivially), but more accurately: from a contradiction, anything follows (ex falso quodlibet). However, if asking 'does r necessarily follow', the answer is yes by the principle that contradictions entail everything.",
-              explanation: "An important principle: from an unsatisfiable set, every formula follows vacuously, because there are no models to check. This is related to the principle ex contradictione quodlibet."
+              question: "Test validity: P ∨ Q, ¬P ∴ Q",
+              answer: "VALID (Disjunctive Syllogism). When both premises are true (P∨Q is true AND ¬P is true), then P must be false. For P∨Q to be true when P is false, Q must be true. Therefore, conclusion is guaranteed.",
+              explanation: "In the truth table, the only row where both premises are true is when P=F and Q=T. In that row, the conclusion Q is also true."
             },
             {
-              question: "Use truth tables to prove that (p implies q) and (p implies r) is equivalent to p implies (q and r).",
-              answer: "Both formulas have the same truth value in all rows: TTTTFFFF for all eight possible combinations of p, q, r. Specifically, both are false only when p=T and at least one of q or r is false. Therefore they are logically equivalent.",
-              explanation: "Logical equivalence means having identical truth tables. This particular equivalence shows that a conjunction of conditionals with the same antecedent is equivalent to a single conditional with a conjunctive consequent—a useful transformation in logical reasoning."
+              question: "Are these statements logically equivalent: P → Q and ¬Q → ¬P? Explain.",
+              answer: "YES, they are logically equivalent (Contrapositive). Both are false only when P is true and Q is false. In all other cases, both are true. This can be verified with a truth table showing identical columns.",
+              explanation: "The contrapositive is always equivalent to the original conditional. This is one of the most useful logical equivalences in mathematics and logic."
+            },
+            {
+              question: "Explain why 'If P then Q, and Q is true, therefore P is true' is INVALID.",
+              answer: "This is the fallacy of affirming the consequent. The conditional P → Q only tells us what happens when P is true - it guarantees Q. But Q could be true for other reasons besides P. Example: 'If it rains (P), the street is wet (Q). The street is wet (Q). Therefore it rained (P)' - invalid because the street could be wet from a sprinkler.",
+              explanation: "In the truth table, when P=F and Q=T, both premises are true but conclusion is false. This single counterexample proves invalidity."
             }
           ],
           is_free: true
@@ -1008,8 +1181,8 @@ The next major question: How do syntax and semantics relate? This leads to sound
                 <GraduationCap className="w-7 h-7 text-white" />
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">University Logic Course</h1>
-                <p className="text-slate-600">Master formal logic and critical reasoning</p>
+                <h1 className="text-3xl md:text-4xl font-bold text-slate-900">Logic Course</h1>
+                <p className="text-slate-600">Master categorical, propositional, and predicate logic</p>
               </div>
             </div>
             {user?.role === 'admin' && (
@@ -1128,7 +1301,7 @@ The next major question: How do syntax and semantics relate? This leads to sound
               <GraduationCap className="w-20 h-20 mx-auto text-indigo-300 mb-6" />
               <h2 className="text-2xl font-bold text-slate-900 mb-3">No Logic Course Available</h2>
               <p className="text-slate-600 text-lg mb-6">
-                Create the comprehensive metalogic course with 5 free lessons covering mathematical preliminaries, syntax, and semantics.
+                Create the comprehensive symbolic logic course with 5 free lessons covering categorical logic, propositional logic basics, Venn diagrams, and truth tables.
               </p>
               <div className="flex gap-3 justify-center">
                 <Button
@@ -1145,7 +1318,7 @@ The next major question: How do syntax and semantics relate? This leads to sound
                   ) : (
                     <>
                       <Sparkles className="w-5 h-5 mr-2" />
-                      Create Sample Course (5 Lessons)
+                      Create Logic Course
                     </>
                   )}
                 </Button>
