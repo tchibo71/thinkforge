@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Loader2, Sparkles, AlertCircle } from "lucide-react";
+import { Sparkles, AlertCircle } from "lucide-react";
 import { motion } from "framer-motion";
 
 export default function BulkGenerateLegalDialog({ jurisdiction, state, onClose }) {
@@ -66,7 +66,7 @@ For each exercise create:
 5. Key points (3-4 items)
 6. Legal references (2-3 citations)
 
-Return as JSON array:
+Return as JSON:
 {
   "exercises": [
     {
