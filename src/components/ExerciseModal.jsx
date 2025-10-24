@@ -1,6 +1,7 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query"; // Added useQuery
 import {
   Dialog,
   DialogContent,
@@ -11,18 +12,49 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Send, CheckCircle2 } from "lucide-react";
+import { Loader2, Send, CheckCircle2, Lock, Sparkles } from "lucide-react"; // Added Lock, Sparkles
 import { motion, AnimatePresence } from "framer-motion";
+import { Link } from "react-router-dom"; // Assuming react-router-dom for Link
+
+// Placeholder for createPageUrl, replace with your actual routing utility if different
+const createPageUrl = (pageName) => `/${pageName.toLowerCase()}`;
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(progress?.ai_feedback || null);
   const [score, setScore] = useState(progress?.score || null);
+  const [showSubscriptionPrompt, setShowSubscriptionPrompt] = useState(false); // New state
   const queryClient = useQueryClient();
+
+  // New useQuery hook for fetching subscriptions
+  const { data: subscriptions = [] } = useQuery({
+    queryKey: ['subscriptions', user?.email],
+    queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email, status: 'active' }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
+  // New function to check if the user has access based on subscriptions
+  const hasAccess = () => {
+    const typeMap = {
+      'scenario_analysis': 'scenario_analysis',
+      'logic_rules': 'logic_rules'
+    };
+    const requiredType = typeMap[exercise.type];
+    return subscriptions.some(sub => 
+      sub.subscription_type === requiredType || sub.subscription_type === 'bundle'
+    );
+  };
 
   const submitAnswer = async () => {
     if (!answer.trim() || !user) return;
+
+    // Check if user has access through subscription
+    if (!hasAccess()) {
+      setShowSubscriptionPrompt(true);
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -114,6 +146,26 @@ Return your response as JSON with this structure:
             <h3 className="font-semibold text-blue-900 mb-2">Your Task:</h3>
             <p className="text-blue-800">{exercise.question}</p>
           </div>
+
+          {showSubscriptionPrompt && (
+            <div className="bg-purple-50 p-6 rounded-lg border-2 border-purple-300 mb-4">
+              <div className="flex items-start gap-3">
+                <Lock className="w-6 h-6 text-purple-600 flex-shrink-0 mt-1" />
+                <div className="flex-1">
+                  <h3 className="font-semibold text-purple-900 mb-2">Subscription Required for AI Feedback</h3>
+                  <p className="text-purple-800 mb-4">
+                    Get instant AI evaluation and detailed feedback on your answers with a subscription.
+                  </p>
+                  <Link to={createPageUrl("Pricing")}>
+                    <Button className="bg-purple-600 hover:bg-purple-700 text-white">
+                      <Sparkles className="w-4 h-4 mr-2" />
+                      View Pricing Plans
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
 
           {!isCompleted ? (
             <div>

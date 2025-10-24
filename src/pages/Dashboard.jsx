@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale } from "lucide-react";
+import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale, Sparkles, Crown, Lock } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -41,6 +42,23 @@ export default function Dashboard() {
     queryFn: () => base44.entities.Exercise.list(),
   });
 
+  const { data: subscriptions = [] } = useQuery({
+    queryKey: ['subscriptions', user?.email],
+    queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email, status: 'active' }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
+  const hasAccess = (type) => {
+    return subscriptions.some(sub => 
+      sub.subscription_type === type || sub.subscription_type === 'bundle'
+    );
+  };
+
+  const hasScenarioAccess = hasAccess('scenario_analysis');
+  const hasLogicAccess = hasAccess('logic_rules');
+  const hasLegalAccess = hasAccess('legal_reasoning');
+
   const scenarioExercises = exercises.filter(e => e.type === 'scenario_analysis');
   const logicExercises = exercises.filter(e => e.type === 'logic_rules');
   const legalExercises = exercises.filter(e => e.type === 'legal_reasoning');
@@ -77,6 +95,34 @@ export default function Dashboard() {
           </h1>
           <p className="text-slate-600 text-lg">Ready to sharpen your critical thinking skills?</p>
         </motion.div>
+
+        {subscriptions.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mb-8"
+          >
+            <Card className="bg-gradient-to-r from-purple-500 to-blue-600 text-white border-none shadow-xl">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-2xl font-bold mb-2">Unlock Full Access</h3>
+                    <p className="text-purple-100 mb-4">
+                      Subscribe to get AI feedback, unlimited exercises, and track your progress
+                    </p>
+                    <Link to={createPageUrl("Pricing")}>
+                      <Button className="bg-white text-purple-600 hover:bg-purple-50">
+                        <Sparkles className="w-4 h-4 mr-2" />
+                        View Pricing Plans
+                      </Button>
+                    </Link>
+                  </div>
+                  <Crown className="w-24 h-24 text-purple-200 hidden md:block" />
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
 
         <div className="grid md:grid-cols-3 gap-6 mb-8">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
@@ -129,7 +175,19 @@ export default function Dashboard() {
 
         <div className="grid lg:grid-cols-3 gap-8">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
-            <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
+            <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm relative">
+              {!hasScenarioAccess && (
+                <div className="absolute inset-0 bg-black/40 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
+                  <div className="text-center p-6">
+                    <Lock className="w-12 h-12 text-white mx-auto mb-3" />
+                    <Link to={createPageUrl("Pricing")}>
+                      <Button className="bg-white text-purple-600 hover:bg-purple-50">
+                        Subscribe for $12.99/mo
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
               <div className="bg-gradient-to-r from-purple-500 to-blue-600 p-6 text-white">
                 <div className="flex items-center gap-3 mb-2">
                   <Brain className="w-8 h-8" />
@@ -180,7 +238,19 @@ export default function Dashboard() {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>
-            <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
+            <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm relative">
+              {!hasLogicAccess && (
+                <div className="absolute inset-0 bg-black/40 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
+                  <div className="text-center p-6">
+                    <Lock className="w-12 h-12 text-white mx-auto mb-3" />
+                    <Link to={createPageUrl("Pricing")}>
+                      <Button className="bg-white text-blue-600 hover:bg-blue-50">
+                        Subscribe for $12.99/mo
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
               <div className="bg-gradient-to-r from-blue-500 to-cyan-600 p-6 text-white">
                 <div className="flex items-center gap-3 mb-2">
                   <Target className="w-8 h-8" />
@@ -231,7 +301,19 @@ export default function Dashboard() {
           </motion.div>
 
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 }}>
-            <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm">
+            <Card className="shadow-xl border-none overflow-hidden bg-white/80 backdrop-blur-sm relative">
+              {!hasLegalAccess && (
+                <div className="absolute inset-0 bg-black/40 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
+                  <div className="text-center p-6">
+                    <Lock className="w-12 h-12 text-white mx-auto mb-3" />
+                    <Link to={createPageUrl("Pricing")}>
+                      <Button className="bg-white text-amber-700 hover:bg-amber-50">
+                        Subscribe for $29.99/mo
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              )}
               <div className="bg-gradient-to-r from-amber-600 to-orange-700 p-6 text-white">
                 <div className="flex items-center gap-3 mb-2">
                   <Scale className="w-8 h-8" />

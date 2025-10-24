@@ -6,28 +6,44 @@
       "type": "string",
       "description": "Email of the subscribed user"
     },
-    "course_id": {
+    "subscription_type": {
       "type": "string",
-      "description": "ID of the purchased course"
+      "enum": [
+        "legal_reasoning",
+        "scenario_analysis",
+        "logic_rules",
+        "bundle"
+      ],
+      "description": "Type of subscription"
     },
-    "purchase_date": {
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "cancelled",
+        "expired"
+      ],
+      "default": "active",
+      "description": "Subscription status"
+    },
+    "start_date": {
       "type": "string",
       "format": "date-time",
-      "description": "When the course was purchased"
+      "description": "When subscription started"
     },
-    "amount_paid": {
+    "next_billing_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Next billing date"
+    },
+    "monthly_price": {
       "type": "number",
-      "description": "Amount paid in USD"
-    },
-    "is_active": {
-      "type": "boolean",
-      "default": true,
-      "description": "Whether subscription is active"
+      "description": "Monthly price in USD"
     }
   },
   "required": [
     "user_email",
-    "course_id",
-    "amount_paid"
+    "subscription_type",
+    "monthly_price"
   ]
 }
