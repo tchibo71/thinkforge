@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -106,6 +107,17 @@ export default function Pricing() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
       navigate(createPageUrl("Dashboard"));
+    },
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: async (subscriptionId) => {
+      return base44.entities.Subscription.update(subscriptionId, {
+        status: 'cancelled'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
     },
   });
 
@@ -219,7 +231,7 @@ export default function Pricing() {
           })}
         </div>
 
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8 border-2 border-purple-200">
+        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8 border-2 border-purple-200 mb-8">
           <h2 className="text-2xl font-bold text-slate-900 mb-4 text-center">
             Frequently Asked Questions
           </h2>
@@ -242,6 +254,51 @@ export default function Pricing() {
             </div>
           </div>
         </div>
+
+        {user && subscriptions.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8 border-2 border-slate-200"
+          >
+            <h2 className="text-2xl font-bold text-slate-900 mb-6">Your Active Subscriptions</h2>
+            <div className="space-y-4">
+              {subscriptions.map((sub) => {
+                const plan = plans.find(p => p.id === sub.subscription_type);
+                if (!plan) return null;
+                
+                const Icon = plan.icon;
+                
+                return (
+                  <div key={sub.id} className="flex items-center justify-between p-6 bg-slate-50 rounded-xl border border-slate-200">
+                    <div className="flex items-center gap-4">
+                      <div className={`w-12 h-12 bg-gradient-to-br ${plan.color} rounded-lg flex items-center justify-center`}>
+                        <Icon className="w-6 h-6 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-slate-900">{plan.name}</h3>
+                        <p className="text-sm text-slate-600">
+                          ${sub.monthly_price}/month • Next billing: {new Date(sub.next_billing_date).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => cancelMutation.mutate(sub.id)}
+                      disabled={cancelMutation.isPending}
+                      className="border-red-300 text-red-700 hover:bg-red-50"
+                    >
+                      {cancelMutation.isPending ? "Cancelling..." : "Cancel Subscription"}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+            <p className="text-sm text-slate-500 mt-4 text-center">
+              Your access will continue until the next billing date after cancellation.
+            </p>
+          </motion.div>
+        )}
       </div>
     </div>
   );
