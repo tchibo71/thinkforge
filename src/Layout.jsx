@@ -1,8 +1,9 @@
-
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Brain, Target, BookOpen, User, Home, Scale, GraduationCap } from "lucide-react"; // Added GraduationCap
+import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
+import { Brain, Target, BookOpen, Home, Scale } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -16,6 +17,7 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import DisclaimerModal from "@/components/DisclaimerModal";
 
 const navigationItems = [
   {
@@ -43,15 +45,41 @@ const navigationItems = [
     url: createPageUrl("Progress"),
     icon: BookOpen,
   },
-  {
-    title: "Pricing",
-    url: createPageUrl("Pricing"),
-    icon: GraduationCap,
-  },
 ];
 
 export default function Layout({ children }) {
   const location = useLocation();
+  const [user, setUser] = useState(null);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
+
+  useEffect(() => {
+    base44.auth.me().then(setUser).catch(() => setUser(null));
+  }, []);
+
+  const { data: subscriptions = [] } = useQuery({
+    queryKey: ['subscriptions', user?.email],
+    queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email, status: 'active' }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
+  useEffect(() => {
+    if (user) {
+      const hasActiveSubscription = subscriptions.length > 0;
+      const sessionAccepted = sessionStorage.getItem('disclaimer_accepted');
+      
+      if (!hasActiveSubscription && !sessionAccepted) {
+        setShowDisclaimer(true);
+      }
+    }
+  }, [user, subscriptions]);
+
+  const handleAcceptDisclaimer = () => {
+    sessionStorage.setItem('disclaimer_accepted', 'true');
+    setShowDisclaimer(false);
+    setDisclaimerAccepted(true);
+  };
 
   return (
     <SidebarProvider>
@@ -64,6 +92,12 @@ export default function Layout({ children }) {
           --background: 240 10% 98%;
         }
       `}</style>
+      
+      <DisclaimerModal 
+        open={showDisclaimer} 
+        onAccept={handleAcceptDisclaimer} 
+      />
+
       <div className="min-h-screen flex w-full bg-gradient-to-br from-slate-50 to-blue-50">
         <Sidebar className="border-r border-slate-200">
           <SidebarHeader className="border-b border-slate-200 p-6">
