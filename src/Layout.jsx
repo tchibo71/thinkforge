@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
@@ -59,11 +59,11 @@ const navigationItems = [
 
 export default function Layout({ children }) {
   const location = useLocation();
-  const [user, setUser] = React.useState(null);
-  const [showDisclaimer, setShowDisclaimer] = React.useState(false);
-  const [disclaimerAccepted, setDisclaimerAccepted] = React.useState(false);
+  const [user, setUser] = useState(null);
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
 
-  React.useEffect(() => {
+  useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
   }, []);
 
@@ -74,7 +74,7 @@ export default function Layout({ children }) {
     initialData: [],
   });
 
-  React.useEffect(() => {
+  useEffect(() => {
     if (user) {
       const hasActiveSubscription = subscriptions.length > 0;
       const sessionAccepted = sessionStorage.getItem('disclaimer_accepted');

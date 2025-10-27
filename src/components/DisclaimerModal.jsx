@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,7 @@ import { AlertTriangle } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
 export default function DisclaimerModal({ open, onAccept }) {
-  const [hasRead, setHasRead] = React.useState(false);
+  const [hasRead, setHasRead] = useState(false);
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
