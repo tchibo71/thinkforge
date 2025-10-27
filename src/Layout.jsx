@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Target, BookOpen, Home, Scale } from "lucide-react";
+import { Brain, Target, BookOpen, Home, Scale, LogOut, User } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -14,9 +14,19 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  SidebarFooter,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import DisclaimerModal from "@/components/DisclaimerModal";
 
 const navigationItems = [
@@ -81,6 +91,10 @@ export default function Layout({ children }) {
     setDisclaimerAccepted(true);
   };
 
+  const handleLogout = () => {
+    base44.auth.logout();
+  };
+
   return (
     <SidebarProvider>
       <style>{`
@@ -138,6 +152,40 @@ export default function Layout({ children }) {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
+
+          {user && (
+            <SidebarFooter className="border-t border-slate-200 p-4">
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">
+                    <div className="flex items-center gap-3 w-full">
+                      <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="flex-1 text-left overflow-hidden">
+                        <p className="text-sm font-medium text-slate-900 truncate">{user.full_name}</p>
+                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                      </div>
+                    </div>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to={createPageUrl("Pricing")} className="cursor-pointer">
+                      Manage Subscription
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Log Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarFooter>
+          )}
         </Sidebar>
 
         <main className="flex-1 flex flex-col">
