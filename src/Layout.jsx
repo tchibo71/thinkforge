@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -59,23 +59,12 @@ const navigationItems = [
 
 export default function Layout({ children }) {
   const location = useLocation();
-  const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
-  const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
-    base44.auth.me()
-      .then(setUser)
-      .catch(() => {
-        setUser(null);
-        // Redirect to welcome page if not logged in
-        if (location.pathname !== createPageUrl("Welcome")) {
-          navigate(createPageUrl("Welcome"));
-        }
-      })
-      .finally(() => setCheckingAuth(false));
-  }, [location.pathname, navigate]);
+    base44.auth.me().then(setUser).catch(() => setUser(null));
+  }, []);
 
   const { data: subscriptions = [] } = useQuery({
     queryKey: ['subscriptions', user?.email],
@@ -121,23 +110,8 @@ export default function Layout({ children }) {
 
   const handleLogout = () => {
     sessionStorage.removeItem('disclaimer_accepted');
-    base44.auth.logout(createPageUrl("Welcome"));
+    base44.auth.logout();
   };
-
-  if (checkingAuth) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50">
-        <div className="text-center">
-          <Brain className="w-16 h-16 text-purple-500 animate-pulse mx-auto mb-4" />
-          <p className="text-slate-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
 
   return (
     <SidebarProvider>
@@ -198,35 +172,37 @@ export default function Layout({ children }) {
           </SidebarContent>
 
           <SidebarFooter className="border-t border-slate-200 p-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">
-                  <div className="flex items-center gap-3 w-full">
-                    <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
-                      <User className="w-4 h-4 text-white" />
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">
+                    <div className="flex items-center gap-3 w-full">
+                      <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
+                        <User className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="flex-1 text-left overflow-hidden">
+                        <p className="text-sm font-medium text-slate-900 truncate">{user.full_name}</p>
+                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                      </div>
                     </div>
-                    <div className="flex-1 text-left overflow-hidden">
-                      <p className="text-sm font-medium text-slate-900 truncate">{user.full_name}</p>
-                      <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                    </div>
-                  </div>
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link to={createPageUrl("Pricing")} className="cursor-pointer">
-                    Manage Subscription
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
-                  <LogOut className="w-4 h-4 mr-2" />
-                  Log Out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link to={createPageUrl("Pricing")} className="cursor-pointer">
+                      Manage Subscription
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Log Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : null}
           </SidebarFooter>
         </Sidebar>
 
