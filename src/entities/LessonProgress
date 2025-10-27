@@ -1,0 +1,49 @@
+{
+  "name": "LessonProgress",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "lesson_id": {
+      "type": "string",
+      "description": "ID of the lesson"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether lesson is completed"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the lesson was completed"
+    },
+    "notes": {
+      "type": "string",
+      "description": "User's notes on the lesson"
+    }
+  },
+  "required": [
+    "user_email",
+    "lesson_id"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    },
+    "write": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
