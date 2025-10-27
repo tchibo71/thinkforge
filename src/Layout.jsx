@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -89,22 +90,12 @@ export default function Layout({ children }) {
     setShowDisclaimer(false);
   };
 
-  const handleLogout = async () => {
-    try {
-      await base44.auth.logout();
-      window.location.reload();
-    } catch (error) {
-      console.error("Logout error:", error);
-      window.location.reload();
-    }
+  const handleLogout = () => {
+    base44.auth.logout();
   };
 
-  const handleLogin = async () => {
-    try {
-      await base44.auth.redirectToLogin(window.location.href);
-    } catch (error) {
-      console.error("Login error:", error);
-    }
+  const handleLogin = () => {
+    base44.auth.redirectToLogin(window.location.href);
   };
 
   return (
