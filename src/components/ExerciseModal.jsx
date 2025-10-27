@@ -1,7 +1,8 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query"; // Added useQuery
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import {
   Dialog,
   DialogContent,
@@ -12,22 +13,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Send, CheckCircle2, Lock, Sparkles } from "lucide-react"; // Added Lock, Sparkles
-import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "react-router-dom"; // Assuming react-router-dom for Link
-
-// Placeholder for createPageUrl, replace with your actual routing utility if different
-const createPageUrl = (pageName) => `/${pageName.toLowerCase()}`;
+import { Loader2, Send, CheckCircle2, Lock, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(progress?.ai_feedback || null);
   const [score, setScore] = useState(progress?.score || null);
-  const [showSubscriptionPrompt, setShowSubscriptionPrompt] = useState(false); // New state
+  const [showSubscriptionPrompt, setShowSubscriptionPrompt] = useState(false);
   const queryClient = useQueryClient();
 
-  // New useQuery hook for fetching subscriptions
   const { data: subscriptions = [] } = useQuery({
     queryKey: ['subscriptions', user?.email],
     queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email, status: 'active' }) : [],
@@ -35,7 +31,6 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
     initialData: [],
   });
 
-  // New function to check if the user has access based on subscriptions
   const hasAccess = () => {
     const typeMap = {
       'scenario_analysis': 'scenario_analysis',
@@ -50,7 +45,6 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const submitAnswer = async () => {
     if (!answer.trim() || !user) return;
 
-    // Check if user has access through subscription
     if (!hasAccess()) {
       setShowSubscriptionPrompt(true);
       return;

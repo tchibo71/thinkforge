@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Target, BookOpen, Home, Scale, LogOut, User } from "lucide-react";
+import { Brain, Target, BookOpen, Home, Scale, LogOut, User, LogIn } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -61,7 +61,6 @@ export default function Layout({ children }) {
   const location = useLocation();
   const [user, setUser] = useState(null);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
-  const [disclaimerAccepted, setDisclaimerAccepted] = useState(false);
 
   useEffect(() => {
     base44.auth.me().then(setUser).catch(() => setUser(null));
@@ -88,11 +87,24 @@ export default function Layout({ children }) {
   const handleAcceptDisclaimer = () => {
     sessionStorage.setItem('disclaimer_accepted', 'true');
     setShowDisclaimer(false);
-    setDisclaimerAccepted(true);
   };
 
-  const handleLogout = () => {
-    base44.auth.logout();
+  const handleLogout = async () => {
+    try {
+      await base44.auth.logout();
+      window.location.reload();
+    } catch (error) {
+      console.error("Logout error:", error);
+      window.location.reload();
+    }
+  };
+
+  const handleLogin = async () => {
+    try {
+      await base44.auth.redirectToLogin(window.location.href);
+    } catch (error) {
+      console.error("Login error:", error);
+    }
   };
 
   return (
@@ -153,8 +165,8 @@ export default function Layout({ children }) {
             </SidebarGroup>
           </SidebarContent>
 
-          {user && (
-            <SidebarFooter className="border-t border-slate-200 p-4">
+          <SidebarFooter className="border-t border-slate-200 p-4">
+            {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">
@@ -184,8 +196,16 @@ export default function Layout({ children }) {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            </SidebarFooter>
-          )}
+            ) : (
+              <Button 
+                onClick={handleLogin}
+                className="w-full bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white"
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Sign In
+              </Button>
+            )}
+          </SidebarFooter>
         </Sidebar>
 
         <main className="flex-1 flex flex-col">
