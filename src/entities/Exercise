@@ -1,0 +1,80 @@
+{
+  "name": "Exercise",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the exercise"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules",
+        "legal_reasoning"
+      ],
+      "description": "Type of exercise"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "expert"
+      ],
+      "description": "Difficulty level"
+    },
+    "content": {
+      "type": "string",
+      "description": "The scenario, statement, or article content"
+    },
+    "question": {
+      "type": "string",
+      "description": "The question or task for the user"
+    },
+    "sample_answer": {
+      "type": "string",
+      "description": "Example of a good answer for AI evaluation"
+    },
+    "key_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Key points that should be covered in the answer"
+    },
+    "federal_code_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Relevant US federal code references (for legal exercises)"
+    }
+  },
+  "required": [
+    "title",
+    "type",
+    "level",
+    "content",
+    "question"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
