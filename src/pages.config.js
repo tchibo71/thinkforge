@@ -4,6 +4,7 @@ import LogicRules from './pages/LogicRules';
 import Progress from './pages/Progress';
 import LegalReasoning from './pages/LegalReasoning';
 import Pricing from './pages/Pricing';
+import Landing from './pages/Landing';
 import Layout from './Layout.jsx';
 
 
@@ -14,6 +15,7 @@ export const PAGES = {
     "Progress": Progress,
     "LegalReasoning": LegalReasoning,
     "Pricing": Pricing,
+    "Landing": Landing,
 }
 
 export const pagesConfig = {
