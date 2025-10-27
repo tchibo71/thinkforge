@@ -1,0 +1,54 @@
+{
+  "name": "Subscription",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the subscribed user"
+    },
+    "subscription_type": {
+      "type": "string",
+      "enum": [
+        "legal_reasoning",
+        "scenario_analysis",
+        "logic_rules",
+        "bundle"
+      ],
+      "description": "Type of subscription"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "cancelled",
+        "expired"
+      ],
+      "default": "active",
+      "description": "Subscription status"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When subscription started"
+    },
+    "next_billing_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Next billing date"
+    },
+    "monthly_price": {
+      "type": "number",
+      "description": "Monthly price in USD"
+    }
+  },
+  "required": [
+    "user_email",
+    "subscription_type",
+    "monthly_price"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}
