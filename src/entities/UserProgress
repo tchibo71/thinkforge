@@ -35,9 +35,5 @@
     "user_email",
     "exercise_id"
   ],
-  "rls": {
-    "create": {
-      "created_by": "{{user.email}}"
-    }
-  }
+  "rls": {}
 }
