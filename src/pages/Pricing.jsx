@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 
+import { calculateReferralDiscount, getDiscountedPrice } from "../components/DiscountCalculator"; // New import
+
 const plans = [
   {
     id: "scenario_analysis",
@@ -60,7 +62,7 @@ const plans = [
     name: "Complete Bundle",
     price: 44.99,
     icon: Crown,
-    color: "from-gradient-to-r from-purple-600 via-pink-600 to-orange-600",
+    color: "from-purple-600 via-pink-600 to-orange-600", // Corrected Tailwind class
     popular: true,
     savings: "Save $15/month",
     features: [
@@ -89,23 +91,78 @@ export default function Pricing() {
     initialData: [],
   });
 
+  const { data: referralCode } = useQuery({
+    queryKey: ['referralCode', user?.email],
+    queryFn: async () => {
+      if (!user) return null;
+      const codes = await base44.entities.ReferralCode.filter({ user_email: user.email });
+      return codes.length > 0 ? codes[0] : null;
+    },
+    enabled: !!user,
+  });
+
+  const successfulReferrals = referralCode?.successful_referrals || 0;
+
   const subscribeMutation = useMutation({
     mutationFn: async (planId) => {
       const plan = plans.find(p => p.id === planId);
       const nextBilling = new Date();
       nextBilling.setMonth(nextBilling.getMonth() + 1);
 
-      return base44.entities.Subscription.create({
+      // Calculate discounted price
+      const discountInfo = calculateReferralDiscount(successfulReferrals, plan.price);
+      const finalPrice = getDiscountedPrice(plan.price, successfulReferrals);
+
+      const subscription = await base44.entities.Subscription.create({
         user_email: user.email,
         subscription_type: planId,
         status: 'active',
         start_date: new Date().toISOString(),
         next_billing_date: nextBilling.toISOString(),
-        monthly_price: plan.price
+        monthly_price: finalPrice
       });
+
+      // Check if user was referred and update referral status
+      const urlParams = new URLSearchParams(window.location.search);
+      const refCode = urlParams.get('ref') || sessionStorage.getItem('pending_referral_code');
+      
+      if (refCode) {
+        sessionStorage.removeItem('pending_referral_code');
+        
+        const existingReferrals = await base44.entities.Referral.filter({
+          referee_email: user.email,
+          referral_code: refCode
+        });
+
+        if (existingReferrals.length > 0) {
+          const referral = existingReferrals[0];
+          
+          if (referral.status !== 'subscribed' && referral.status !== 'validated') {
+            await base44.entities.Referral.update(referral.id, {
+              status: 'subscribed',
+              subscription_date: new Date().toISOString()
+            });
+
+            // Update referrer's pending count
+            const referrerCodes = await base44.entities.ReferralCode.filter({
+              user_email: referral.referrer_email
+            });
+
+            if (referrerCodes.length > 0) {
+              await base44.entities.ReferralCode.update(referrerCodes[0].id, {
+                pending_referrals: (referrerCodes[0].pending_referrals || 0) + 1
+              });
+            }
+          }
+        }
+      }
+
+      return subscription;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
+      queryClient.invalidateQueries({ queryKey: ['referralCode'] }); // Invalidate current user's referral code to refresh successfulReferrals
+      queryClient.invalidateQueries({ queryKey: ['referrals'] }); // Invalidate general referral data if any
       navigate(createPageUrl("Dashboard"));
     },
   });
@@ -138,6 +195,15 @@ export default function Pricing() {
     subscribeMutation.mutate(planId);
   };
 
+  const getPlanPrice = (plan) => {
+    if (successfulReferrals > 0) {
+      return getDiscountedPrice(plan.price, successfulReferrals);
+    }
+    return plan.price;
+  };
+
+  const currentDiscount = calculateReferralDiscount(successfulReferrals, 0);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
@@ -155,12 +221,28 @@ export default function Pricing() {
           <p className="text-lg text-slate-500">
             Cancel anytime • No long-term commitment
           </p>
+          
+          {successfulReferrals > 0 && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="mt-6 inline-block"
+            >
+              <div className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-6 py-3 rounded-full shadow-lg">
+                <p className="font-bold">🎉 Your Referral Discount: {currentDiscount.label}</p>
+                <p className="text-sm text-green-100">Applied automatically to all plans below!</p>
+              </div>
+            </motion.div>
+          )}
         </motion.div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
           {plans.map((plan, index) => {
             const Icon = plan.icon;
             const isSubscribed = hasSubscription(plan.id);
+            const originalPrice = plan.price;
+            const finalPrice = getPlanPrice(plan);
+            const hasDiscount = finalPrice < originalPrice;
 
             return (
               <motion.div
@@ -186,10 +268,18 @@ export default function Pricing() {
                     <CardTitle className="text-2xl mb-2">{plan.name}</CardTitle>
                     <CardDescription>
                       <div className="flex items-baseline gap-1 mb-2">
-                        <span className="text-4xl font-bold text-slate-900">${plan.price}</span>
+                        {hasDiscount && (
+                          <span className="text-2xl text-slate-400 line-through">${originalPrice.toFixed(2)}</span>
+                        )}
+                        <span className="text-4xl font-bold text-slate-900">${finalPrice.toFixed(2)}</span>
                         <span className="text-slate-600">/month</span>
                       </div>
-                      {plan.savings && (
+                      {hasDiscount && (
+                        <Badge variant="outline" className="bg-green-50 text-green-700 border-green-300">
+                          {currentDiscount.label} Applied!
+                        </Badge>
+                      )}
+                      {plan.savings && !hasDiscount && (
                         <Badge variant="outline" className="bg-green-50 text-green-700 border-green-300">
                           {plan.savings}
                         </Badge>
@@ -278,7 +368,7 @@ export default function Pricing() {
                       <div>
                         <h3 className="font-semibold text-slate-900">{plan.name}</h3>
                         <p className="text-sm text-slate-600">
-                          ${sub.monthly_price}/month • Next billing: {new Date(sub.next_billing_date).toLocaleDateString()}
+                          ${sub.monthly_price.toFixed(2)}/month • Next billing: {new Date(sub.next_billing_date).toLocaleDateString()}
                         </p>
                       </div>
                     </div>

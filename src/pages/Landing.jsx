@@ -31,7 +31,7 @@ export default function Landing() {
           const urlParams = new URLSearchParams(window.location.search);
           const refCode = urlParams.get('ref');
 
-          if (refCode && currentUser) { // Ensure current user is available for referral processing
+          if (refCode) {
             const existingReferralCodes = await base44.entities.ReferralCode.filter({ code: refCode });
 
             if (existingReferralCodes.length > 0) {
@@ -61,14 +61,41 @@ export default function Landing() {
             }
           }
         } else {
-          // If not authenticated, initial checks are done, stop loading state
-          setIsLoading(false);
+          // Not authenticated but check for referral code
+          const urlParams = new URLSearchParams(window.location.search);
+          const refCode = urlParams.get('ref');
+          
+          if (refCode) {
+            // Store for after signup
+            sessionStorage.setItem('pending_referral_code', refCode);
+            
+            // Track the click
+            const existingReferralCodes = await base44.entities.ReferralCode.filter({ code: refCode });
+            
+            if (existingReferralCodes.length > 0) {
+              const referrerCode = existingReferralCodes[0];
+              
+              // Create click tracking
+              await base44.entities.Referral.create({
+                referrer_email: referrerCode.user_email,
+                referral_code: refCode,
+                status: 'clicked',
+                click_date: new Date().toISOString()
+              });
+              
+              // Update click count (using total_signups as per outline, implies total engagements)
+              await base44.entities.ReferralCode.update(referrerCode.id, {
+                total_signups: (referrerCode.total_signups || 0) + 1
+              });
+            }
+          }
         }
       } catch (error) {
         console.error("Error during initial auth and referral check:", error);
         setIsAuthenticated(false);
         setUser(null); // Clear user state on error
-        setIsLoading(false); // Ensure loading stops on error
+      } finally {
+        setIsLoading(false); // Ensure loading stops in all cases
       }
     };
 
@@ -78,13 +105,8 @@ export default function Landing() {
   // Effect 2: Handles redirection and disclaimer logic based on authentication status and user data
   useEffect(() => {
     const checkRedirectAndDisclaimer = async () => {
-      // If user is authenticated but user data is not yet loaded, wait for the next render.
-      // The first useEffect populates 'user'.
-      if (isAuthenticated && !user) {
-        return;
-      }
-
-      if (isAuthenticated && user) { // User is authenticated AND user data is available
+      // If user is authenticated and user data is available
+      if (isAuthenticated && user) {
         try {
           const subscriptions = await base44.entities.Subscription.filter({
             user_email: user.email,
@@ -95,7 +117,6 @@ export default function Landing() {
 
           if (hasActiveSubscription) {
             navigate(createPageUrl("Dashboard"));
-            setIsLoading(false); // Stop loading before redirect
             return; // Exit early as user is redirected
           }
 
@@ -104,7 +125,6 @@ export default function Landing() {
 
           if (sessionAccepted === 'true') { // If disclaimer was accepted in the current session
             navigate(createPageUrl("Dashboard"));
-            setIsLoading(false);
             return; // Exit early
           }
 
@@ -130,7 +150,7 @@ export default function Landing() {
           console.error("Error in checkRedirectAndDisclaimer:", error);
         }
       }
-      setIsLoading(false); // Ensure loading stops once this effect has finished processing its logic
+      // setIsLoading(false); // Removed as initial loading is handled by the first useEffect's finally block
     };
 
     checkRedirectAndDisclaimer();

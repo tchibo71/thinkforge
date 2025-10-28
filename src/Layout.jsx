@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import DisclaimerModal from "@/components/DisclaimerModal";
 import ContactSupport from "@/components/ContactSupport";
+import ReferralValidationService from "@/components/ReferralValidationService";
 
 const navigationItems = [
   {
@@ -122,6 +123,7 @@ export default function Layout({ children }) {
 
   return (
     <SidebarProvider>
+      <ReferralValidationService user={user} />
       <style>{`
         :root {
           --primary: 270 70% 60%;
