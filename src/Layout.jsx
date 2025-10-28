@@ -4,7 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Target, BookOpen, Home, Scale, LogOut, User, Mail } from "lucide-react"; // Added Mail icon
+import { Brain, Target, BookOpen, Home, Scale, LogOut, User, Mail, Gift } from "lucide-react"; // Added Mail and Gift icons
 import {
   Sidebar,
   SidebarContent,
@@ -29,7 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DisclaimerModal from "@/components/DisclaimerModal";
-import ContactSupport from "@/components/ContactSupport"; // Added ContactSupport import
+import ContactSupport from "@/components/ContactSupport";
 
 const navigationItems = [
   {
@@ -56,6 +56,11 @@ const navigationItems = [
     title: "My Progress",
     url: createPageUrl("Progress"),
     icon: BookOpen,
+  },
+  {
+    title: "Referrals",
+    url: createPageUrl("Referrals"),
+    icon: Gift,
   },
 ];
 
@@ -175,7 +180,7 @@ export default function Layout({ children }) {
 
           <SidebarFooter className="border-t border-slate-200 p-4">
             {user ? (
-              <div className="space-y-3"> {/* Added div with space-y-3 */}
+              <div className="space-y-3">
                 <ContactSupport 
                   triggerButton={
                     <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">

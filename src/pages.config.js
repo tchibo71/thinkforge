@@ -5,6 +5,7 @@ import Progress from './pages/Progress';
 import LegalReasoning from './pages/LegalReasoning';
 import Pricing from './pages/Pricing';
 import Landing from './pages/Landing';
+import Referrals from './pages/Referrals';
 import Layout from './Layout.jsx';
 
 
@@ -16,6 +17,7 @@ export const PAGES = {
     "LegalReasoning": LegalReasoning,
     "Pricing": Pricing,
     "Landing": Landing,
+    "Referrals": Referrals,
 }
 
 export const pagesConfig = {

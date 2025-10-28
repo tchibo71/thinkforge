@@ -13,67 +13,128 @@ export default function Landing() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [showDisclaimer, setShowDisclaimer] = useState(false);
+  const [user, setUser] = useState(null); // New state to store authenticated user details
   const navigate = useNavigate();
 
+  // Effect 1: Handles initial authentication check and referral tracking logic
   useEffect(() => {
-    // Check authentication status
-    base44.auth.isAuthenticated()
-      .then((authenticated) => {
+    const initAuthAndReferral = async () => {
+      try {
+        const authenticated = await base44.auth.isAuthenticated();
         setIsAuthenticated(authenticated);
-        
+
         if (authenticated) {
-          // User is logged in - check if we should redirect
-          checkAndRedirect();
+          const currentUser = await base44.auth.me();
+          setUser(currentUser); // Set the user state
+
+          // Check for referral code in URL
+          const urlParams = new URLSearchParams(window.location.search);
+          const refCode = urlParams.get('ref');
+
+          if (refCode && currentUser) { // Ensure current user is available for referral processing
+            const existingReferralCodes = await base44.entities.ReferralCode.filter({ code: refCode });
+
+            if (existingReferralCodes.length > 0) {
+              const referrerCode = existingReferralCodes[0];
+
+              // Check if this referee (current user) has already been referred by anyone
+              const existingReferralsForReferee = await base44.entities.Referral.filter({
+                referee_email: currentUser.email
+              });
+
+              if (existingReferralsForReferee.length === 0) { // If user hasn't been referred before
+                // Create new referral tracking entry
+                await base44.entities.Referral.create({
+                  referrer_email: referrerCode.user_email,
+                  referee_email: currentUser.email,
+                  referral_code: refCode,
+                  status: 'signed_up', // Indicates the referee has signed up via this code
+                  click_date: new Date().toISOString(),
+                  signup_date: new Date().toISOString()
+                });
+
+                // Update referral code stats for the referrer
+                await base44.entities.ReferralCode.update(referrerCode.id, {
+                  total_signups: (referrerCode.total_signups || 0) + 1 // Increment total signups, handling initial null/undefined
+                });
+              }
+            }
+          }
         } else {
+          // If not authenticated, initial checks are done, stop loading state
           setIsLoading(false);
         }
-      })
-      .catch(() => {
+      } catch (error) {
+        console.error("Error during initial auth and referral check:", error);
         setIsAuthenticated(false);
-        setIsLoading(false);
-      });
-  }, []);
+        setUser(null); // Clear user state on error
+        setIsLoading(false); // Ensure loading stops on error
+      }
+    };
 
-  const checkAndRedirect = async () => {
-    try {
-      const user = await base44.auth.me();
-      const subscriptions = await base44.entities.Subscription.filter({ 
-        user_email: user.email, 
-        status: 'active' 
-      });
+    initAuthAndReferral();
+  }, []); // Empty dependency array means this effect runs once on component mount
 
-      const hasActiveSubscription = subscriptions.length > 0;
-
-      if (hasActiveSubscription) {
-        // Has subscription - go to dashboard
-        navigate(createPageUrl("Dashboard"));
+  // Effect 2: Handles redirection and disclaimer logic based on authentication status and user data
+  useEffect(() => {
+    const checkRedirectAndDisclaimer = async () => {
+      // If user is authenticated but user data is not yet loaded, wait for the next render.
+      // The first useEffect populates 'user'.
+      if (isAuthenticated && !user) {
         return;
       }
 
-      // No subscription - check disclaimer
-      const disclaimerTimestamp = localStorage.getItem('disclaimer_accepted_timestamp');
-      if (disclaimerTimestamp) {
-        const acceptedDate = new Date(parseInt(disclaimerTimestamp));
-        const now = new Date();
-        const daysSince = (now - acceptedDate) / (1000 * 60 * 60 * 24);
-        
-        if (daysSince < 30) {
-          sessionStorage.setItem('disclaimer_accepted', 'true');
-          navigate(createPageUrl("Dashboard"));
-        } else {
-          localStorage.removeItem('disclaimer_accepted_timestamp');
-          setShowDisclaimer(true);
-          setIsLoading(false);
+      if (isAuthenticated && user) { // User is authenticated AND user data is available
+        try {
+          const subscriptions = await base44.entities.Subscription.filter({
+            user_email: user.email,
+            status: 'active'
+          });
+
+          const hasActiveSubscription = subscriptions.length > 0;
+
+          if (hasActiveSubscription) {
+            navigate(createPageUrl("Dashboard"));
+            setIsLoading(false); // Stop loading before redirect
+            return; // Exit early as user is redirected
+          }
+
+          // No active subscription - proceed to check disclaimer status
+          const sessionAccepted = sessionStorage.getItem('disclaimer_accepted');
+
+          if (sessionAccepted === 'true') { // If disclaimer was accepted in the current session
+            navigate(createPageUrl("Dashboard"));
+            setIsLoading(false);
+            return; // Exit early
+          }
+
+          const disclaimerTimestamp = localStorage.getItem('disclaimer_accepted_timestamp');
+          if (disclaimerTimestamp) {
+            const acceptedDate = new Date(parseInt(disclaimerTimestamp));
+            const now = new Date();
+            const daysSince = (now - acceptedDate) / (1000 * 60 * 60 * 24);
+
+            if (daysSince < 30) { // If disclaimer was accepted less than 30 days ago
+              sessionStorage.setItem('disclaimer_accepted', 'true');
+              navigate(createPageUrl("Dashboard"));
+            } else {
+              // Disclaimer expired, show it again
+              localStorage.removeItem('disclaimer_accepted_timestamp');
+              setShowDisclaimer(true);
+            }
+          } else {
+            // Disclaimer never accepted, show it
+            setShowDisclaimer(true);
+          }
+        } catch (error) {
+          console.error("Error in checkRedirectAndDisclaimer:", error);
         }
-      } else {
-        setShowDisclaimer(true);
-        setIsLoading(false);
       }
-    } catch (error) {
-      console.error("Error checking redirect:", error);
-      setIsLoading(false);
-    }
-  };
+      setIsLoading(false); // Ensure loading stops once this effect has finished processing its logic
+    };
+
+    checkRedirectAndDisclaimer();
+  }, [isAuthenticated, user, navigate]); // Dependencies: re-run if auth state or user data changes
 
   const handleAcceptDisclaimer = () => {
     const timestamp = new Date().getTime();
@@ -84,39 +145,46 @@ export default function Landing() {
   };
 
   const handleGetStarted = () => {
+    // This function is called when a non-authenticated user clicks 'Get Started' or 'Sign In'.
+    // It determines whether to show the disclaimer or redirect to login directly.
+
     const disclaimerTimestamp = localStorage.getItem('disclaimer_accepted_timestamp');
-    
+
     if (disclaimerTimestamp) {
       const acceptedDate = new Date(parseInt(disclaimerTimestamp));
       const now = new Date();
       const daysSince = (now - acceptedDate) / (1000 * 60 * 60 * 24);
-      
+
       if (daysSince < 30) {
+        // Disclaimer was accepted recently, proceed to login flow
         base44.auth.redirectToLogin(createPageUrl("Dashboard"));
       } else {
+        // Disclaimer expired, show it again
         localStorage.removeItem('disclaimer_accepted_timestamp');
         setShowDisclaimer(true);
       }
     } else {
+      // Disclaimer never accepted, show it
       setShowDisclaimer(true);
     }
   };
 
   const handleDisclaimerForLogin = () => {
+    // This function is called when the disclaimer is accepted by a non-authenticated user.
+    // It records acceptance and then redirects to the login flow.
     const timestamp = new Date().getTime();
     localStorage.setItem('disclaimer_accepted_timestamp', timestamp.toString());
     setShowDisclaimer(false);
     base44.auth.redirectToLogin(createPageUrl("Dashboard"));
   };
 
-  // Always show content, even while loading
   return (
     <>
-      <DisclaimerModal 
-        open={showDisclaimer} 
-        onAccept={isAuthenticated ? handleAcceptDisclaimer : handleDisclaimerForLogin} 
+      <DisclaimerModal
+        open={showDisclaimer}
+        onAccept={isAuthenticated ? handleAcceptDisclaimer : handleDisclaimerForLogin}
       />
-      
+
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-blue-900">
         {/* Header */}
         <header className="container mx-auto px-4 py-6">
@@ -130,7 +198,7 @@ export default function Landing() {
                 <p className="text-sm text-purple-200">Master Critical Thinking</p>
               </div>
             </div>
-            
+
             {!isLoading && !isAuthenticated && (
               <Button
                 onClick={handleGetStarted}
@@ -156,19 +224,19 @@ export default function Landing() {
                 AI-Powered Learning Platform
               </span>
             </div>
-            
+
             <h2 className="text-5xl md:text-7xl font-bold text-white mb-6 leading-tight">
               Master Critical Thinking
               <span className="block bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
                 With AI Feedback
               </span>
             </h2>
-            
+
             <p className="text-xl md:text-2xl text-slate-300 mb-12 max-w-3xl mx-auto">
-              Develop advanced reasoning skills through scenario analysis, logic rules, 
+              Develop advanced reasoning skills through scenario analysis, logic rules,
               and legal reasoning exercises powered by artificial intelligence.
             </p>
-            
+
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
               <Button
                 onClick={handleGetStarted}
@@ -185,7 +253,7 @@ export default function Landing() {
                   </>
                 )}
               </Button>
-              
+
               <Button
                 onClick={() => {
                   document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
@@ -216,7 +284,7 @@ export default function Landing() {
                   </div>
                   <h3 className="text-2xl font-bold text-white mb-4">Scenario Analysis</h3>
                   <p className="text-slate-300 mb-6">
-                    Analyze complex situations, evaluate multiple perspectives, and develop 
+                    Analyze complex situations, evaluate multiple perspectives, and develop
                     comprehensive solutions with AI-guided feedback.
                   </p>
                   <ul className="space-y-2">
@@ -244,7 +312,7 @@ export default function Landing() {
                   </div>
                   <h3 className="text-2xl font-bold text-white mb-4">Logic Rules</h3>
                   <p className="text-slate-300 mb-6">
-                    Master logical reasoning, identify fallacies, and evaluate arguments 
+                    Master logical reasoning, identify fallacies, and evaluate arguments
                     with structured practice and detailed explanations.
                   </p>
                   <ul className="space-y-2">
@@ -272,7 +340,7 @@ export default function Landing() {
                   </div>
                   <h3 className="text-2xl font-bold text-white mb-4">Legal Reasoning</h3>
                   <p className="text-slate-300 mb-6">
-                    Develop legal thinking skills with US Federal and State law exercises, 
+                    Develop legal thinking skills with US Federal and State law exercises,
                     complete with debate functionality and case references.
                   </p>
                   <ul className="space-y-2">
@@ -302,7 +370,7 @@ export default function Landing() {
               Ready to Enhance Your Thinking?
             </h2>
             <p className="text-xl text-purple-100 mb-8 max-w-2xl mx-auto">
-              Join ThinkForge today and start your journey to mastering critical thinking, 
+              Join ThinkForge today and start your journey to mastering critical thinking,
               logical reasoning, and legal analysis.
             </p>
             <Button
