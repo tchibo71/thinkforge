@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -57,6 +58,29 @@ export default function BulkGenerateLegalDialog({ jurisdiction, state, onClose }
 
 Context: ${jurisdictionContext}
 Topics: ${batchTopics.join(', ')}
+
+CRITICAL CONTENT SAFETY RULES FOR LEGAL EXERCISES:
+1. Focus on ANALYZING and UNDERSTANDING law, NOT circumventing or breaking it
+2. Acceptable legal scenarios:
+   - Contract disputes, tort claims, property rights
+   - Constitutional law questions
+   - Business and employment law
+   - Estate planning and probate
+   - Civil litigation and procedure
+   - Legal interpretation and statutory analysis
+   
+3. DO NOT create exercises about:
+   - How to commit crimes without detection
+   - How to evade law enforcement or hide illegal activity
+   - Planning or executing illegal schemes
+   - Exploiting legal loopholes for illegal purposes
+   - Money laundering, fraud schemes, or financial crimes
+
+4. If involving criminal law, frame from perspective of:
+   - Legal analysis of elements and defenses
+   - Constitutional protections
+   - Prosecutorial/defense considerations within legal bounds
+   - NOT as instructions for criminal activity
 
 For each exercise create:
 1. Title

@@ -1,3 +1,4 @@
+
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -107,6 +108,28 @@ export default function BulkGenerateDialog({ type, onClose }) {
 
             const prompt = `Generate ${batchSize} distinct ${level}-level ${typeDescription}.
 
+CRITICAL CONTENT SAFETY RULES - YOU MUST FOLLOW THESE:
+1. DO NOT create scenarios about planning, committing, or getting away with ANY illegal activities including but not limited to:
+   - Theft, robbery, burglary, or any form of stealing
+   - Fraud, scams, embezzlement, or financial crimes
+   - Violence, murder, assault, or harm to people
+   - Drug trafficking or illegal substance distribution
+   - Hacking, cybercrime, or unauthorized access
+   - Tax evasion or other financial fraud
+   - Any form of abuse or exploitation
+   - Breaking into systems, bypassing security, or unauthorized access
+
+2. DO NOT provide step-by-step instructions for illegal actions
+3. DO NOT frame illegal activities as acceptable, justified, or provide methods to avoid detection
+4. ACCEPTABLE scenarios focus on:
+   - Ethical dilemmas in business, medicine, education, or policy
+   - Analysis of systems, regulations, or social issues from a legal/ethical perspective
+   - Professional decision-making scenarios
+   - Public policy debates and tradeoffs
+   - Historical or hypothetical situations for critical analysis
+
+If a topic could lead to illegal activity content, reframe it to focus on legal, ethical, or policy analysis instead.
+
 Level Guidance: ${levelGuidance[level]}
 
 Topics to cover: ${batchTopics.join(', ')}
@@ -118,7 +141,7 @@ For each exercise create:
 4. A comprehensive sample answer that demonstrates excellent reasoning
 5. 4-6 key points that a good answer should cover
 
-Make each exercise unique and engaging. For scenario analysis, include specific details, stakeholders, and realistic constraints. For logic exercises, include actual examples of arguments or claims to analyze.
+Make each exercise unique, engaging, and focused on legitimate critical thinking challenges.
 
 Return as a JSON array of exercises:
 [
