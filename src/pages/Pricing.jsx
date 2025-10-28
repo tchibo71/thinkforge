@@ -14,7 +14,7 @@ const plans = [
   {
     id: "scenario_analysis",
     name: "Scenario Analysis",
-    price: 29.99,
+    price: 14.99,
     icon: Brain,
     color: "from-purple-500 to-blue-600",
     features: [
@@ -28,7 +28,7 @@ const plans = [
   {
     id: "logic_rules",
     name: "Logic Rules",
-    price: 29.99,
+    price: 14.99,
     icon: Target,
     color: "from-blue-500 to-cyan-600",
     features: [
@@ -58,11 +58,11 @@ const plans = [
   {
     id: "bundle",
     name: "Complete Bundle",
-    price: 64.99,
+    price: 44.99,
     icon: Crown,
     color: "from-gradient-to-r from-purple-600 via-pink-600 to-orange-600",
     popular: true,
-    savings: "Save $25/month",
+    savings: "Save $15/month",
     features: [
       "All Scenario Analysis features",
       "All Logic Rules features",
