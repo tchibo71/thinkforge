@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 
-import { calculateReferralDiscount, getDiscountedPrice } from "../components/DiscountCalculator"; // New import
+import { calculateReferralDiscount, getDiscountedPrice } from "../components/DiscountCalculator";
 
 const plans = [
   {
@@ -62,7 +62,7 @@ const plans = [
     name: "Complete Bundle",
     price: 44.99,
     icon: Crown,
-    color: "from-purple-600 via-pink-600 to-orange-600", // Corrected Tailwind class
+    color: "from-purple-600 via-pink-600 to-orange-600",
     popular: true,
     savings: "Save $15/month",
     features: [

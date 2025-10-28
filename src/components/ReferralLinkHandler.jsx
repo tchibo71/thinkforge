@@ -3,65 +3,65 @@ import { base44 } from "@/api/base44Client";
 
 export default function ReferralLinkHandler() {
   useEffect(() => {
-    const handleReferral = async () => {
+    const handleReferralLink = async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const refCode = urlParams.get('ref');
       
       if (!refCode) return;
-      
-      // Store referral code in session for later (after signup)
-      sessionStorage.setItem('pending_referral_code', refCode);
-      
+
       try {
-        // Track click
-        const existingCode = await base44.entities.ReferralCode.filter({ code: refCode });
+        // Check if user is authenticated
+        const user = await base44.auth.me().catch(() => null);
         
-        if (existingCode.length > 0) {
-          const referralCode = existingCode[0];
-          
-          // Check if user is authenticated
-          const isAuth = await base44.auth.isAuthenticated();
-          
-          if (!isAuth) {
-            // Just track the click for now
-            await base44.entities.Referral.create({
-              referrer_email: referralCode.user_email,
-              referral_code: refCode,
-              status: 'clicked',
-              click_date: new Date().toISOString()
-            });
-            
-            // Update click count
-            await base44.entities.ReferralCode.update(referralCode.id, {
-              total_signups: referralCode.total_signups + 1
-            });
-          } else {
-            // User is already logged in, process immediately
-            const user = await base44.auth.me();
-            
-            const existingReferral = await base44.entities.Referral.filter({
-              referee_email: user.email
-            });
-            
-            if (existingReferral.length === 0) {
-              await base44.entities.Referral.create({
-                referrer_email: referralCode.user_email,
-                referee_email: user.email,
-                referral_code: refCode,
-                status: 'signed_up',
-                click_date: new Date().toISOString(),
-                signup_date: new Date().toISOString()
-              });
-            }
-          }
+        if (!user) {
+          // Store referral code in session storage for after signup
+          sessionStorage.setItem('pending_referral_code', refCode);
+          return;
         }
+
+        // User is logged in - process referral
+        const referralCodes = await base44.entities.ReferralCode.filter({ code: refCode });
+        
+        if (referralCodes.length === 0) return;
+        
+        const referralCode = referralCodes[0];
+        
+        // Don't allow self-referral
+        if (referralCode.user_email === user.email) return;
+        
+        // Check if this user already used this referral code
+        const existingReferrals = await base44.entities.Referral.filter({
+          referee_email: user.email,
+          referral_code: refCode
+        });
+        
+        if (existingReferrals.length > 0) return;
+        
+        // Create referral record
+        await base44.entities.Referral.create({
+          referrer_email: referralCode.user_email,
+          referee_email: user.email,
+          referral_code: refCode,
+          status: 'signed_up',
+          click_date: new Date().toISOString(),
+          signup_date: new Date().toISOString()
+        });
+        
+        // Update referral code stats
+        await base44.entities.ReferralCode.update(referralCode.id, {
+          total_signups: (referralCode.total_signups || 0) + 1
+        });
+        
+        // Clean up URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+        
       } catch (error) {
-        console.error('Error handling referral:', error);
+        console.error('Error processing referral:', error);
       }
     };
-    
-    handleReferral();
+
+    handleReferralLink();
   }, []);
-  
+
   return null;
 }
