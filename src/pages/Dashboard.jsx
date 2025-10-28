@@ -113,7 +113,7 @@ export default function Dashboard() {
                     <Link to={createPageUrl("Pricing")}>
                       <Button className="bg-white text-purple-600 hover:bg-purple-50">
                         <Sparkles className="w-4 h-4 mr-2" />
-                        View Pricing Plans
+                        Unlock All for $64.99/mo
                       </Button>
                     </Link>
                   </div>
@@ -182,7 +182,7 @@ export default function Dashboard() {
                     <Lock className="w-12 h-12 text-white mx-auto mb-3" />
                     <Link to={createPageUrl("Pricing")}>
                       <Button className="bg-white text-purple-600 hover:bg-purple-50">
-                        Subscribe for $12.99/mo
+                        Subscribe for $29.99/mo
                       </Button>
                     </Link>
                   </div>
@@ -245,7 +245,7 @@ export default function Dashboard() {
                     <Lock className="w-12 h-12 text-white mx-auto mb-3" />
                     <Link to={createPageUrl("Pricing")}>
                       <Button className="bg-white text-blue-600 hover:bg-blue-50">
-                        Subscribe for $12.99/mo
+                        Subscribe for $29.99/mo
                       </Button>
                     </Link>
                   </div>
