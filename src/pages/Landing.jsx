@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useNavigate } from "react-router-dom";
@@ -322,6 +323,15 @@ export default function Landing() {
             <div className="flex items-center gap-2">
               <Brain className="w-6 h-6 text-purple-400" />
               <span className="text-white font-semibold">ThinkForge</span>
+            </div>
+            <div className="flex flex-col md:flex-row items-center gap-4 text-slate-400 text-sm">
+              <a href="mailto:contact@thinkforgeapp.com" className="hover:text-white transition-colors">
+                contact@thinkforgeapp.com
+              </a>
+              <span className="hidden md:inline">•</span>
+              <a href="mailto:support@thinkforgeapp.com" className="hover:text-white transition-colors">
+                Support
+              </a>
             </div>
             <p className="text-slate-400 text-sm">
               © 2025 ThinkForge. All rights reserved.

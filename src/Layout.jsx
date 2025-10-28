@@ -1,9 +1,10 @@
+
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Target, BookOpen, Home, Scale, LogOut, User } from "lucide-react";
+import { Brain, Target, BookOpen, Home, Scale, LogOut, User, Mail } from "lucide-react"; // Added Mail icon
 import {
   Sidebar,
   SidebarContent,
@@ -28,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import DisclaimerModal from "@/components/DisclaimerModal";
+import ContactSupport from "@/components/ContactSupport"; // Added ContactSupport import
 
 const navigationItems = [
   {
@@ -173,35 +175,46 @@ export default function Layout({ children }) {
 
           <SidebarFooter className="border-t border-slate-200 p-4">
             {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">
-                    <div className="flex items-center gap-3 w-full">
-                      <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
-                        <User className="w-4 h-4 text-white" />
+              <div className="space-y-3"> {/* Added div with space-y-3 */}
+                <ContactSupport 
+                  triggerButton={
+                    <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">
+                      <Mail className="w-4 h-4 mr-3" />
+                      <span>Contact Support</span>
+                    </Button>
+                  }
+                />
+                
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" className="w-full justify-start hover:bg-purple-50">
+                      <div className="flex items-center gap-3 w-full">
+                        <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-blue-500 rounded-full flex items-center justify-center">
+                          <User className="w-4 h-4 text-white" />
+                        </div>
+                        <div className="flex-1 text-left overflow-hidden">
+                          <p className="text-sm font-medium text-slate-900 truncate">{user.full_name}</p>
+                          <p className="text-xs text-slate-500 truncate">{user.email}</p>
+                        </div>
                       </div>
-                      <div className="flex-1 text-left overflow-hidden">
-                        <p className="text-sm font-medium text-slate-900 truncate">{user.full_name}</p>
-                        <p className="text-xs text-slate-500 truncate">{user.email}</p>
-                      </div>
-                    </div>
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to={createPageUrl("Pricing")} className="cursor-pointer">
-                      Manage Subscription
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Log Out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to={createPageUrl("Pricing")} className="cursor-pointer">
+                        Manage Subscription
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-600">
+                      <LogOut className="w-4 h-4 mr-2" />
+                      Log Out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             ) : null}
           </SidebarFooter>
         </Sidebar>
