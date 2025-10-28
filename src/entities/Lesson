@@ -1,0 +1,69 @@
+{
+  "name": "Lesson",
+  "type": "object",
+  "properties": {
+    "course_id": {
+      "type": "string",
+      "description": "ID of the course this lesson belongs to"
+    },
+    "lesson_number": {
+      "type": "integer",
+      "description": "Lesson order number"
+    },
+    "title": {
+      "type": "string",
+      "description": "Lesson title"
+    },
+    "content": {
+      "type": "string",
+      "description": "Lesson content in markdown"
+    },
+    "exercises": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "explanation": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Practice exercises for the lesson"
+    },
+    "is_free": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this lesson is free"
+    }
+  },
+  "required": [
+    "course_id",
+    "lesson_number",
+    "title",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
