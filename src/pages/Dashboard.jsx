@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -8,8 +7,11 @@ import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale, Sparkles, C
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 import ReferralValidationService from "../components/ReferralValidationService";
+import FeatureTour from "../components/FeatureTour";
+import OnboardingFlow from "../components/OnboardingFlow";
 
 const levelColors = {
   beginner: "from-green-400 to-emerald-500",
@@ -27,6 +29,7 @@ const levelLabels = {
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
+  const [showFeatureTour, setShowFeatureTour] = useState(false);
 
   useEffect(() => {
     base44.auth.me().then(setUser);
@@ -83,9 +86,46 @@ export default function Dashboard() {
     ? Math.round(progress.reduce((sum, p) => sum + (p.score || 0), 0) / progress.length)
     : 0;
 
+  const { data: skills = [] } = useQuery({
+    queryKey: ['userSkills', user?.email],
+    queryFn: () => user ? base44.entities.UserSkills.filter({ user_email: user.email }) : [],
+    enabled: !!user,
+    initialData: []
+  });
+
+  const { data: achievements = [] } = useQuery({
+    queryKey: ['achievements', user?.email],
+    queryFn: () => user ? base44.entities.Achievement.filter({ user_email: user.email }) : [],
+    enabled: !!user,
+    initialData: []
+  });
+
+  const getRecommendedMode = (exerciseType) => {
+    const userSkill = skills.find(s => s.exercise_type === exerciseType);
+    if (!userSkill) return "Guided Mode";
+    
+    const level = userSkill.current_level;
+    if (level === "beginner") return "Guided Mode";
+    if (level === "intermediate") return "Unguided Mode";
+    if (level === "advanced" || level === "expert") return "Expert Mode";
+    return "Guided Mode";
+  };
+
+  const getNextAchievement = () => {
+    const total = progress.length;
+    if (total < 10) return { name: "10 Exercises", progress: total, total: 10 };
+    if (total < 50) return { name: "50 Exercises", progress: total, total: 50 };
+    if (total < 100) return { name: "100 Exercises", progress: total, total: 100 };
+    return null;
+  };
+
+  const nextAchievement = getNextAchievement();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-4 md:p-8">
       <ReferralValidationService user={user} />
+      <OnboardingFlow user={user} onComplete={() => setShowFeatureTour(true)} />
+      {showFeatureTour && <FeatureTour />}
       
       <div className="max-w-7xl mx-auto">
         <motion.div 
@@ -163,14 +203,25 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-white">
                   <Award className="w-5 h-5" />
-                  Current Streak
+                  Achievements
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-4xl font-bold">
-                  {progress.length > 0 ? Math.min(progress.length, 7) : 0}
-                </p>
-                <p className="text-orange-100 text-sm mt-2">Days of learning</p>
+                <p className="text-4xl font-bold">{achievements.length}</p>
+                {nextAchievement && (
+                  <div className="mt-3">
+                    <p className="text-orange-100 text-sm mb-2">
+                      Next: {nextAchievement.name}
+                    </p>
+                    <Progress 
+                      value={(nextAchievement.progress / nextAchievement.total) * 100} 
+                      className="bg-orange-300"
+                    />
+                    <p className="text-orange-100 text-xs mt-1">
+                      {nextAchievement.progress}/{nextAchievement.total}
+                    </p>
+                  </div>
+                )}
               </CardContent>
             </Card>
           </motion.div>
@@ -192,9 +243,14 @@ export default function Dashboard() {
                 </div>
               )}
               <div className="bg-gradient-to-r from-purple-500 to-blue-600 p-6 text-white">
-                <div className="flex items-center gap-3 mb-2">
-                  <Brain className="w-8 h-8" />
-                  <h2 className="text-2xl font-bold">Scenario Analysis</h2>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <Brain className="w-8 h-8" />
+                    <h2 className="text-2xl font-bold">Scenario Analysis</h2>
+                  </div>
+                  <Badge className="bg-white/20 text-white border-white/30">
+                    {getRecommendedMode("scenario_analysis")}
+                  </Badge>
                 </div>
                 <p className="text-purple-100">
                   Develop critical thinking through complex scenarios
@@ -255,9 +311,14 @@ export default function Dashboard() {
                 </div>
               )}
               <div className="bg-gradient-to-r from-blue-500 to-cyan-600 p-6 text-white">
-                <div className="flex items-center gap-3 mb-2">
-                  <Target className="w-8 h-8" />
-                  <h2 className="text-2xl font-bold">Logic Rules</h2>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <Target className="w-8 h-8" />
+                    <h2 className="text-2xl font-bold">Logic Rules</h2>
+                  </div>
+                  <Badge className="bg-white/20 text-white border-white/30">
+                    {getRecommendedMode("logic_rules")}
+                  </Badge>
                 </div>
                 <p className="text-blue-100">
                   Master logical reasoning and argumentation
@@ -318,9 +379,14 @@ export default function Dashboard() {
                 </div>
               )}
               <div className="bg-gradient-to-r from-amber-600 to-orange-700 p-6 text-white">
-                <div className="flex items-center gap-3 mb-2">
-                  <Scale className="w-8 h-8" />
-                  <h2 className="text-2xl font-bold">Legal Reasoning</h2>
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-3">
+                    <Scale className="w-8 h-8" />
+                    <h2 className="text-2xl font-bold">Legal Reasoning</h2>
+                  </div>
+                  <Badge className="bg-white/20 text-white border-white/30">
+                    {getRecommendedMode("legal_reasoning")}
+                  </Badge>
                 </div>
                 <p className="text-amber-100">
                   Master legal thinking & US Federal Code

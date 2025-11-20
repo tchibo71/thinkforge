@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tantml:react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import {
@@ -13,8 +13,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Send, CheckCircle2, Lock, Sparkles } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2, Send, CheckCircle2, Lock, Sparkles, AlertTriangle, Layers, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
+import BiasDetector from "./BiasDetector";
+import MultiDomainAnalysis from "./MultiDomainAnalysis";
+import AdaptiveDifficultyEngine from "./AdaptiveDifficultyEngine";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -22,6 +26,9 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [feedback, setFeedback] = useState(progress?.ai_feedback || null);
   const [score, setScore] = useState(progress?.score || null);
   const [showSubscriptionPrompt, setShowSubscriptionPrompt] = useState(false);
+  const [biases, setBiases] = useState([]);
+  const [progressId, setProgressId] = useState(progress?.id || null);
+  const [levelAdjustment, setLevelAdjustment] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: subscriptions = [] } = useQuery({
@@ -78,18 +85,56 @@ Return your response as JSON with this structure:
   "feedback": "<detailed constructive feedback>"
 }`;
 
+      // Combined evaluation: scoring + bias detection in one call
+      const enhancedPrompt = evaluationPrompt + `
+
+Additionally, analyze the student's answer for cognitive biases and logical fallacies. 
+Look for: confirmation bias, appeal to emotion, false dichotomy, hasty generalization, ad hominem, straw man, slippery slope, circular reasoning, appeal to authority, bandwagon fallacy.
+
+For each bias found, provide:
+- bias_type (one of the above)
+- highlighted_text (the specific text showing the bias)
+- explanation (why it's a bias and how to correct it)
+- severity ("minor", "moderate", or "major")
+
+Return your response as JSON with this enhanced structure:
+{
+  "score": <number 0-100>,
+  "feedback": "<detailed constructive feedback>",
+  "biases": [
+    {
+      "bias_type": "<bias_type>",
+      "highlighted_text": "<text>",
+      "explanation": "<explanation>",
+      "severity": "<minor|moderate|major>"
+    }
+  ]
+}`;
+
       const evaluation = await base44.integrations.Core.InvokeLLM({
-        prompt: evaluationPrompt,
+        prompt: enhancedPrompt,
         response_json_schema: {
           type: "object",
           properties: {
             score: { type: "number" },
-            feedback: { type: "string" }
+            feedback: { type: "string" },
+            biases: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  bias_type: { type: "string" },
+                  highlighted_text: { type: "string" },
+                  explanation: { type: "string" },
+                  severity: { type: "string" }
+                }
+              }
+            }
           }
         }
       });
 
-      await base44.entities.UserProgress.create({
+      const newProgress = await base44.entities.UserProgress.create({
         user_email: user.email,
         exercise_id: exercise.id,
         user_answer: answer,
@@ -98,10 +143,27 @@ Return your response as JSON with this structure:
         completed: true
       });
 
+      setProgressId(newProgress.id);
       setFeedback(evaluation.feedback);
       setScore(evaluation.score);
+
+      // Store biases
+      if (evaluation.biases && evaluation.biases.length > 0) {
+        for (const bias of evaluation.biases) {
+          await base44.entities.CognitiveBias.create({
+            progress_id: newProgress.id,
+            user_email: user.email,
+            bias_type: bias.bias_type,
+            highlighted_text: bias.highlighted_text,
+            explanation: bias.explanation,
+            severity: bias.severity
+          });
+        }
+        setBiases(evaluation.biases);
+      }
       
       queryClient.invalidateQueries({ queryKey: ['userProgress'] });
+      setIsSubmitting(false);
     } catch (error) {
       console.error("Error submitting answer:", error);
       const errorMsg = error?.message || error?.toString() || "Unknown error occurred";
@@ -174,37 +236,89 @@ Return your response as JSON with this structure:
               />
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
-                <div className="flex items-center gap-2 mb-3">
-                  <CheckCircle2 className="w-5 h-5 text-green-600" />
-                  <h3 className="font-semibold text-green-900">Your Score: {score}%</h3>
+            <Tabs defaultValue="feedback" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="feedback">
+                  Feedback
+                </TabsTrigger>
+                <TabsTrigger value="biases" className="relative">
+                  Bias Analysis
+                  {biases.length > 0 && (
+                    <Badge className="ml-2 h-5 bg-orange-500">{biases.length}</Badge>
+                  )}
+                </TabsTrigger>
+                <TabsTrigger value="analysis">
+                  Multi-Domain
+                </TabsTrigger>
+              </TabsList>
+
+              <TabsContent value="feedback" className="space-y-4 mt-4">
+                <div className="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
+                  <div className="flex items-center gap-2 mb-3">
+                    <CheckCircle2 className="w-5 h-5 text-green-600" />
+                    <h3 className="font-semibold text-green-900">Your Score: {score}%</h3>
+                  </div>
+                  <div className="h-3 bg-green-200 rounded-full overflow-hidden">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${score}%` }}
+                      transition={{ duration: 1, ease: "easeOut" }}
+                      className="h-full bg-green-600"
+                    />
+                  </div>
                 </div>
-                <div className="h-3 bg-green-200 rounded-full overflow-hidden">
+
+                {levelAdjustment && (
                   <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${score}%` }}
-                    transition={{ duration: 1, ease: "easeOut" }}
-                    className="h-full bg-green-600"
-                  />
-                </div>
-              </div>
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="bg-gradient-to-r from-purple-500 to-blue-600 text-white p-4 rounded-lg"
+                  >
+                    <p className="font-semibold flex items-center gap-2">
+                      <Sparkles className="w-5 h-5" />
+                      {levelAdjustment}
+                    </p>
+                  </motion.div>
+                )}
 
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">Your Answer:</h3>
-                <div className="bg-slate-50 p-4 rounded-lg">
-                  <p className="text-slate-700 whitespace-pre-wrap">{answer}</p>
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-2">Your Answer:</h3>
+                  <div className="bg-slate-50 p-4 rounded-lg">
+                    <p className="text-slate-700 whitespace-pre-wrap">{answer}</p>
+                  </div>
                 </div>
-              </div>
 
-              <div>
-                <h3 className="font-semibold text-slate-900 mb-2">AI Feedback:</h3>
-                <div className="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
-                  <p className="text-slate-700 whitespace-pre-wrap">{feedback}</p>
+                <div>
+                  <h3 className="font-semibold text-slate-900 mb-2">AI Feedback:</h3>
+                  <div className="bg-purple-50 p-4 rounded-lg border-l-4 border-purple-500">
+                    <p className="text-slate-700 whitespace-pre-wrap">{feedback}</p>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </TabsContent>
+
+              <TabsContent value="biases" className="mt-4">
+                <BiasDetector 
+                  biases={biases} 
+                  userLevel={exercise.level}
+                />
+              </TabsContent>
+
+              <TabsContent value="analysis" className="mt-4">
+                <MultiDomainAnalysis 
+                  exercise={exercise}
+                  userAnswer={answer}
+                  user={user}
+                />
+              </TabsContent>
+            </Tabs>
           )}
+
+          <AdaptiveDifficultyEngine
+            user={user}
+            exerciseType={exercise.type}
+            currentScore={score}
+            onLevelAdjust={(newLevel, message) => setLevelAdjustment(message)}
+          />
         </div>
 
         <DialogFooter>
@@ -232,9 +346,18 @@ Return your response as JSON with this structure:
               </Button>
             </>
           ) : (
-            <Button onClick={onClose}>
-              Close
-            </Button>
+            <>
+              <Button variant="outline" onClick={onClose}>
+                Close
+              </Button>
+              <Button 
+                onClick={onClose}
+                className="bg-gradient-to-r from-green-500 to-emerald-600 text-white"
+              >
+                <RefreshCw className="w-4 h-4 mr-2" />
+                Try Another Exercise
+              </Button>
+            </>
           )}
         </DialogFooter>
       </DialogContent>

@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -11,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 
 import { calculateReferralDiscount, getDiscountedPrice } from "../components/DiscountCalculator";
+import PricingComparison from "../components/PricingComparison";
 
 const plans = [
   {
@@ -320,6 +320,8 @@ export default function Pricing() {
             );
           })}
         </div>
+
+        <PricingComparison />
 
         <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8 border-2 border-purple-200 mb-8">
           <h2 className="text-2xl font-bold text-slate-900 mb-4 text-center">
