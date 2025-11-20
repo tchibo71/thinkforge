@@ -6,7 +6,8 @@ import LegalReasoning from './pages/LegalReasoning';
 import Pricing from './pages/Pricing';
 import Landing from './pages/Landing';
 import Referrals from './pages/Referrals';
-import Layout from './Layout.jsx';
+import Analytics from './pages/Analytics';
+import __Layout from './Layout.jsx';
 
 
 export const PAGES = {
@@ -18,10 +19,11 @@ export const PAGES = {
     "Pricing": Pricing,
     "Landing": Landing,
     "Referrals": Referrals,
+    "Analytics": Analytics,
 }
 
 export const pagesConfig = {
     mainPage: "Landing",
     Pages: PAGES,
-    Layout: Layout,
+    Layout: __Layout,
 };
