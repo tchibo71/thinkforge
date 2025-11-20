@@ -104,8 +104,10 @@ Return your response as JSON with this structure:
       queryClient.invalidateQueries({ queryKey: ['userProgress'] });
     } catch (error) {
       console.error("Error submitting answer:", error);
+      alert("Error evaluating your answer. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
-    setIsSubmitting(false);
   };
 
   const isCompleted = progress?.completed || score !== null;
