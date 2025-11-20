@@ -104,8 +104,8 @@ Return your response as JSON with this structure:
       queryClient.invalidateQueries({ queryKey: ['userProgress'] });
     } catch (error) {
       console.error("Error submitting answer:", error);
-      alert("Error evaluating your answer. Please try again.");
-    } finally {
+      const errorMsg = error?.message || error?.toString() || "Unknown error occurred";
+      alert(`Error evaluating your answer: ${errorMsg}\n\nPlease try again or contact support if this persists.`);
       setIsSubmitting(false);
     }
   };
