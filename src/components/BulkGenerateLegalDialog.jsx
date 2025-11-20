@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQueryClient } from "@tanstack/react-query";
@@ -22,8 +21,8 @@ export default function BulkGenerateLegalDialog({ jurisdiction, state, onClose }
   const [errors, setErrors] = useState([]);
   const queryClient = useQueryClient();
 
-  const targetCounts = { beginner: 15, intermediate: 20, advanced: 20, expert: 15 };
-  const totalTarget = 70;
+  const targetCounts = { beginner: 5, intermediate: 5, advanced: 5, expert: 5 };
+  const totalTarget = 20;
 
   const topics = [
     'Contract disputes', 'Negligence claims', 'Property rights',
@@ -34,140 +33,91 @@ export default function BulkGenerateLegalDialog({ jurisdiction, state, onClose }
 
   const generateExercises = async () => {
     setIsGenerating(true);
-    setProgress(0);
+    setProgress(10);
     setGeneratedCount(0);
     setErrors([]);
-    let totalGenerated = 0;
 
     try {
-      for (const [level, count] of Object.entries(targetCounts)) {
-        setCurrentLevel(level);
-        
-        const batches = Math.ceil(count / 3);
-        
-        for (let batch = 0; batch < batches; batch++) {
-          const batchSize = Math.min(3, count - (batch * 3));
-          const batchTopics = topics.slice(batch * batchSize, (batch + 1) * batchSize);
+      const jurisdictionContext = jurisdiction === 'federal' ? 'US Federal law' : `${state} state law`;
 
-          try {
-            const jurisdictionContext = jurisdiction === 'federal'
-              ? 'US Federal law'
-              : `${state} state law`;
+      // Generate all 4 levels in parallel for speed
+      setProgress(20);
+      const generateLevel = async (level, count) => {
+        const prompt = `Generate ${count} ${level}-level legal exercises for ${jurisdictionContext}.
 
-            const prompt = `Generate ${batchSize} ${level}-level legal reasoning exercises.
+SAFETY: Focus on legal ANALYSIS. Contracts, torts, constitutional law, civil procedure.
 
-Context: ${jurisdictionContext}
-Topics: ${batchTopics.join(', ')}
+Return JSON:
+[
+  {
+    "title": "...",
+    "content": "...",
+    "question": "...",
+    "sample_answer": "...",
+    "key_points": ["..."],
+    "federal_code_references": ["..."]
+  }
+]`;
 
-CRITICAL CONTENT SAFETY RULES FOR LEGAL EXERCISES:
-1. Focus on ANALYZING and UNDERSTANDING law, NOT circumventing or breaking it
-2. Acceptable legal scenarios:
-   - Contract disputes, tort claims, property rights
-   - Constitutional law questions
-   - Business and employment law
-   - Estate planning and probate
-   - Civil litigation and procedure
-   - Legal interpretation and statutory analysis
-   
-3. DO NOT create exercises about:
-   - How to commit crimes without detection
-   - How to evade law enforcement or hide illegal activity
-   - Planning or executing illegal schemes
-   - Exploiting legal loopholes for illegal purposes
-   - Money laundering, fraud schemes, or financial crimes
-
-4. If involving criminal law, frame from perspective of:
-   - Legal analysis of elements and defenses
-   - Constitutional protections
-   - Prosecutorial/defense considerations within legal bounds
-   - NOT as instructions for criminal activity
-
-For each exercise create:
-1. Title
-2. Fact pattern (2-3 paragraphs)
-3. Legal question
-4. Sample answer (IRAC format)
-5. Key points (3-4 items)
-6. Legal references (2-3 citations)
-
-Return as JSON:
-{
-  "exercises": [
-    {
-      "title": "string",
-      "content": "string",
-      "question": "string",
-      "sample_answer": "string",
-      "key_points": ["string"],
-      "federal_code_references": ["string"]
-    }
-  ]
-}`;
-
-            const generated = await base44.integrations.Core.InvokeLLM({
-              prompt,
-              add_context_from_internet: true,
-              response_json_schema: {
-                type: "object",
-                properties: {
-                  exercises: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        title: { type: "string" },
-                        content: { type: "string" },
-                        question: { type: "string" },
-                        sample_answer: { type: "string" },
-                        key_points: { type: "array", items: { type: "string" } },
-                        federal_code_references: { type: "array", items: { type: "string" } }
-                      }
-                    }
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt,
+          response_json_schema: {
+            type: "object",
+            properties: {
+              exercises: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    title: { type: "string" },
+                    content: { type: "string" },
+                    question: { type: "string" },
+                    sample_answer: { type: "string" },
+                    key_points: { type: "array", items: { type: "string" } },
+                    federal_code_references: { type: "array", items: { type: "string" } }
                   }
                 }
               }
-            });
-
-            const exercises = generated.exercises || [];
-            
-            for (const exercise of exercises) {
-              if (exercise.title && exercise.content && exercise.question) {
-                await base44.entities.Exercise.create({
-                  title: exercise.title,
-                  type: 'legal_reasoning',
-                  level,
-                  content: exercise.content,
-                  question: exercise.question,
-                  sample_answer: exercise.sample_answer || '',
-                  key_points: exercise.key_points || [],
-                  federal_code_references: exercise.federal_code_references || []
-                });
-                
-                totalGenerated++;
-                setGeneratedCount(totalGenerated);
-                setProgress((totalGenerated / totalTarget) * 100);
-              }
             }
-
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-          } catch (error) {
-            console.error(`Error in batch for ${level}:`, error);
-            setErrors(prev => [...prev, `Skipped some ${level} exercises`]);
           }
-        }
-      }
+        });
+        return (result.exercises || []).map(ex => ({ ...ex, level }));
+      };
 
-      queryClient.invalidateQueries({ queryKey: ['exercises'] });
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      onClose();
+      const [beginnerEx, intermediateEx, advancedEx, expertEx] = await Promise.all([
+        generateLevel('beginner', targetCounts.beginner),
+        generateLevel('intermediate', targetCounts.intermediate),
+        generateLevel('advanced', targetCounts.advanced),
+        generateLevel('expert', targetCounts.expert)
+      ]);
+
+      setProgress(70);
+      const exercises = [...beginnerEx, ...intermediateEx, ...advancedEx, ...expertEx];
       
+      const exercisesToCreate = exercises.map(ex => ({
+        title: ex.title,
+        type: 'legal_reasoning',
+        level: ex.level,
+        content: ex.content,
+        question: ex.question,
+        sample_answer: ex.sample_answer || '',
+        key_points: ex.key_points || [],
+        federal_code_references: ex.federal_code_references || []
+      }));
+
+      setProgress(80);
+      await base44.entities.Exercise.bulkCreate(exercisesToCreate);
+      
+      setGeneratedCount(exercises.length);
+      setProgress(100);
+      queryClient.invalidateQueries({ queryKey: ['exercises'] });
+      await new Promise(resolve => setTimeout(resolve, 500));
+      onClose();
     } catch (error) {
       console.error("Bulk generation error:", error);
-      setErrors(prev => [...prev, "Generation stopped due to error"]);
+      setErrors([error.message || "Generation failed"]);
+      setIsGenerating(false);
     }
-    
-    setIsGenerating(false);
   };
 
   return (
@@ -221,10 +171,10 @@ Return as JSON:
                 <Sparkles className="w-16 h-16 text-amber-600" />
               </motion.div>
               <h3 className="text-xl font-semibold mb-2">
-                Generating {currentLevel} level...
+                Generating all exercises...
               </h3>
               <p className="text-slate-600">
-                {generatedCount} of {totalTarget} exercises created
+                Creating {totalTarget} exercises in one go
               </p>
             </div>
 

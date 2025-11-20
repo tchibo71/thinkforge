@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -23,8 +22,8 @@ export default function BulkGenerateDialog({ type, onClose }) {
   const queryClient = useQueryClient();
 
   const targetCounts = type === 'scenario_analysis' 
-    ? { beginner: 60, intermediate: 80, advanced: 90, expert: 70 }
-    : { beginner: 100, intermediate: 150, advanced: 150, expert: 100 };
+    ? { beginner: 5, intermediate: 5, advanced: 5, expert: 5 }
+    : { beginner: 5, intermediate: 5, advanced: 5, expert: 5 };
 
   const totalTarget = Object.values(targetCounts).reduce((a, b) => a + b, 0);
 
@@ -79,144 +78,97 @@ export default function BulkGenerateDialog({ type, onClose }) {
 
   const generateExercises = async () => {
     setIsGenerating(true);
-    setProgress(0);
+    setProgress(10);
     setGeneratedCount(0);
     setErrors([]);
-    let totalGenerated = 0;
 
     try {
-      for (const [level, count] of Object.entries(targetCounts)) {
-        setCurrentLevel(level);
-        
-        const levelGuidance = {
-          beginner: 'simple, straightforward situations with clear variables and obvious considerations',
-          intermediate: 'moderately complex with some ambiguity, multiple factors, and competing interests',
-          advanced: 'complex with significant ambiguity, multiple stakeholders, ethical considerations, and systemic issues',
-          expert: 'highly complex real-world scenarios with ethical dilemmas, incomplete information, conflicting values, and no clear right answer'
-        };
+      const levelGuidance = {
+        beginner: 'simple, straightforward situations with clear variables and obvious considerations',
+        intermediate: 'moderately complex with some ambiguity, multiple factors, and competing interests',
+        advanced: 'complex with significant ambiguity, multiple stakeholders, ethical considerations, and systemic issues',
+        expert: 'highly complex real-world scenarios with ethical dilemmas, incomplete information, conflicting values, and no clear right answer'
+      };
 
-        const batches = Math.ceil(count / 5);
-        
-        for (let batch = 0; batch < batches; batch++) {
-          const batchSize = Math.min(5, count - (batch * 5));
-          const batchTopics = topics.slice(batch * batchSize, (batch + 1) * batchSize);
+      // Generate all 4 levels in parallel
+      setProgress(20);
+      const generateLevel = async (level, count) => {
+        const prompt = `Generate ${count} ${level}-level ${type === 'scenario_analysis' ? 'scenario analysis' : 'logic rules'} exercises.
 
-          try {
-            const typeDescription = type === 'scenario_analysis' 
-              ? 'scenario analysis exercises where users analyze complex situations and think through all the issues'
-              : 'logic rules application exercises where users apply logical reasoning to statements, arguments, or articles';
+${levelGuidance[level]}
 
-            const prompt = `Generate ${batchSize} distinct ${level}-level ${typeDescription}.
+SAFETY: Focus on ethical dilemmas, policy analysis. NO illegal activity instructions.
 
-CRITICAL CONTENT SAFETY RULES - YOU MUST FOLLOW THESE:
-1. DO NOT create scenarios about planning, committing, or getting away with ANY illegal activities including but not limited to:
-   - Theft, robbery, burglary, or any form of stealing
-   - Fraud, scams, embezzlement, or financial crimes
-   - Violence, murder, assault, or harm to people
-   - Drug trafficking or illegal substance distribution
-   - Hacking, cybercrime, or unauthorized access
-   - Tax evasion or other financial fraud
-   - Any form of abuse or exploitation
-   - Breaking into systems, bypassing security, or unauthorized access
-
-2. DO NOT provide step-by-step instructions for illegal actions
-3. DO NOT frame illegal activities as acceptable, justified, or provide methods to avoid detection
-4. ACCEPTABLE scenarios focus on:
-   - Ethical dilemmas in business, medicine, education, or policy
-   - Analysis of systems, regulations, or social issues from a legal/ethical perspective
-   - Professional decision-making scenarios
-   - Public policy debates and tradeoffs
-   - Historical or hypothetical situations for critical analysis
-
-If a topic could lead to illegal activity content, reframe it to focus on legal, ethical, or policy analysis instead.
-
-Level Guidance: ${levelGuidance[level]}
-
-Topics to cover: ${batchTopics.join(', ')}
-
-For each exercise create:
-1. A compelling, specific title
-2. Detailed content/scenario (${type === 'scenario_analysis' ? '3-5 paragraphs with specific details, names, numbers' : '2-3 paragraphs presenting an argument, statement, or article excerpt'})
-3. A thoughtful question that challenges critical thinking
-4. A comprehensive sample answer that demonstrates excellent reasoning
-5. 4-6 key points that a good answer should cover
-
-Make each exercise unique, engaging, and focused on legitimate critical thinking challenges.
-
-Return as a JSON array of exercises:
+Return JSON array:
 [
   {
     "title": "...",
     "content": "...",
-    "question": "...",
+    "question": "...", 
     "sample_answer": "...",
-    "key_points": ["...", "...", "..."]
+    "key_points": ["..."]
   }
 ]`;
 
-            const generated = await base44.integrations.Core.InvokeLLM({
-              prompt,
-              response_json_schema: {
-                type: "object",
-                properties: {
-                  exercises: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        title: { type: "string" },
-                        content: { type: "string" },
-                        question: { type: "string" },
-                        sample_answer: { type: "string" },
-                        key_points: { 
-                          type: "array",
-                          items: { type: "string" }
-                        }
-                      }
-                    }
+        const result = await base44.integrations.Core.InvokeLLM({
+          prompt,
+          response_json_schema: {
+            type: "object",
+            properties: {
+              exercises: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    title: { type: "string" },
+                    content: { type: "string" },
+                    question: { type: "string" },
+                    sample_answer: { type: "string" },
+                    key_points: { type: "array", items: { type: "string" } }
                   }
                 }
               }
-            });
-
-            const exercises = generated.exercises || [generated];
-            
-            for (const exercise of exercises) {
-              await base44.entities.Exercise.create({
-                title: exercise.title,
-                type,
-                level,
-                content: exercise.content,
-                question: exercise.question,
-                sample_answer: exercise.sample_answer,
-                key_points: exercise.key_points
-              });
-              
-              totalGenerated++;
-              setGeneratedCount(totalGenerated);
-              setProgress((totalGenerated / totalTarget) * 100);
             }
-
-            await new Promise(resolve => setTimeout(resolve, 1000));
-
-          } catch (error) {
-            console.error(`Error generating batch for ${level}:`, error);
-            setErrors(prev => [...prev, `Failed to generate some ${level} exercises`]);
           }
-        }
-      }
+        });
+        return (result.exercises || []).map(ex => ({ ...ex, level }));
+      };
 
+      const [beginnerEx, intermediateEx, advancedEx, expertEx] = await Promise.all([
+        generateLevel('beginner', targetCounts.beginner),
+        generateLevel('intermediate', targetCounts.intermediate),
+        generateLevel('advanced', targetCounts.advanced),
+        generateLevel('expert', targetCounts.expert)
+      ]);
+
+      setProgress(70);
+      const exercises = [...beginnerEx, ...intermediateEx, ...advancedEx, ...expertEx];
+      
+      // Bulk create all exercises at once
+      const exercisesToCreate = exercises.map(ex => ({
+        title: ex.title,
+        type,
+        level: ex.level,
+        content: ex.content,
+        question: ex.question,
+        sample_answer: ex.sample_answer,
+        key_points: ex.key_points
+      }));
+
+      setProgress(80);
+      await base44.entities.Exercise.bulkCreate(exercisesToCreate);
+      
+      setGeneratedCount(exercises.length);
+      setProgress(100);
       queryClient.invalidateQueries({ queryKey: ['exercises'] });
       
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise(resolve => setTimeout(resolve, 500));
       onClose();
-      
     } catch (error) {
       console.error("Error in bulk generation:", error);
-      setErrors(prev => [...prev, "Critical error in generation process"]);
+      setErrors([error.message || "Generation failed"]);
+      setIsGenerating(false);
     }
-    
-    setIsGenerating(false);
   };
 
   return (
@@ -277,10 +229,10 @@ Return as a JSON array of exercises:
                 <Sparkles className="w-16 h-16 text-purple-500" />
               </motion.div>
               <h3 className="text-xl font-semibold mb-2">
-                Generating {currentLevel} level exercises...
+                Generating all exercises...
               </h3>
               <p className="text-slate-600">
-                {generatedCount} of {totalTarget} exercises created
+                Creating {totalTarget} exercises in one go
               </p>
             </div>
 
@@ -303,7 +255,7 @@ Return as a JSON array of exercises:
             )}
 
             <p className="text-sm text-slate-500 text-center">
-              Please don't close this window. This process may take 5-10 minutes.
+              Optimized generation - completing in seconds...
             </p>
           </div>
         )}
