@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
 
 import ExerciseCard from "../components/ExerciseCard";
-import ExerciseModal from "../components/ExerciseModal";
+import LogicExerciseModal from "../components/LogicExerciseModal";
 import GenerateExerciseDialog from "../components/GenerateExerciseDialog";
 import BulkGenerateDialog from "../components/BulkGenerateDialog";
 import EditExerciseDialog from "../components/EditExerciseDialog";
@@ -142,7 +142,7 @@ export default function LogicRules() {
         )}
 
         {selectedExercise && (
-          <ExerciseModal
+          <LogicExerciseModal
             exercise={selectedExercise}
             progress={getExerciseProgress(selectedExercise.id)}
             onClose={() => setSelectedExercise(null)}
