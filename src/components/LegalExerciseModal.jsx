@@ -264,6 +264,32 @@ Return your response as JSON:
             <p className="text-amber-900 whitespace-pre-wrap">{exercise.content}</p>
           </div>
 
+          {/* Controlling Legal Principle - Expert Level Only */}
+          {exercise.level === 'expert' && exercise.controlling_legal_principle && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-gradient-to-r from-indigo-50 to-purple-50 p-5 rounded-lg border-2 border-indigo-300"
+            >
+              <div className="flex items-center gap-2 mb-2">
+                <Scale className="w-5 h-5 text-indigo-600" />
+                <h3 className="font-bold text-indigo-900">Controlling Legal Principle</h3>
+                <Badge className="bg-orange-100 text-orange-700 text-xs">Expert Challenge</Badge>
+              </div>
+              <p className="text-sm text-indigo-700 mb-3">
+                Identify and apply this principle in your legal argument:
+              </p>
+              <div className="bg-white/70 px-4 py-3 rounded-lg border border-indigo-200">
+                <p className="font-semibold text-indigo-900 text-lg">
+                  Principle: {exercise.controlling_legal_principle}
+                </p>
+              </div>
+              <p className="text-xs text-slate-500 mt-2 italic">
+                Your analysis should demonstrate how this principle applies to the facts of this case.
+              </p>
+            </motion.div>
+          )}
+
           {exercise.federal_code_references && exercise.federal_code_references.length > 0 && (
             <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
               <div className="flex items-center gap-2 mb-3">
