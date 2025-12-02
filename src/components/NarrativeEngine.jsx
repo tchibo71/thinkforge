@@ -1,145 +1,77 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, GitBranch, Loader2 } from "lucide-react";
+import { BookOpen, GitBranch, Loader2, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function NarrativeEngine({ exercise, user, onComplete }) {
-  const [narrative, setNarrative] = useState(null);
   const [currentBranch, setCurrentBranch] = useState(0);
   const [decisions, setDecisions] = useState([]);
   const [reasoning, setReasoning] = useState("");
-  const [isGenerating, setIsGenerating] = useState(false);
+  const [totalScore, setTotalScore] = useState(50);
+  const [currentConsequence, setCurrentConsequence] = useState(null);
+  const [isComplete, setIsComplete] = useState(false);
+  const [finalEvaluation, setFinalEvaluation] = useState(null);
 
-  const generateNarrative = async () => {
-    setIsGenerating(true);
-    try {
-      const prompt = `Generate an immersive narrative scenario based on this exercise:
+  // Fetch all consequences for this exercise from database
+  const { data: consequences = [], isLoading } = useQuery({
+    queryKey: ['scenarioConsequences', exercise.id],
+    queryFn: () => base44.entities.ScenarioConsequence.filter({ exercise_id: exercise.id }),
+  });
 
-Title: ${exercise.title}
-Content: ${exercise.content}
-Question: ${exercise.question}
-Level: ${exercise.level}
+  // Get unique branch points to determine total branches
+  const branchPoints = [...new Set(consequences.map(c => c.branch_point))].sort((a, b) => a - b);
+  const totalBranches = branchPoints.length || 1;
 
-Create an interactive narrative with 4-5 decision points where the user must make choices that affect the outcome.
+  // Get choices for current branch
+  const currentChoices = consequences.filter(c => c.branch_point === currentBranch);
 
-Each branch point should:
-1. Present a realistic situation requiring judgment
-2. Offer 2-3 meaningful choices
-3. Have consequences that reveal reasoning quality
-4. Build naturally from previous decisions
+  const handleChoice = async (choiceIndex) => {
+    const consequence = consequences.find(
+      c => c.branch_point === currentBranch && c.choice_id === choiceIndex
+    );
 
-Return JSON:
-{
-  "narrative_intro": "<engaging story setup>",
-  "branch_points": [
-    {
-      "situation": "<description of situation>",
-      "choices": [
-        {"option": "<choice text>", "reasoning_test": "<what this reveals about thinking>"},
-        {"option": "<choice text>", "reasoning_test": "<what this reveals about thinking>"}
-      ]
-    }
-  ],
-  "conclusion_template": "<template for final outcome with {decision_summary} placeholder>"
-}`;
+    if (!consequence) return;
 
-      const generated = await base44.integrations.Core.InvokeLLM({
-        prompt,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            narrative_intro: { type: "string" },
-            branch_points: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  situation: { type: "string" },
-                  choices: {
-                    type: "array",
-                    items: {
-                      type: "object",
-                      properties: {
-                        option: { type: "string" },
-                        reasoning_test: { type: "string" }
-                      }
-                    }
-                  }
-                }
-              }
-            },
-            conclusion_template: { type: "string" }
-          }
-        }
-      });
-
-      setNarrative(generated);
-    } catch (error) {
-      console.error("Error generating narrative:", error);
-    }
-    setIsGenerating(false);
-  };
-
-  const handleChoice = async (choice) => {
     const newDecision = {
       branch_point: currentBranch,
-      choice: choice.option,
+      choice: consequence.consequence_text,
+      choice_id: choiceIndex,
       reasoning: reasoning
     };
 
+    const newScore = totalScore + (consequence.score_modifier || 0);
+    setTotalScore(Math.max(0, Math.min(100, newScore)));
     setDecisions([...decisions, newDecision]);
+    setCurrentConsequence(consequence);
     setReasoning("");
 
-    if (currentBranch < narrative.branch_points.length - 1) {
-      setCurrentBranch(currentBranch + 1);
+    // Check if this is the final branch or has a final outcome
+    if (consequence.final_outcome || currentBranch >= totalBranches - 1) {
+      await completeNarrative([...decisions, newDecision], consequence, newScore);
     } else {
-      // Narrative complete - evaluate path
-      await evaluateNarrativePath([...decisions, newDecision]);
+      setCurrentBranch(currentBranch + 1);
+      setCurrentConsequence(null);
     }
   };
 
-  const evaluateNarrativePath = async (allDecisions) => {
-    const prompt = `Evaluate the quality of decisions made in this narrative exercise:
+  const completeNarrative = async (allDecisions, finalConsequence, score) => {
+    const evaluation = {
+      outcome_quality_score: score,
+      final_narrative: finalConsequence.final_outcome || finalConsequence.consequence_text,
+      evaluation: finalConsequence.evaluation_text || "Your decisions have shaped this outcome.",
+      strengths: finalConsequence.strengths || ["Completed the scenario"],
+      improvements: finalConsequence.improvements || ["Continue practicing critical thinking"]
+    };
 
-Original Exercise: ${exercise.title}
-Decisions Made:
-${allDecisions.map((d, i) => `${i + 1}. ${d.choice}\n   Reasoning: ${d.reasoning}`).join('\n\n')}
+    setFinalEvaluation(evaluation);
+    setIsComplete(true);
 
-Assess:
-1. Overall decision quality (0-100)
-2. Consistency of reasoning
-3. Consideration of consequences
-4. Critical thinking demonstrated
-
-Provide final outcome narrative and evaluation.
-
-Return JSON:
-{
-  "outcome_quality_score": <0-100>,
-  "final_narrative": "<personalized conclusion based on their choices>",
-  "evaluation": "<assessment of their decision-making and reasoning>",
-  "strengths": ["<strength 1>", "<strength 2>"],
-  "improvements": ["<area 1>", "<area 2>"]
-}`;
-
-    const evaluation = await base44.integrations.Core.InvokeLLM({
-      prompt,
-      response_json_schema: {
-        type: "object",
-        properties: {
-          outcome_quality_score: { type: "number" },
-          final_narrative: { type: "string" },
-          evaluation: { type: "string" },
-          strengths: { type: "array", items: { type: "string" } },
-          improvements: { type: "array", items: { type: "string" } }
-        }
-      }
-    });
-
+    // Save to database
     await base44.entities.NarrativePath.create({
       user_email: user.email,
       exercise_id: exercise.id,
@@ -151,42 +83,79 @@ Return JSON:
     onComplete?.(evaluation);
   };
 
-  if (!narrative) {
+  // No consequences in database
+  if (!isLoading && consequences.length === 0) {
     return (
-      <Card className="border-2 border-purple-300">
+      <Card className="border-2 border-amber-300 bg-amber-50">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-purple-600" />
-            Narrative Immersion Mode
+          <CardTitle className="flex items-center gap-2 text-amber-800">
+            <AlertCircle className="w-5 h-5" />
+            Narrative Not Available
           </CardTitle>
-          <p className="text-sm text-slate-600">
-            Experience this scenario as an interactive story where your decisions matter
-          </p>
         </CardHeader>
         <CardContent>
-          <Button
-            onClick={generateNarrative}
-            disabled={isGenerating}
-            className="w-full bg-gradient-to-r from-purple-500 to-pink-600 text-white"
-          >
-            {isGenerating ? (
-              <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Creating Your Story...
-              </>
-            ) : (
-              <>
-                <BookOpen className="w-4 h-4 mr-2" />
-                Begin Narrative Experience
-              </>
-            )}
-          </Button>
+          <p className="text-amber-700">
+            This scenario doesn't have decision tree data configured yet. 
+            Please use the standard exercise mode or contact an administrator.
+          </p>
         </CardContent>
       </Card>
     );
   }
 
-  const currentBranchPoint = narrative.branch_points[currentBranch];
+  if (isLoading) {
+    return (
+      <Card className="border-2 border-purple-300">
+        <CardContent className="p-8 text-center">
+          <Loader2 className="w-8 h-8 animate-spin mx-auto text-purple-600 mb-4" />
+          <p className="text-slate-600">Loading narrative...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Show completion screen
+  if (isComplete && finalEvaluation) {
+    return (
+      <Card className="border-2 border-green-300">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-green-800">
+            <BookOpen className="w-5 h-5" />
+            Narrative Complete
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="bg-green-50 p-4 rounded-lg">
+            <p className="text-2xl font-bold text-green-800 mb-2">Score: {finalEvaluation.outcome_quality_score}%</p>
+            <p className="text-slate-700 whitespace-pre-wrap">{finalEvaluation.final_narrative}</p>
+          </div>
+          <div className="bg-blue-50 p-4 rounded-lg">
+            <p className="font-semibold text-blue-900 mb-2">Evaluation:</p>
+            <p className="text-slate-700">{finalEvaluation.evaluation}</p>
+          </div>
+          {finalEvaluation.strengths?.length > 0 && (
+            <div>
+              <p className="font-semibold text-green-800 mb-2">Strengths:</p>
+              <ul className="list-disc list-inside text-slate-700">
+                {finalEvaluation.strengths.map((s, i) => <li key={i}>{s}</li>)}
+              </ul>
+            </div>
+          )}
+          {finalEvaluation.improvements?.length > 0 && (
+            <div>
+              <p className="font-semibold text-amber-800 mb-2">Areas for Improvement:</p>
+              <ul className="list-disc list-inside text-slate-700">
+                {finalEvaluation.improvements.map((s, i) => <li key={i}>{s}</li>)}
+              </ul>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Get the situation text for current branch
+  const currentSituation = currentChoices[0]?.next_situation || exercise.content;
 
   return (
     <Card className="border-2 border-purple-300">
@@ -196,16 +165,26 @@ Return JSON:
             <BookOpen className="w-5 h-5 text-purple-600" />
             Interactive Narrative
           </CardTitle>
-          <Badge className="bg-purple-600 text-white">
-            <GitBranch className="w-3 h-3 mr-1" />
-            Decision {currentBranch + 1}/{narrative.branch_points.length}
-          </Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline">Score: {totalScore}</Badge>
+            <Badge className="bg-purple-600 text-white">
+              <GitBranch className="w-3 h-3 mr-1" />
+              Decision {currentBranch + 1}/{totalBranches}
+            </Badge>
+          </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
         {currentBranch === 0 && (
           <div className="bg-purple-50 p-4 rounded-lg border-2 border-purple-200 mb-4">
-            <p className="text-slate-800 whitespace-pre-wrap">{narrative.narrative_intro}</p>
+            <p className="text-slate-800 whitespace-pre-wrap">{exercise.content}</p>
+          </div>
+        )}
+
+        {currentConsequence && (
+          <div className="bg-amber-50 p-4 rounded-lg border-2 border-amber-200 mb-4">
+            <p className="text-sm font-semibold text-amber-800 mb-1">Result of your choice:</p>
+            <p className="text-slate-800">{currentConsequence.consequence_text}</p>
           </div>
         )}
 
@@ -219,7 +198,7 @@ Return JSON:
           >
             <Card className="bg-blue-50 border-blue-200">
               <CardContent className="p-4">
-                <p className="text-slate-800 font-medium">{currentBranchPoint.situation}</p>
+                <p className="text-slate-800 font-medium">{currentSituation}</p>
               </CardContent>
             </Card>
 
@@ -238,17 +217,17 @@ Return JSON:
 
             <div className="space-y-3">
               <p className="font-semibold text-slate-900">Choose your action:</p>
-              {currentBranchPoint.choices.map((choice, index) => (
+              {currentChoices.map((consequence, index) => (
                 <Button
                   key={index}
-                  onClick={() => handleChoice(choice)}
+                  onClick={() => handleChoice(consequence.choice_id)}
                   disabled={!reasoning.trim()}
                   variant="outline"
                   className="w-full justify-start text-left h-auto py-4 hover:bg-purple-50 hover:border-purple-300"
                 >
                   <div>
-                    <Badge className="mb-2">Option {index + 1}</Badge>
-                    <p className="text-slate-800">{choice.option}</p>
+                    <Badge className="mb-2">Option {consequence.choice_id + 1}</Badge>
+                    <p className="text-slate-800">{consequence.consequence_text}</p>
                   </div>
                 </Button>
               ))}
