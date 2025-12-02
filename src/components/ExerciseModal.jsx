@@ -20,6 +20,7 @@ import BiasDetector from "./BiasDetector";
 import MultiDomainAnalysis from "./MultiDomainAnalysis";
 import AdaptiveDifficultyEngine from "./AdaptiveDifficultyEngine";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
+import ImpactUncertaintyMatrix from "./ImpactUncertaintyMatrix";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -251,6 +252,11 @@ Return your response as JSON with this enhanced structure:
                 <TabsTrigger value="analysis">
                   Multi-Domain
                 </TabsTrigger>
+                {exercise.type === 'scenario_analysis' && (
+                  <TabsTrigger value="matrix">
+                    2x2 Matrix
+                  </TabsTrigger>
+                )}
               </TabsList>
 
               <TabsContent value="feedback" className="space-y-4 mt-4">
@@ -311,6 +317,12 @@ Return your response as JSON with this enhanced structure:
                   user={user}
                 />
               </TabsContent>
+
+              {exercise.type === 'scenario_analysis' && (
+                <TabsContent value="matrix" className="mt-4">
+                  <ImpactUncertaintyMatrix exercise={exercise} />
+                </TabsContent>
+              )}
             </Tabs>
           )}
 
