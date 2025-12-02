@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +15,8 @@ import { Loader2, Send, CheckCircle2, BookOpen, MessageSquare, Sparkles } from "
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
+import PaywallModal from "./PaywallModal";
+import { useDailyLimit } from "./useDailyLimit";
 
 export default function LegalExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -28,8 +30,30 @@ export default function LegalExerciseModal({ exercise, progress, onClose, user }
   const [finalScore, setFinalScore] = useState(null);
   const queryClient = useQueryClient();
 
+  const { data: subscriptions = [] } = useQuery({
+    queryKey: ['subscriptions', user?.email],
+    queryFn: () => user ? base44.entities.Subscription.filter({ user_email: user.email, status: 'active' }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
+  const { data: allProgress = [] } = useQuery({
+    queryKey: ['allUserProgress', user?.email],
+    queryFn: () => user ? base44.entities.UserProgress.filter({ user_email: user.email }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
+  const { todayExercises, dailyLimit, canStartExercise } = useDailyLimit(allProgress, subscriptions);
+  const [showPaywall, setShowPaywall] = useState(false);
+
   const submitAnswer = async () => {
     if (!answer.trim() || !user) return;
+
+    if (!canStartExercise && !progress?.completed) {
+      setShowPaywall(true);
+      return;
+    }
 
     setIsSubmitting(true);
     try {
@@ -414,6 +438,13 @@ Conclusion: Draw your legal conclusion..."
             </div>
           )}
         </div>
+
+        <PaywallModal 
+          open={showPaywall} 
+          onClose={() => setShowPaywall(false)}
+          exercisesUsed={todayExercises}
+          dailyLimit={dailyLimit}
+        />
 
         <DialogFooter>
           {!isCompleted ? (

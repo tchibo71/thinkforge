@@ -19,6 +19,8 @@ import { Send, CheckCircle2, XCircle, Lock, Sparkles, RefreshCw, Target } from "
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
+import PaywallModal from "./PaywallModal";
+import { useDailyLimit } from "./useDailyLimit";
 
 // Client-side grading engine - NO LLM calls
 function gradeAnswer(userAnswer, exercise) {
@@ -68,6 +70,16 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
     initialData: [],
   });
 
+  const { data: allProgress = [] } = useQuery({
+    queryKey: ['allUserProgress', user?.email],
+    queryFn: () => user ? base44.entities.UserProgress.filter({ user_email: user.email }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
+  const { todayExercises, dailyLimit, canStartExercise } = useDailyLimit(allProgress, subscriptions);
+  const [showPaywall, setShowPaywall] = useState(false);
+
   const hasAccess = () => {
     return subscriptions.some(sub => 
       sub.subscription_type === 'logic_rules' || sub.subscription_type === 'bundle'
@@ -82,6 +94,11 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
 
     if (!hasAccess()) {
       setShowSubscriptionPrompt(true);
+      return;
+    }
+
+    if (!canStartExercise && !progress?.completed) {
+      setShowPaywall(true);
       return;
     }
 
@@ -281,6 +298,13 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
             </div>
           )}
         </div>
+
+        <PaywallModal 
+          open={showPaywall} 
+          onClose={() => setShowPaywall(false)}
+          exercisesUsed={todayExercises}
+          dailyLimit={dailyLimit}
+        />
 
         <DialogFooter>
           {!isSubmitted ? (

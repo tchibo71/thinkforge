@@ -21,6 +21,8 @@ import MultiDomainAnalysis from "./MultiDomainAnalysis";
 import AdaptiveDifficultyEngine from "./AdaptiveDifficultyEngine";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
 import ImpactUncertaintyMatrix from "./ImpactUncertaintyMatrix";
+import PaywallModal from "./PaywallModal";
+import { useDailyLimit } from "./useDailyLimit";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -40,6 +42,16 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
     initialData: [],
   });
 
+  const { data: allProgress = [] } = useQuery({
+    queryKey: ['allUserProgress', user?.email],
+    queryFn: () => user ? base44.entities.UserProgress.filter({ user_email: user.email }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
+  const { isPremium, todayExercises, dailyLimit, canStartExercise } = useDailyLimit(allProgress, subscriptions);
+  const [showPaywall, setShowPaywall] = useState(false);
+
   const hasAccess = () => {
     const typeMap = {
       'scenario_analysis': 'scenario_analysis',
@@ -56,6 +68,11 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
 
     if (!hasAccess()) {
       setShowSubscriptionPrompt(true);
+      return;
+    }
+
+    if (!canStartExercise && !progress?.completed) {
+      setShowPaywall(true);
       return;
     }
 
@@ -320,7 +337,21 @@ Return your response as JSON with this enhanced structure:
 
               {exercise.type === 'scenario_analysis' && (
                 <TabsContent value="matrix" className="mt-4">
-                  <ImpactUncertaintyMatrix exercise={exercise} />
+                  {isPremium ? (
+                    <ImpactUncertaintyMatrix exercise={exercise} />
+                  ) : (
+                    <div className="text-center py-8 bg-slate-50 rounded-lg border-2 border-dashed border-slate-300">
+                      <Lock className="w-12 h-12 mx-auto text-slate-400 mb-3" />
+                      <h3 className="font-semibold text-slate-700 mb-2">Premium Feature</h3>
+                      <p className="text-slate-500 mb-4">Upgrade to access the 2x2 Matrix Tool</p>
+                      <Link to={createPageUrl("Pricing")}>
+                        <Button className="bg-purple-600 hover:bg-purple-700 text-white">
+                          <Sparkles className="w-4 h-4 mr-2" />
+                          Upgrade Now
+                        </Button>
+                      </Link>
+                    </div>
+                  )}
                 </TabsContent>
               )}
             </Tabs>
@@ -341,6 +372,13 @@ Return your response as JSON with this enhanced structure:
             />
           )}
         </div>
+
+        <PaywallModal 
+          open={showPaywall} 
+          onClose={() => setShowPaywall(false)}
+          exercisesUsed={todayExercises}
+          dailyLimit={dailyLimit}
+        />
 
         <DialogFooter>
           {!isCompleted ? (
