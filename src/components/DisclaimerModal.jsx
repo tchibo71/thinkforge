@@ -4,7 +4,6 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -17,7 +16,7 @@ export default function DisclaimerModal({ open, onAccept }) {
 
   return (
     <Dialog open={open} onOpenChange={() => {}}>
-      <DialogContent className="max-w-3xl max-h-[90vh]" onInteractOutside={(e) => e.preventDefault()}>
+      <DialogContent className="max-w-3xl max-h-[85vh] overflow-hidden flex flex-col" onInteractOutside={(e) => e.preventDefault()} onEscapeKeyDown={(e) => e.preventDefault()}>
         <DialogHeader>
           <div className="flex items-center gap-3 mb-2">
             <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
@@ -30,7 +29,7 @@ export default function DisclaimerModal({ open, onAccept }) {
           </div>
         </DialogHeader>
 
-        <ScrollArea className="h-[400px] pr-4">
+        <ScrollArea className="h-[300px] pr-4 flex-shrink-0">
           <div className="space-y-6 text-slate-700">
             <div>
               <h3 className="font-bold text-lg text-slate-900 mb-2">No Legal Advice</h3>
@@ -84,7 +83,7 @@ export default function DisclaimerModal({ open, onAccept }) {
           </div>
         </ScrollArea>
 
-        <DialogFooter className="flex-col sm:flex-col gap-4">
+        <div className="flex-shrink-0 pt-4 border-t mt-4 space-y-4">
           <div className="flex items-start gap-3 w-full">
             <Checkbox
               id="acknowledge"
@@ -103,11 +102,11 @@ export default function DisclaimerModal({ open, onAccept }) {
           <Button
             onClick={onAccept}
             disabled={!hasRead}
-            className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white"
+            className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-3"
           >
             Accept and Continue
           </Button>
-        </DialogFooter>
+        </div>
       </DialogContent>
     </Dialog>
   );

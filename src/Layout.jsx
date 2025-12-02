@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -83,31 +82,27 @@ export default function Layout({ children }) {
 
   useEffect(() => {
     if (user) {
-      const hasActiveSubscription = subscriptions.length > 0;
-      
-      if (!hasActiveSubscription) {
-        const sessionAccepted = sessionStorage.getItem('disclaimer_accepted');
-        
-        if (!sessionAccepted) {
-          const disclaimerTimestamp = localStorage.getItem('disclaimer_accepted_timestamp');
-          if (disclaimerTimestamp) {
-            const acceptedDate = new Date(parseInt(disclaimerTimestamp));
-            const now = new Date();
-            const daysSince = (now - acceptedDate) / (1000 * 60 * 60 * 24);
-            
-            if (daysSince < 30) {
-              sessionStorage.setItem('disclaimer_accepted', 'true');
-            } else {
-              setShowDisclaimer(true);
-              localStorage.removeItem('disclaimer_accepted_timestamp');
-            }
+      const sessionAccepted = sessionStorage.getItem('disclaimer_accepted');
+
+      if (!sessionAccepted) {
+        const disclaimerTimestamp = localStorage.getItem('disclaimer_accepted_timestamp');
+        if (disclaimerTimestamp) {
+          const acceptedDate = new Date(parseInt(disclaimerTimestamp));
+          const now = new Date();
+          const daysSince = (now - acceptedDate) / (1000 * 60 * 60 * 24);
+
+          if (daysSince < 30) {
+            sessionStorage.setItem('disclaimer_accepted', 'true');
           } else {
             setShowDisclaimer(true);
+            localStorage.removeItem('disclaimer_accepted_timestamp');
           }
+        } else {
+          setShowDisclaimer(true);
         }
       }
     }
-  }, [user, subscriptions]);
+  }, [user]);
 
   const handleAcceptDisclaimer = () => {
     const timestamp = new Date().getTime();

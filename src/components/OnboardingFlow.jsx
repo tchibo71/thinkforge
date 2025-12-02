@@ -37,18 +37,20 @@ const goals = [
 export default function OnboardingFlow({ user, onComplete }) {
   const [step, setStep] = useState(1);
   const [selectedGoal, setSelectedGoal] = useState(null);
-  const [showOnboarding, setShowOnboarding] = useState(true);
+  const [showOnboarding, setShowOnboarding] = useState(false);
 
   React.useEffect(() => {
     if (!user) return;
     const onboardingCompleted = localStorage.getItem(`onboarding_completed_${user.email}`);
-    if (onboardingCompleted) {
-      setShowOnboarding(false);
+    if (!onboardingCompleted) {
+      setShowOnboarding(true);
     }
   }, [user]);
 
   const handleGoalSelect = (goalId) => {
     setSelectedGoal(goalId);
+    // Auto-advance to step 2 after selection
+    setTimeout(() => setStep(2), 300);
   };
 
   const handleComplete = async () => {
@@ -64,7 +66,7 @@ export default function OnboardingFlow({ user, onComplete }) {
     onComplete?.();
   };
 
-  if (!showOnboarding) return null;
+  if (!showOnboarding || !user) return null;
 
   return (
     <Dialog open={showOnboarding} onOpenChange={() => {}}>
