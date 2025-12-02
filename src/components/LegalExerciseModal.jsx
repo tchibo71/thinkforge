@@ -17,6 +17,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
 import PaywallModal from "./PaywallModal";
 import { useDailyLimit } from "./useDailyLimit";
+import ChallengeGradeForm from "./ChallengeGradeForm";
 
 export default function LegalExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -517,6 +518,14 @@ Conclusion: Draw your legal conclusion..."
                 user={user}
                 exerciseId={exercise.id}
                 exerciseType="legal_reasoning"
+              />
+
+              {/* Challenge Grade */}
+              <ChallengeGradeForm
+                exerciseId={exercise.id}
+                exerciseType="legal_reasoning"
+                originalScore={displayScore}
+                user={user}
               />
             </div>
           )}

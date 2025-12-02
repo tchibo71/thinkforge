@@ -23,6 +23,7 @@ import SelfAssessmentWidget from "./SelfAssessmentWidget";
 import ImpactUncertaintyMatrix from "./ImpactUncertaintyMatrix";
 import PaywallModal from "./PaywallModal";
 import { useDailyLimit } from "./useDailyLimit";
+import ChallengeGradeForm from "./ChallengeGradeForm";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -397,6 +398,15 @@ Return your response as JSON with this enhanced structure:
               user={user}
               exerciseId={exercise.id}
               exerciseType={exercise.type}
+            />
+          )}
+
+          {isCompleted && (
+            <ChallengeGradeForm
+              exerciseId={exercise.id}
+              exerciseType={exercise.type}
+              originalScore={score}
+              user={user}
             />
           )}
         </div>

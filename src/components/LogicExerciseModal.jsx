@@ -22,6 +22,7 @@ import SelfAssessmentWidget from "./SelfAssessmentWidget";
 import PaywallModal from "./PaywallModal";
 import { useDailyLimit } from "./useDailyLimit";
 import RuleTracePopup from "./RuleTracePopup";
+import ChallengeGradeForm from "./ChallengeGradeForm";
 
 // Client-side grading engine - NO LLM calls
 function gradeAnswer(userAnswer, exercise) {
@@ -339,6 +340,14 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
                 user={user}
                 exerciseId={exercise.id}
                 exerciseType="logic_rules"
+              />
+
+              {/* Challenge Grade */}
+              <ChallengeGradeForm
+                exerciseId={exercise.id}
+                exerciseType="logic_rules"
+                originalScore={result?.score}
+                user={user}
               />
             </div>
           )}
