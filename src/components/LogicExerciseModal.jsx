@@ -21,6 +21,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
 import PaywallModal from "./PaywallModal";
 import { useDailyLimit } from "./useDailyLimit";
+import RuleTracePopup from "./RuleTracePopup";
 
 // Client-side grading engine - NO LLM calls
 function gradeAnswer(userAnswer, exercise) {
@@ -79,6 +80,7 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
 
   const { todayExercises, dailyLimit, canStartExercise } = useDailyLimit(allProgress, subscriptions);
   const [showPaywall, setShowPaywall] = useState(false);
+  const [showRuleTrace, setShowRuleTrace] = useState(false);
 
   const hasAccess = () => {
     return subscriptions.some(sub => 
@@ -106,6 +108,11 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
     const gradeResult = gradeAnswer(userAnswer, exercise);
     setResult(gradeResult);
     setIsSubmitted(true);
+    
+    // Show rule trace if incorrect
+    if (!gradeResult.isCorrect) {
+      setShowRuleTrace(true);
+    }
 
     // Save progress to database
     await base44.entities.UserProgress.create({
@@ -272,6 +279,16 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
                           {result.explanation}
                         </p>
                       </div>
+                    )}
+
+                    {/* Rule Trace Popup for incorrect answers */}
+                    {!result?.isCorrect && (
+                      <RuleTracePopup
+                        show={showRuleTrace}
+                        onClose={() => setShowRuleTrace(false)}
+                        exercise={exercise}
+                        userAnswer={hasMultipleChoice ? selectedOption : answer}
+                      />
                     )}
                   </CardContent>
                 </Card>
