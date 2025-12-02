@@ -304,6 +304,8 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
           onClose={() => setShowPaywall(false)}
           exercisesUsed={todayExercises}
           dailyLimit={dailyLimit}
+          exerciseTitle={exercise.title}
+          exerciseContent={exercise.content}
         />
 
         <DialogFooter>

@@ -19,7 +19,13 @@ const premiumFeatures = [
   { icon: Sparkles, text: "Priority support" },
 ];
 
-export default function PaywallModal({ open, onClose, exercisesUsed = 5, dailyLimit = 5 }) {
+export default function PaywallModal({ open, onClose, exercisesUsed = 5, dailyLimit = 5, exerciseTitle, exerciseContent }) {
+  const getPreviewText = (content) => {
+    if (!content) return null;
+    const lines = content.split('\n').filter(line => line.trim());
+    return lines.slice(0, 2).join(' ').substring(0, 150) + (content.length > 150 ? '...' : '');
+  };
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
@@ -40,6 +46,20 @@ export default function PaywallModal({ open, onClose, exercisesUsed = 5, dailyLi
         </DialogHeader>
 
         <div className="space-y-6">
+          {exerciseTitle && (
+            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200">
+              <h4 className="font-semibold text-slate-900 mb-2">{exerciseTitle}</h4>
+              {exerciseContent && (
+                <p className="text-sm text-slate-600 italic">
+                  "{getPreviewText(exerciseContent)}"
+                </p>
+              )}
+              <div className="mt-3 h-8 bg-gradient-to-b from-transparent to-slate-100 flex items-end justify-center">
+                <span className="text-xs text-slate-400">Content locked</span>
+              </div>
+            </div>
+          )}
+
           <div className="text-center">
             <p className="text-slate-600 mb-2">
               You've completed <span className="font-bold text-purple-600">{exercisesUsed}/{dailyLimit}</span> exercises today.

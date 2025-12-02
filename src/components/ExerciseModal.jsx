@@ -378,6 +378,8 @@ Return your response as JSON with this enhanced structure:
           onClose={() => setShowPaywall(false)}
           exercisesUsed={todayExercises}
           dailyLimit={dailyLimit}
+          exerciseTitle={exercise.title}
+          exerciseContent={exercise.content}
         />
 
         <DialogFooter>

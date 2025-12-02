@@ -187,14 +187,44 @@ export default function Dashboard() {
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <Card className="bg-gradient-to-br from-green-500 to-emerald-600 text-white border-none shadow-xl">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-white">
+                <CardTitle className="flex items-center gap-2 text-white text-sm">
                   <TrendingUp className="w-5 h-5" />
-                  Average Score
+                  Skill Improvement (Last 30 Days)
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-4xl font-bold">{avgScore}%</p>
-                <Progress value={avgScore} className="mt-3 bg-green-300" />
+                {(() => {
+                  const now = new Date();
+                  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+                  const fifteenDaysAgo = new Date(now.getTime() - 15 * 24 * 60 * 60 * 1000);
+                  
+                  const last30 = progress.filter(p => new Date(p.created_date) >= thirtyDaysAgo);
+                  const first15 = last30.filter(p => new Date(p.created_date) < fifteenDaysAgo);
+                  const last15 = last30.filter(p => new Date(p.created_date) >= fifteenDaysAgo);
+                  
+                  const avgFirst = first15.length > 0 
+                    ? first15.reduce((sum, p) => sum + (p.score || 0), 0) / first15.length 
+                    : 0;
+                  const avgLast = last15.length > 0 
+                    ? last15.reduce((sum, p) => sum + (p.score || 0), 0) / last15.length 
+                    : 0;
+                  
+                  const improvement = Math.round(avgLast - avgFirst);
+                  const hasData = first15.length > 0 && last15.length > 0;
+                  
+                  return (
+                    <>
+                      <p className="text-4xl font-bold">
+                        {hasData ? (improvement >= 0 ? '+' : '') + improvement + '%' : '--'}
+                      </p>
+                      <p className="text-green-100 text-sm mt-2">
+                        {hasData 
+                          ? improvement >= 0 ? 'Great progress!' : 'Keep practicing!'
+                          : 'Complete more exercises to track improvement'}
+                      </p>
+                    </>
+                  );
+                })()}
               </CardContent>
             </Card>
           </motion.div>
