@@ -13,6 +13,8 @@ import ReferralValidationService from "../components/ReferralValidationService";
 import FeatureTour from "../components/FeatureTour";
 import OnboardingFlow from "../components/OnboardingFlow";
 import SkillProficiencyTree from "../components/SkillProficiencyTree";
+import RoleSelectionModal from "../components/RoleSelectionModal";
+import AcademicOnboardingModule from "../components/AcademicOnboardingModule";
 
 const levelColors = {
   beginner: "from-green-400 to-emerald-500",
@@ -31,10 +33,35 @@ const levelLabels = {
 export default function Dashboard() {
   const [user, setUser] = useState(null);
   const [showFeatureTour, setShowFeatureTour] = useState(false);
+  const [showRoleSelection, setShowRoleSelection] = useState(false);
+  const [showAcademicOnboarding, setShowAcademicOnboarding] = useState(false);
 
   useEffect(() => {
-    base44.auth.me().then(setUser);
+    base44.auth.me().then((userData) => {
+      setUser(userData);
+      // Check if user needs to select a role (first login)
+      if (userData && !userData.user_role) {
+        setShowRoleSelection(true);
+      } else if (userData?.user_role === 'academic' && !userData?.onboarding_completed) {
+        // Academic users need to complete onboarding
+        setShowAcademicOnboarding(true);
+      }
+    });
   }, []);
+
+  const handleRoleSelected = (role) => {
+    setShowRoleSelection(false);
+    setUser(prev => ({ ...prev, user_role: role }));
+    
+    if (role === 'academic') {
+      setShowAcademicOnboarding(true);
+    }
+  };
+
+  const handleOnboardingComplete = () => {
+    setShowAcademicOnboarding(false);
+    setUser(prev => ({ ...prev, onboarding_completed: true }));
+  };
 
   const { data: progress = [] } = useQuery({
     queryKey: ['userProgress', user?.email],
@@ -125,7 +152,23 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-4 md:p-8">
       <ReferralValidationService user={user} />
-      <OnboardingFlow user={user} onComplete={() => setShowFeatureTour(true)} />
+      
+      {/* Role Selection Modal - Non-skippable for new users */}
+      <RoleSelectionModal 
+        open={showRoleSelection} 
+        onRoleSelected={handleRoleSelected} 
+      />
+      
+      {/* Academic Onboarding - 4-Step Thinking Process */}
+      <AcademicOnboardingModule 
+        open={showAcademicOnboarding} 
+        onComplete={handleOnboardingComplete} 
+      />
+      
+      {/* Standard onboarding flow only for standard users */}
+      {user?.user_role === 'standard' && (
+        <OnboardingFlow user={user} onComplete={() => setShowFeatureTour(true)} />
+      )}
       {showFeatureTour && <FeatureTour />}
       
       <div className="max-w-7xl mx-auto">
