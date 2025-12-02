@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Loader2, Send, CheckCircle2, BookOpen, MessageSquare, Sparkles } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import SelfAssessmentWidget from "./SelfAssessmentWidget";
 
 export default function LegalExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -403,6 +404,13 @@ Conclusion: Draw your legal conclusion..."
                   ))}
                 </div>
               )}
+
+              {/* Self Assessment Widget */}
+              <SelfAssessmentWidget
+                user={user}
+                exerciseId={exercise.id}
+                exerciseType="legal_reasoning"
+              />
             </div>
           )}
         </div>

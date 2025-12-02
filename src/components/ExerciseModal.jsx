@@ -19,6 +19,7 @@ import { motion } from "framer-motion";
 import BiasDetector from "./BiasDetector";
 import MultiDomainAnalysis from "./MultiDomainAnalysis";
 import AdaptiveDifficultyEngine from "./AdaptiveDifficultyEngine";
+import SelfAssessmentWidget from "./SelfAssessmentWidget";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -319,6 +320,14 @@ Return your response as JSON with this enhanced structure:
             currentScore={score}
             onLevelAdjust={(newLevel, message) => setLevelAdjustment(message)}
           />
+
+          {isCompleted && (
+            <SelfAssessmentWidget
+              user={user}
+              exerciseId={exercise.id}
+              exerciseType={exercise.type}
+            />
+          )}
         </div>
 
         <DialogFooter>

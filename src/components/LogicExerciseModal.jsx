@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { Send, CheckCircle2, XCircle, Lock, Sparkles, RefreshCw, Target } from "lucide-react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
+import SelfAssessmentWidget from "./SelfAssessmentWidget";
 
 // Client-side grading engine - NO LLM calls
 function gradeAnswer(userAnswer, exercise) {
@@ -270,6 +271,13 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
                   </ul>
                 </div>
               )}
+
+              {/* Self Assessment */}
+              <SelfAssessmentWidget
+                user={user}
+                exerciseId={exercise.id}
+                exerciseType="logic_rules"
+              />
             </div>
           )}
         </div>
