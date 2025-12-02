@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { BookOpen, GitBranch, Loader2, AlertCircle } from "lucide-react";
+import { BookOpen, GitBranch, Loader2, AlertCircle, PenLine, AlertTriangle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function NarrativeEngine({ exercise, user, onComplete }) {
@@ -16,6 +16,8 @@ export default function NarrativeEngine({ exercise, user, onComplete }) {
   const [currentConsequence, setCurrentConsequence] = useState(null);
   const [isComplete, setIsComplete] = useState(false);
   const [finalEvaluation, setFinalEvaluation] = useState(null);
+  const [reflectionJournal, setReflectionJournal] = useState("");
+  const [showReflection, setShowReflection] = useState(false);
 
   // Fetch all consequences for this exercise from database
   const { data: consequences = [], isLoading } = useQuery({
@@ -49,10 +51,24 @@ export default function NarrativeEngine({ exercise, user, onComplete }) {
     setDecisions([...decisions, newDecision]);
     setCurrentConsequence(consequence);
     setReasoning("");
+    setShowReflection(true); // Show reflection after consequence
+  };
+
+  const handleReflectionSubmit = async () => {
+    const consequence = currentConsequence;
+    const allDecisions = [...decisions];
+    
+    // Add reflection to last decision
+    if (allDecisions.length > 0) {
+      allDecisions[allDecisions.length - 1].reflection = reflectionJournal;
+    }
+
+    setShowReflection(false);
+    setReflectionJournal("");
 
     // Check if this is the final branch or has a final outcome
     if (consequence.final_outcome || currentBranch >= totalBranches - 1) {
-      await completeNarrative([...decisions, newDecision], consequence, newScore);
+      await completeNarrative(allDecisions, consequence, totalScore);
     } else {
       setCurrentBranch(currentBranch + 1);
       setCurrentConsequence(null);
@@ -188,6 +204,48 @@ export default function NarrativeEngine({ exercise, user, onComplete }) {
           </div>
         )}
 
+        {/* Mandatory Reflection Journal */}
+        {showReflection && currentConsequence && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-gradient-to-br from-purple-50 to-blue-50 p-5 rounded-lg border-2 border-purple-300 mb-4"
+          >
+            <div className="flex items-center gap-2 mb-3">
+              <PenLine className="w-5 h-5 text-purple-600" />
+              <h4 className="font-semibold text-purple-900">"Why?" Reflection Journal</h4>
+              <Badge variant="outline" className="text-xs border-purple-300 text-purple-700">Required</Badge>
+            </div>
+            <p className="text-sm text-slate-600 mb-3">
+              Reflect on this consequence. Why did this happen? What could you have done differently?
+            </p>
+            <Textarea
+              value={reflectionJournal}
+              onChange={(e) => setReflectionJournal(e.target.value)}
+              placeholder="Write your reflection here (minimum 150 characters)..."
+              rows={4}
+              className="mb-2 bg-white"
+            />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {reflectionJournal.length < 150 && (
+                  <AlertTriangle className="w-4 h-4 text-amber-500" />
+                )}
+                <span className={`text-sm ${reflectionJournal.length >= 150 ? 'text-green-600' : 'text-amber-600'}`}>
+                  {reflectionJournal.length}/150 characters
+                </span>
+              </div>
+              <Button
+                onClick={handleReflectionSubmit}
+                disabled={reflectionJournal.length < 150}
+                className="bg-purple-600 hover:bg-purple-700 text-white"
+              >
+                Continue
+              </Button>
+            </div>
+          </motion.div>
+        )}
+
         <AnimatePresence mode="wait">
           <motion.div
             key={currentBranch}
@@ -215,23 +273,25 @@ export default function NarrativeEngine({ exercise, user, onComplete }) {
               />
             </div>
 
-            <div className="space-y-3">
-              <p className="font-semibold text-slate-900">Choose your action:</p>
-              {currentChoices.map((consequence, index) => (
-                <Button
-                  key={index}
-                  onClick={() => handleChoice(consequence.choice_id)}
-                  disabled={!reasoning.trim()}
-                  variant="outline"
-                  className="w-full justify-start text-left h-auto py-4 hover:bg-purple-50 hover:border-purple-300"
-                >
-                  <div>
-                    <Badge className="mb-2">Option {consequence.choice_id + 1}</Badge>
-                    <p className="text-slate-800">{consequence.consequence_text}</p>
-                  </div>
-                </Button>
-              ))}
-            </div>
+            {!showReflection && (
+              <div className="space-y-3">
+                <p className="font-semibold text-slate-900">Choose your action:</p>
+                {currentChoices.map((consequence, index) => (
+                  <Button
+                    key={index}
+                    onClick={() => handleChoice(consequence.choice_id)}
+                    disabled={!reasoning.trim()}
+                    variant="outline"
+                    className="w-full justify-start text-left h-auto py-4 hover:bg-purple-50 hover:border-purple-300"
+                  >
+                    <div>
+                      <Badge className="mb-2">Option {consequence.choice_id + 1}</Badge>
+                      <p className="text-slate-800">{consequence.consequence_text}</p>
+                    </div>
+                  </Button>
+                ))}
+              </div>
+            )}
           </motion.div>
         </AnimatePresence>
 

@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Send, CheckCircle2, BookOpen, MessageSquare, Sparkles } from "lucide-react";
+import { Loader2, Send, CheckCircle2, BookOpen, MessageSquare, Sparkles, Scale } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
@@ -322,6 +322,35 @@ Conclusion: Draw your legal conclusion..."
                   <p className="text-slate-700 whitespace-pre-wrap">{feedback}</p>
                 </div>
               </div>
+
+              {/* The Counter-Argument Section - Premium Only */}
+              {exercise.counter_argument && (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <Card className="border-2 border-red-200 bg-gradient-to-br from-red-50 to-orange-50">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="flex items-center gap-2 text-lg text-red-800">
+                        <Scale className="w-5 h-5" />
+                        The Counter-Argument
+                      </CardTitle>
+                      <p className="text-sm text-red-600">
+                        Consider this opposing legal perspective:
+                      </p>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="bg-white/70 p-4 rounded-lg border border-red-200">
+                        <p className="text-slate-700 whitespace-pre-wrap">{exercise.counter_argument}</p>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-3 italic">
+                        Strong legal reasoning anticipates and addresses opposing arguments.
+                      </p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              )}
 
               <AnimatePresence>
                 {showArgumentSection && (
