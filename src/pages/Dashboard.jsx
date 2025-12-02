@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import ReferralValidationService from "../components/ReferralValidationService";
 import FeatureTour from "../components/FeatureTour";
 import OnboardingFlow from "../components/OnboardingFlow";
+import SkillProficiencyTree from "../components/SkillProficiencyTree";
 
 const levelColors = {
   beginner: "from-green-400 to-emerald-500",
@@ -203,29 +204,43 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-white">
                   <Award className="w-5 h-5" />
-                  Achievements
+                  Skill Badges
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-4xl font-bold">{achievements.length}</p>
-                {nextAchievement && (
-                  <div className="mt-3">
-                    <p className="text-orange-100 text-sm mb-2">
-                      Next: {nextAchievement.name}
-                    </p>
-                    <Progress 
-                      value={(nextAchievement.progress / nextAchievement.total) * 100} 
-                      className="bg-orange-300"
-                    />
-                    <p className="text-orange-100 text-xs mt-1">
-                      {nextAchievement.progress}/{nextAchievement.total}
-                    </p>
-                  </div>
-                )}
+                <p className="text-4xl font-bold">
+                  {(() => {
+                    let unlocked = 0;
+                    const types = ['scenario_analysis', 'logic_rules', 'legal_reasoning'];
+                    types.forEach(type => {
+                      const typeProgress = progress.filter(p => {
+                        const ex = exercises.find(e => e.id === p.exercise_id);
+                        return ex?.type === type;
+                      });
+                      const intermediate = typeProgress.filter(p => {
+                        const ex = exercises.find(e => e.id === p.exercise_id);
+                        return ex?.level === 'intermediate';
+                      }).length;
+                      if (intermediate >= 10) unlocked++;
+                    });
+                    return unlocked;
+                  })()}/3
+                </p>
+                <p className="text-orange-100 text-sm mt-2">Badges unlocked</p>
               </CardContent>
             </Card>
           </motion.div>
         </div>
+
+        {/* Skill Proficiency Tree */}
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }} 
+          animate={{ opacity: 1, y: 0 }} 
+          transition={{ delay: 0.35 }}
+          className="mb-8"
+        >
+          <SkillProficiencyTree progress={progress} exercises={exercises} />
+        </motion.div>
 
         <div className="grid lg:grid-cols-3 gap-8">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>
