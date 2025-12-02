@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Send, CheckCircle2, Lock, Sparkles, AlertTriangle, Layers, RefreshCw } from "lucide-react";
+import { Loader2, Send, CheckCircle2, Lock, Sparkles, AlertTriangle, Layers, RefreshCw, X } from "lucide-react";
 import { motion } from "framer-motion";
 import BiasDetector from "./BiasDetector";
 import MultiDomainAnalysis from "./MultiDomainAnalysis";
@@ -33,6 +33,8 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [biases, setBiases] = useState([]);
   const [progressId, setProgressId] = useState(progress?.id || null);
   const [levelAdjustment, setLevelAdjustment] = useState(null);
+  const [showBiasAlert, setShowBiasAlert] = useState(false);
+  const [startTime] = useState(Date.now());
   const queryClient = useQueryClient();
 
   const { data: subscriptions = [] } = useQuery({
@@ -74,6 +76,13 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
     if (!canStartExercise && !progress?.completed) {
       setShowPaywall(true);
       return;
+    }
+
+    // Check for fast submission on advanced/expert levels
+    const timeSpent = (Date.now() - startTime) / 1000;
+    if ((exercise.level === 'advanced' || exercise.level === 'expert') && timeSpent < 20) {
+      setShowBiasAlert(true);
+      setTimeout(() => setShowBiasAlert(false), 5000);
     }
 
     setIsSubmitting(true);
@@ -196,6 +205,25 @@ Return your response as JSON with this enhanced structure:
   return (
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        {/* Bias Alert Toast */}
+        {showBiasAlert && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="absolute top-4 left-4 right-4 z-50 bg-amber-100 border border-amber-400 rounded-lg p-3 flex items-center justify-between shadow-lg"
+          >
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-5 h-5 text-amber-600" />
+              <span className="text-amber-800 text-sm font-medium">
+                Alert: Check for Anchoring or Availability Bias before proceeding.
+              </span>
+            </div>
+            <button onClick={() => setShowBiasAlert(false)} className="text-amber-600 hover:text-amber-800">
+              <X className="w-4 h-4" />
+            </button>
+          </motion.div>
+        )}
         <DialogHeader>
           <div className="flex items-center gap-2 mb-2">
             <Badge className={
