@@ -150,7 +150,7 @@ export default function Dashboard() {
   const nextAchievement = getNextAchievement();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-4 md:p-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 p-4 md:p-8 pb-16">
       <ReferralValidationService user={user} />
       
       {/* Role Selection Modal - Non-skippable for new users */}
