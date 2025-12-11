@@ -1,7 +1,9 @@
 import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ArrowLeft, HelpCircle } from "lucide-react";
+import { ArrowLeft, HelpCircle, Loader2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
 import InputIngestion from "./InputIngestion";
@@ -16,8 +18,28 @@ import EditInterface from "./EditInterface";
 import ExportInterface from "./ExportInterface";
 import TutorialMode from "./TutorialMode";
 
-export default function SynthesisWorkspace({ project, onBack, user }) {
+export default function SynthesisWorkspace({ project: initialProject, onBack, user }) {
   const [showTutorial, setShowTutorial] = useState(false);
+
+  const { data: project, isLoading } = useQuery({
+    queryKey: ['systemsSynthesis', user?.email, initialProject.id],
+    queryFn: async () => {
+      const projects = await base44.entities.SystemsSynthesis.filter({ user_email: user.email });
+      return projects.find(p => p.id === initialProject.id) || initialProject;
+    },
+    initialData: initialProject,
+    enabled: !!user,
+    refetchOnMount: false,
+    refetchOnWindowFocus: false,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 p-4 md:p-8 pb-16">

@@ -98,6 +98,8 @@ CRITICAL: Return EXACTLY ${quantity} items in this JSON structure:
         return oldData.map(p => p.id === project.id ? updatedProject : p);
       });
       
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
+      
       setTopic("");
       alert(`✓ Successfully generated ${newInputs.length} data points! Total: ${updatedProject.raw_inputs?.length || 0}`);
     } catch (error) {
