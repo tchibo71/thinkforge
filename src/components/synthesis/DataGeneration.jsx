@@ -12,10 +12,12 @@ export default function DataGeneration({ project, user }) {
   const [prompt, setPrompt] = useState("");
   const queryClient = useQueryClient();
 
-  const generateMutation = useMutation({
-    mutationFn: async () => {
-      setIsGenerating(true);
-      
+  const handleGenerate = async () => {
+    if (isGenerating) return;
+    
+    setIsGenerating(true);
+    
+    try {
       // Extract quantity from user prompt if specified
       const quantityMatch = prompt.match(/(\d+)\s*(?:data points?|items?|facts?|observations?)/i);
       const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 10;
@@ -62,20 +64,17 @@ Return as JSON with structure: {"inputs": [{"content": "...", "source": "AI Gene
         raw_inputs: [...existingInputs, ...newInputs],
         status: "in_progress"
       });
-      
-      return { success: true };
-    },
-    onSuccess: () => {
+
       queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       setPrompt("");
-      setIsGenerating(false);
-    },
-    onError: (error) => {
+      alert(`Successfully generated ${newInputs.length} data points!`);
+    } catch (error) {
       console.error("Generation error:", error);
       alert(`Generation failed: ${error.message || 'Unknown error'}`);
+    } finally {
       setIsGenerating(false);
     }
-  });
+  };
 
   return (
     <Card>
