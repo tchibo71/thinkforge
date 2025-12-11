@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Sparkles, Loader2 } from "lucide-react";
@@ -12,28 +12,6 @@ export default function DataGeneration({ project, user }) {
   const [prompt, setPrompt] = useState("");
   const queryClient = useQueryClient();
 
-  const addInputsMutation = useMutation({
-    mutationFn: async (newInputs) => {
-      const existingInputs = project.raw_inputs || [];
-      const updated = await base44.entities.SystemsSynthesis.update(project.id, {
-        raw_inputs: [...existingInputs, ...newInputs],
-        status: "in_progress"
-      });
-      return updated;
-    },
-    onSuccess: (data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis', user.email] });
-      setPrompt("");
-      setIsGenerating(false);
-      alert(`Successfully generated ${variables.length} data points!`);
-    },
-    onError: (error) => {
-      console.error("Update error:", error);
-      setIsGenerating(false);
-      alert(`Failed to save data: ${error.message}`);
-    }
-  });
-
   const handleGenerate = async () => {
     if (isGenerating) return;
     
@@ -43,16 +21,14 @@ export default function DataGeneration({ project, user }) {
       const quantityMatch = prompt.match(/(\d+)\s*(?:data points?|items?|facts?|observations?)/i);
       const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 10;
       
-      const generationPrompt = `You are an expert systems analyst for domain "${project.domain}" at "${project.difficulty}" level.
-
-User request: ${prompt || 'Generate realistic domain-specific data points'}
-
-Generate EXACTLY ${quantity} discrete, realistic data points relevant to "${project.title}".
-
-Return JSON: {"inputs": [{"content": "specific fact or observation", "source": "AI Generated"}]}`;
-
+      console.log(`Generating ${quantity} data points for project:`, project.id);
+      
       const response = await base44.integrations.Core.InvokeLLM({
-        prompt: generationPrompt,
+        prompt: `Generate ${quantity} realistic data points for a ${project.domain} system at ${project.difficulty} level about "${project.title}". 
+
+${prompt ? `User guidance: ${prompt}` : ''}
+
+Return JSON with this exact structure: {"inputs": [{"content": "data point 1", "source": "AI Generated"}, {"content": "data point 2", "source": "AI Generated"}]}`,
         response_json_schema: {
           type: "object",
           properties: {
@@ -63,12 +39,20 @@ Return JSON: {"inputs": [{"content": "specific fact or observation", "source": "
                 properties: {
                   content: { type: "string" },
                   source: { type: "string" }
-                }
+                },
+                required: ["content", "source"]
               }
             }
-          }
+          },
+          required: ["inputs"]
         }
       });
+
+      console.log('LLM Response:', response);
+
+      if (!response?.inputs || !Array.isArray(response.inputs) || response.inputs.length === 0) {
+        throw new Error('LLM returned invalid or empty response');
+      }
 
       const newInputs = response.inputs.map(inp => ({
         content: inp.content,
@@ -78,11 +62,24 @@ Return JSON: {"inputs": [{"content": "specific fact or observation", "source": "
         type: "generated"
       }));
 
-      addInputsMutation.mutate(newInputs);
+      console.log('Saving inputs:', newInputs);
+
+      const existingInputs = project.raw_inputs || [];
+      await base44.entities.SystemsSynthesis.update(project.id, {
+        raw_inputs: [...existingInputs, ...newInputs],
+        status: "in_progress"
+      });
+
+      console.log('Successfully saved to database');
+
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis', user.email] });
+      setPrompt("");
+      alert(`✓ Successfully generated and saved ${newInputs.length} data points!`);
     } catch (error) {
-      console.error("Generation error:", error);
+      console.error("FULL ERROR:", error);
+      alert(`ERROR: ${error.message || 'Unknown error occurred'}`);
+    } finally {
       setIsGenerating(false);
-      alert(`AI generation failed: ${error.message || 'Unknown error'}`);
     }
   };
 
