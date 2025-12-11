@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Brain, Target, BookOpen, Home, Scale, LogOut, User, Mail, Gift } from "lucide-react"; // Added Mail and Gift icons
+import { Brain, Target, BookOpen, Home, Scale, LogOut, User, Mail, Gift, Layers } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -51,6 +51,11 @@ const navigationItems = [
     title: "Legal Reasoning",
     url: createPageUrl("LegalReasoning"),
     icon: Scale,
+  },
+  {
+    title: "Systems Synthesis",
+    url: createPageUrl("SystemsSynthesis"),
+    icon: Layers,
   },
   {
     title: "My Progress",
