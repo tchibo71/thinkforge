@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { TrendingUp, AlertTriangle, Shield, Activity } from "lucide-react";
+import { TrendingUp, AlertTriangle, Shield, Activity, Sparkles } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 
@@ -27,7 +27,7 @@ export default function StrengthsWeaknessesDashboard({ project }) {
     {
       label: 'Leverage Points',
       value: leveragePoints.length,
-      icon: Zap,
+      icon: Sparkles,
       color: 'text-green-600',
       bg: 'bg-green-50',
       description: 'Nodes with high cascade potential'
