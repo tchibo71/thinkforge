@@ -120,7 +120,7 @@ export default function RoleSelectionModal({ open, onRoleSelected }) {
         <Button
           onClick={handleConfirm}
           disabled={!selectedRole || isSubmitting}
-          className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white py-6 text-lg"
+          className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white py-6 text-lg mb-16"
         >
           {isSubmitting ? "Saving..." : "Continue with Selected Role"}
         </Button>

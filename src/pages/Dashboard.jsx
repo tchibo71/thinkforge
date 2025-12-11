@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale, Sparkles, Crown, Lock } from "lucide-react";
+import { Brain, Target, TrendingUp, Award, ChevronRight, Zap, Scale, Sparkles, Crown, Lock, Layers } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -313,6 +313,35 @@ export default function Dashboard() {
           className="mb-8"
         >
           <SkillProficiencyTree progress={progress} exercises={exercises} />
+        </motion.div>
+
+        {/* Quick Link to Systems Synthesis */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.37 }}
+          className="mb-8"
+        >
+          <Link to={createPageUrl("SystemsSynthesis")}>
+            <Card className="bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white border-none shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                      <Layers className="w-8 h-8 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-2xl font-bold mb-1">Systems Synthesis</h3>
+                      <p className="text-purple-100">
+                        Build and analyze complex systems with AI-powered insights
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-8 h-8 text-white/80" />
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
         </motion.div>
 
         <div className="grid lg:grid-cols-3 gap-8">
