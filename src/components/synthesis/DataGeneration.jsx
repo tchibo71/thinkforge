@@ -21,7 +21,8 @@ export default function DataGeneration({ project, user }) {
       const quantityMatch = prompt.match(/(\d+)\s*(?:data points?|items?|facts?|observations?)/i);
       const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 10;
       
-      console.log(`Generating ${quantity} data points for project:`, project.id);
+      console.log(`[DataGen] Starting generation for ${quantity} data points`);
+      console.log(`[DataGen] Project ID: ${project.id}, Domain: ${project.domain}, Difficulty: ${project.difficulty}`);
       
       const response = await base44.integrations.Core.InvokeLLM({
         prompt: `Generate ${quantity} realistic data points for a ${project.domain} system at ${project.difficulty} level about "${project.title}". 
@@ -48,9 +49,10 @@ Return JSON with this exact structure: {"inputs": [{"content": "data point 1", "
         }
       });
 
-      console.log('LLM Response:', response);
+      console.log('[DataGen] LLM Response received:', JSON.stringify(response, null, 2));
 
       if (!response?.inputs || !Array.isArray(response.inputs) || response.inputs.length === 0) {
+        console.error('[DataGen] Invalid response structure:', response);
         throw new Error('LLM returned invalid or empty response');
       }
 
@@ -62,22 +64,28 @@ Return JSON with this exact structure: {"inputs": [{"content": "data point 1", "
         type: "generated"
       }));
 
-      console.log('Saving inputs:', newInputs);
+      console.log('[DataGen] Formatted inputs to save:', newInputs);
 
       const existingInputs = project.raw_inputs || [];
-      await base44.entities.SystemsSynthesis.update(project.id, {
+      console.log('[DataGen] Existing inputs count:', existingInputs.length);
+      
+      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, {
         raw_inputs: [...existingInputs, ...newInputs],
         status: "in_progress"
       });
 
-      console.log('Successfully saved to database');
+      console.log('[DataGen] Database update response:', updatedProject);
+      console.log('[DataGen] New total inputs:', updatedProject.raw_inputs?.length || 0);
 
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis', user.email] });
+      await queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+      console.log('[DataGen] Queries invalidated');
+      
       setPrompt("");
-      alert(`✓ Successfully generated and saved ${newInputs.length} data points!`);
+      alert(`✓ Successfully generated and saved ${newInputs.length} data points! Total: ${updatedProject.raw_inputs?.length || 0}`);
     } catch (error) {
-      console.error("FULL ERROR:", error);
-      alert(`ERROR: ${error.message || 'Unknown error occurred'}`);
+      console.error('[DataGen] COMPLETE ERROR:', error);
+      console.error('[DataGen] Error stack:', error.stack);
+      alert(`ERROR: ${error.message || 'Unknown error occurred'}\n\nCheck browser console for details.`);
     } finally {
       setIsGenerating(false);
     }
