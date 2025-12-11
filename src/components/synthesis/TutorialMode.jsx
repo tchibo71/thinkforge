@@ -129,13 +129,14 @@ const TUTORIAL_STEPS = {
   ]
 };
 
-export default function TutorialMode({ project, difficulty = "beginner" }) {
+export default function TutorialMode({ project, difficulty, onClose }) {
+  const actualDifficulty = difficulty || project?.difficulty || "beginner";
   const [currentStep, setCurrentStep] = useState(0);
   const [showExplanation, setShowExplanation] = useState(false);
   const [quizAnswer, setQuizAnswer] = useState(null);
   const [completedSteps, setCompletedSteps] = useState([]);
 
-  const steps = TUTORIAL_STEPS[difficulty] || TUTORIAL_STEPS.beginner;
+  const steps = TUTORIAL_STEPS[actualDifficulty] || TUTORIAL_STEPS.beginner;
   const step = steps[currentStep];
   const progress = ((currentStep + 1) / steps.length) * 100;
 
@@ -244,7 +245,7 @@ export default function TutorialMode({ project, difficulty = "beginner" }) {
               </div>
             )}
 
-            {difficulty === "beginner" && (
+            {actualDifficulty === "beginner" && (
               <div className="p-3 bg-amber-50 rounded-lg border border-amber-200">
                 <p className="text-sm text-amber-900">
                   <strong>💡 Tip:</strong> Take your time with each step. Click "Explain Why" buttons throughout the app for more details.

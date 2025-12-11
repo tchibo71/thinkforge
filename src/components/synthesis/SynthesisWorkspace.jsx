@@ -125,7 +125,11 @@ export default function SynthesisWorkspace({ project: initialProject, onBack, us
         </Tabs>
 
         {showTutorial && (
-          <TutorialMode project={project} onClose={() => setShowTutorial(false)} />
+          <TutorialMode 
+            project={project} 
+            difficulty={project.difficulty}
+            onClose={() => setShowTutorial(false)} 
+          />
         )}
       </div>
     </div>
