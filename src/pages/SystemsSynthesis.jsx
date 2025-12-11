@@ -18,6 +18,7 @@ export default function SystemsSynthesis() {
   const [selectedDifficulty, setSelectedDifficulty] = useState("all");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     base44.auth.me().then(setUser);
@@ -27,6 +28,13 @@ export default function SystemsSynthesis() {
     queryKey: ['systemsSynthesis', user?.email],
     queryFn: () => user ? base44.entities.SystemsSynthesis.filter({ user_email: user.email }, '-created_date') : [],
     enabled: !!user,
+  });
+
+  const deleteProjectMutation = useMutation({
+    mutationFn: (projectId) => base44.entities.SystemsSynthesis.delete(projectId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    }
   });
 
   const filteredProjects = projects.filter(p => {
