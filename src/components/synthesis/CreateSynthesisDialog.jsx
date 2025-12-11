@@ -28,6 +28,10 @@ export default function CreateSynthesisDialog({ onClose, user }) {
       queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       onClose();
     },
+    onError: (error) => {
+      console.error("Creation error:", error);
+      alert(`Failed to create project: ${error.message || 'Unknown error'}`);
+    }
   });
 
   const handleSubmit = (e) => {
@@ -40,14 +44,10 @@ export default function CreateSynthesisDialog({ onClose, user }) {
       title: title.trim(),
       domain,
       difficulty,
+      status: "draft",
       raw_inputs: [],
-      auto_categories: [],
       relationships: [],
-      patterns: [],
-      system_design: { components: [], flows: [] },
-      optimization_metrics: {},
-      visualization_config: {},
-      status: "draft"
+      patterns: []
     });
   };
 
