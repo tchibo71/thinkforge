@@ -39,15 +39,11 @@ export default function CreateSynthesisDialog({ onClose, user }) {
     if (!title.trim() || !user) return;
 
     createMutation.mutate({
-      module_version: "systems_synthesis_v1",
       user_email: user.email,
       title: title.trim(),
       domain,
       difficulty,
-      status: "draft",
-      raw_inputs: [],
-      relationships: [],
-      patterns: []
+      status: "draft"
     });
   };
 
