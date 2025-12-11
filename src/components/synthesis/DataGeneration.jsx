@@ -77,8 +77,10 @@ Return JSON with this exact structure: {"inputs": [{"content": "data point 1", "
       console.log('[DataGen] Database update response:', updatedProject);
       console.log('[DataGen] New total inputs:', updatedProject.raw_inputs?.length || 0);
 
-      await queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
-      console.log('[DataGen] Queries invalidated');
+      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
+        if (!oldData) return oldData;
+        return oldData.map(p => p.id === project.id ? updatedProject : p);
+      });
       
       setPrompt("");
       alert(`✓ Successfully generated and saved ${newInputs.length} data points! Total: ${updatedProject.raw_inputs?.length || 0}`);
