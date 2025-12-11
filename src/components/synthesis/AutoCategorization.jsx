@@ -110,15 +110,12 @@ Return as JSON:
         }
       });
     },
-    onSuccess: (updatedProject) => {
-      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
-        if (!oldData) return oldData;
-        return oldData.map(p => p.id === project.id ? updatedProject : p);
-      });
-      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       setIsCategorizing(false);
     },
     onError: (error) => {
+      console.error('Categorization error:', error);
       alert(error.message);
       setIsCategorizing(false);
     }
@@ -152,12 +149,8 @@ Return as JSON:
         }
       });
     },
-    onSuccess: (updatedProject) => {
-      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
-        if (!oldData) return oldData;
-        return oldData.map(p => p.id === project.id ? updatedProject : p);
-      });
-      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       setEditingIndex(null);
     }
   });
