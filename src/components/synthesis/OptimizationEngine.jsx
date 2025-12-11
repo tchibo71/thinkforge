@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Zap, Loader2, Target, Plus, Minus, Edit2, RotateCcw, TrendingUp, AlertCircle } from "lucide-react";
+import { Sparkles, Loader2, Target, Plus, Minus, Edit2, RotateCcw, TrendingUp, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
@@ -283,7 +283,7 @@ Return as JSON:
         <CardHeader>
           <CardTitle className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Zap className="w-5 h-5" />
+              <Sparkles className="w-5 h-5" />
               Optimization Engine
             </div>
             <div className="flex items-center gap-2">

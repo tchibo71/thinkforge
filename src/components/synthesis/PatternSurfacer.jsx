@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { TrendingUp, Loader2, AlertTriangle, Zap, RefreshCw, DollarSign, HelpCircle, Target } from "lucide-react";
+import { TrendingUp, Loader2, AlertTriangle, Sparkles, RefreshCw, DollarSign, HelpCircle, Target } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,7 +14,7 @@ const PATTERN_TYPES = {
   unused_resource: { label: 'Unused Resource', icon: RefreshCw, color: 'bg-yellow-100 text-yellow-700 border-yellow-300' },
   contradiction: { label: 'Contradiction', icon: AlertTriangle, color: 'bg-orange-100 text-orange-700 border-orange-300' },
   feedback_loop: { label: 'Feedback Loop', icon: RefreshCw, color: 'bg-purple-100 text-purple-700 border-purple-300' },
-  leverage_point: { label: 'Leverage Point', icon: Zap, color: 'bg-green-100 text-green-700 border-green-300' },
+  leverage_point: { label: 'Leverage Point', icon: Sparkles, color: 'bg-green-100 text-green-700 border-green-300' },
   cluster: { label: 'Emergent Cluster', icon: Target, color: 'bg-blue-100 text-blue-700 border-blue-300' },
   repeating_theme: { label: 'Repeating Theme', icon: TrendingUp, color: 'bg-indigo-100 text-indigo-700 border-indigo-300' }
 };
@@ -333,7 +333,7 @@ Return as JSON:
                                   <ul className="space-y-1">
                                     {pattern.monetization_strategies.map((strategy, i) => (
                                       <li key={i} className="flex items-start gap-2 text-sm">
-                                        <Zap className="w-4 h-4 text-green-700 flex-shrink-0 mt-0.5" />
+                                        <Sparkles className="w-4 h-4 text-green-700 flex-shrink-0 mt-0.5" />
                                         <span className="text-green-800">{strategy}</span>
                                       </li>
                                     ))}
