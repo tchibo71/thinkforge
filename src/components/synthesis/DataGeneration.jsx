@@ -99,7 +99,7 @@ Return as JSON with structure: {"inputs": [{"content": "...", "source": "AI Gene
         </div>
 
         <Button
-          onClick={() => generateMutation.mutate()}
+          onClick={handleGenerate}
           disabled={isGenerating}
           className="w-full bg-gradient-to-r from-purple-600 to-pink-600"
         >
