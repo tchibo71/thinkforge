@@ -83,7 +83,7 @@ export default function DisclaimerModal({ open, onAccept }) {
           </div>
         </ScrollArea>
 
-        <div className="flex-shrink-0 pt-4 border-t mt-4 space-y-4">
+        <div className="flex-shrink-0 pt-4 border-t mt-4 space-y-4 pb-8">
           <div className="flex items-start gap-3 w-full">
             <Checkbox
               id="acknowledge"
