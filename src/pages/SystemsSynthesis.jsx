@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Layers, Plus, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -127,6 +127,7 @@ export default function SystemsSynthesis() {
               key={project.id}
               project={project}
               onClick={() => setActiveProject(project)}
+              onDelete={(id) => deleteProjectMutation.mutate(id)}
               delay={index * 0.1}
             />
           ))}

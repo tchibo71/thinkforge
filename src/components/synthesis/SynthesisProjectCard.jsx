@@ -1,7 +1,8 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Layers, Calendar } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Layers, Calendar, Trash2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { format } from "date-fns";
 
@@ -16,7 +17,14 @@ const domainColors = {
   research: "from-pink-500 to-rose-600"
 };
 
-export default function SynthesisProjectCard({ project, onClick, delay = 0 }) {
+export default function SynthesisProjectCard({ project, onClick, onDelete, delay = 0 }) {
+  const handleDelete = (e) => {
+    e.stopPropagation();
+    if (window.confirm(`Delete "${project.title}"? This cannot be undone.`)) {
+      onDelete(project.id);
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -28,8 +36,18 @@ export default function SynthesisProjectCard({ project, onClick, delay = 0 }) {
         onClick={onClick}
       >
         <CardHeader>
-          <div className={`w-12 h-12 bg-gradient-to-br ${domainColors[project.domain]} rounded-lg flex items-center justify-center mb-3`}>
-            <Layers className="w-6 h-6 text-white" />
+          <div className="flex items-start justify-between">
+            <div className={`w-12 h-12 bg-gradient-to-br ${domainColors[project.domain]} rounded-lg flex items-center justify-center mb-3`}>
+              <Layers className="w-6 h-6 text-white" />
+            </div>
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={handleDelete}
+              className="text-red-600 hover:text-red-700 hover:bg-red-50"
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
           </div>
           <CardTitle className="text-lg">{project.title}</CardTitle>
           <div className="flex gap-2 mt-2">
