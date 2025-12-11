@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Network, Loader2, Check, X, ArrowRight, Zap } from "lucide-react";
+import { Network, Loader2, Check, X, ArrowRight, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -223,7 +223,7 @@ Return as JSON:
               onClick={() => setExpertMode(!expertMode)}
               className={expertMode ? 'bg-purple-100' : ''}
             >
-              <Zap className="w-4 h-4 mr-2" />
+              <Sparkles className="w-4 h-4 mr-2" />
               {expertMode ? 'Expert' : 'Standard'} Mode
             </Button>
           </CardTitle>
