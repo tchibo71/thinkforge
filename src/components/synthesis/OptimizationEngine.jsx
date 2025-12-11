@@ -115,7 +115,7 @@ export default function OptimizationEngine({ project, user }) {
       const { trackOptimizationRun } = await import('./TelemetryService');
       trackOptimizationRun(project, objective, []);
 
-      const prompt = `You are a systems optimization expert. Analyze this system and suggest 5 small targeted changes to optimize for: ${objective}.
+      const prompt = `You are an advanced AI systems optimization expert using simulated annealing, genetic algorithms, and reinforcement learning principles. Analyze this system and suggest 5-8 high-impact optimizations for: ${objective}.
 
 Current System:
 Facts: ${inputs.length}
@@ -131,11 +131,14 @@ ${relationships.slice(0, 15).map(r => `[${r.from_index}] --${r.type}--> [${r.to_
 
 Objective: ${OBJECTIVES.find(o => o.value === objective)?.label}
 
-Use optimization techniques (simulated annealing/greedy heuristics) to suggest 5 small changes:
-- Remove/add facts
-- Change relationship weights
-- Add new resources
-- Modify fact categories
+Use advanced AI optimization techniques:
+- Graph restructuring (add/remove nodes/edges)
+- Weight optimization (gradient-based adjustments)
+- Resource reallocation (constraint satisfaction)
+- Category refinement (clustering optimization)
+- Pathway optimization (critical path analysis)
+- Risk mitigation (monte carlo simulation)
+- Synergy creation (combinatorial optimization)
 
 For each suggestion:
 1. Change description

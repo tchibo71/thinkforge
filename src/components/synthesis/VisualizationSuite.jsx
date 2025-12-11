@@ -12,6 +12,8 @@ import DependencyChainViewer from "./visualizations/DependencyChainViewer";
 import StrengthsWeaknessesDashboard from "./visualizations/StrengthsWeaknessesDashboard";
 import LeveragePointDetector from "./visualizations/LeveragePointDetector";
 import ProfitModelBuilder from "./visualizations/ProfitModelBuilder";
+import HeatmapView from "./visualizations/HeatmapView";
+import TimelineView from "./visualizations/TimelineView";
 
 // Selection context for cross-view synchronization
 const SelectionContext = createContext();

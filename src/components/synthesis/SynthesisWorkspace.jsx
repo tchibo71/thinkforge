@@ -17,6 +17,7 @@ import VisualizationSuite from "./VisualizationSuite";
 import EditInterface from "./EditInterface";
 import ExportInterface from "./ExportInterface";
 import TutorialMode from "./TutorialMode";
+import AIAnalyst from "./AIAnalyst";
 
 export default function SynthesisWorkspace({ project: initialProject, onBack, user }) {
   const [showTutorial, setShowTutorial] = useState(false);
@@ -65,7 +66,7 @@ export default function SynthesisWorkspace({ project: initialProject, onBack, us
         </div>
 
         <Tabs defaultValue="input" className="w-full">
-          <TabsList className="grid grid-cols-5 lg:grid-cols-11 mb-6">
+          <TabsList className="grid grid-cols-6 lg:grid-cols-12 mb-6">
             <TabsTrigger value="input">Input</TabsTrigger>
             <TabsTrigger value="generate">Generate</TabsTrigger>
             <TabsTrigger value="categorize">Categorize</TabsTrigger>
@@ -73,6 +74,7 @@ export default function SynthesisWorkspace({ project: initialProject, onBack, us
             <TabsTrigger value="patterns">Patterns</TabsTrigger>
             <TabsTrigger value="design">Design</TabsTrigger>
             <TabsTrigger value="optimize">Optimize</TabsTrigger>
+            <TabsTrigger value="ai-analyst">AI Analyst</TabsTrigger>
             <TabsTrigger value="visualize">Visualize</TabsTrigger>
             <TabsTrigger value="edit">Edit</TabsTrigger>
             <TabsTrigger value="export">Export</TabsTrigger>
@@ -105,6 +107,10 @@ export default function SynthesisWorkspace({ project: initialProject, onBack, us
 
           <TabsContent value="optimize">
             <OptimizationEngine project={project} user={user} />
+          </TabsContent>
+
+          <TabsContent value="ai-analyst">
+            <AIAnalyst project={project} user={user} />
           </TabsContent>
 
           <TabsContent value="visualize">
