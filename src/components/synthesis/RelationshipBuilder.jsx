@@ -325,9 +325,10 @@ Return as JSON:
                       </div>
                     </div>
                     {rel.rationale && (
-                      <p className="text-xs text-slate-600 mt-3 p-2 bg-slate-50 rounded italic">
-                        {rel.rationale}
-                      </p>
+                      <div className="mt-3 p-2 bg-blue-50 rounded border border-blue-200">
+                        <p className="text-xs font-semibold text-blue-900 mb-1">Why this relationship?</p>
+                        <p className="text-xs text-blue-800 italic">{rel.rationale}</p>
+                      </div>
                     )}
                     <Progress value={rel.confidence * 100} className="h-1 mt-2" />
                   </motion.div>

@@ -290,6 +290,7 @@ Return as JSON:
                           variant="ghost"
                           size="sm"
                           onClick={() => setShowExplanation(prev => ({ ...prev, [actualIndex]: !prev[actualIndex] }))}
+                          title="Explain why this categorization"
                         >
                           <HelpCircle className="w-4 h-4" />
                         </Button>
