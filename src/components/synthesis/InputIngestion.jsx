@@ -21,19 +21,39 @@ export default function InputIngestion({ project, user }) {
   const [isNormalizing, setIsNormalizing] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [autoGenEnabled, setAutoGenEnabled] = useState(false);
-  const [genDomain, setGenDomain] = useState(project.domain);
-  const [genDifficulty, setGenDifficulty] = useState(project.difficulty);
-  const [sampleSize, setSampleSize] = useState(getDefaultSampleSize(project.difficulty));
-  const [mixedSet, setMixedSet] = useState(project.difficulty !== 'beginner');
+  const [genDomain, setGenDomain] = useState(project.domain || 'all_agnostic');
+  const [genDifficulty, setGenDifficulty] = useState(project.difficulty || 'beginner');
+  const [sampleSize, setSampleSize] = useState(getDefaultSampleSize(project.difficulty || 'beginner'));
+  const [mixedSet, setMixedSet] = useState((project.difficulty || 'beginner') !== 'beginner');
   const queryClient = useQueryClient();
 
   function getDefaultSampleSize(difficulty) {
     switch (difficulty) {
-      case 'beginner': return 5;
-      case 'intermediate': return 10;
-      case 'advanced': return 20;
-      case 'expert': return 35;
+      case 'beginner': return 5; // 3-7 recommended
+      case 'intermediate': return 10; // 8-12 recommended
+      case 'advanced': return 20; // 15-25 recommended
+      case 'expert': return 35; // 25-50 recommended
       default: return 10;
+    }
+  }
+
+  function getSampleSizeRange(difficulty) {
+    switch (difficulty) {
+      case 'beginner': return { min: 3, max: 7 };
+      case 'intermediate': return { min: 8, max: 12 };
+      case 'advanced': return { min: 15, max: 25 };
+      case 'expert': return { min: 25, max: 50 };
+      default: return { min: 8, max: 12 };
+    }
+  }
+
+  function getMixingPercentage(difficulty) {
+    switch (difficulty) {
+      case 'beginner': return 0.05; // low mixing: 5%
+      case 'intermediate': return 0.15; // moderate: 15%
+      case 'advanced': return 0.25; // high: 25%
+      case 'expert': return 0.35; // very high: 35%
+      default: return 0.15;
     }
   }
 
@@ -183,15 +203,31 @@ Return normalized facts as JSON array: [{"content": "...", "metadata": {"origina
   const handleAutoGenerate = async () => {
     setIsGenerating(true);
     try {
-      const mixedSetInstruction = mixedSet && genDifficulty !== 'beginner' 
-        ? `Include ${Math.floor(sampleSize * 0.2)} intentionally unrelated items to test synthesis skills.` 
+      const mixingPercentage = getMixingPercentage(genDifficulty);
+      const mixedSetInstruction = mixedSet 
+        ? `Include approximately ${Math.floor(sampleSize * mixingPercentage)} intentionally unrelated items (${Math.round(mixingPercentage * 100)}% mixing for ${genDifficulty} level).` 
         : '';
 
-      const prompt = `Generate ${sampleSize} realistic data points for a ${genDomain} system at ${genDifficulty} difficulty level.
+      const domainContext = genDomain === 'all_agnostic' 
+        ? 'general cross-domain' 
+        : genDomain === 'business' 
+        ? 'business/profit-oriented' 
+        : genDomain;
 
+      const profitModeNote = genDomain === 'business' 
+        ? 'Focus on profit-relevant metrics, KPIs, and business outcomes.' 
+        : '';
+
+      const prompt = `Generate ${sampleSize} realistic data points for a ${domainContext} system at ${genDifficulty} difficulty level.
+
+${profitModeNote}
 ${mixedSetInstruction}
 
-Each data point should be a discrete fact or observation. Vary complexity based on difficulty.
+Each data point should be a discrete fact or observation. Vary complexity based on difficulty:
+- Beginner: Simple, clear facts
+- Intermediate: More nuanced observations
+- Advanced: Complex, interconnected data
+- Expert: Highly sophisticated, multi-layered insights
 
 Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unrelated": false}]}`;
 
@@ -226,7 +262,8 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
           difficulty: genDifficulty,
           difficulty_score: fact.difficulty_score,
           is_unrelated: fact.is_unrelated || false,
-          mixed_set: mixedSet
+          mixed_set: mixedSet,
+          profit_mode: genDomain === 'business'
         }
       }));
 
@@ -376,13 +413,14 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="business">Business</SelectItem>
-                      <SelectItem value="technology">Technology</SelectItem>
-                      <SelectItem value="healthcare">Healthcare</SelectItem>
-                      <SelectItem value="education">Education</SelectItem>
-                      <SelectItem value="finance">Finance</SelectItem>
-                      <SelectItem value="operations">Operations</SelectItem>
-                      <SelectItem value="general">General</SelectItem>
+                      <SelectItem value="all_agnostic">All/Agnostic</SelectItem>
+                      <SelectItem value="business">Business (Profit Mode)</SelectItem>
+                      <SelectItem value="law">Law</SelectItem>
+                      <SelectItem value="engineering">Engineering</SelectItem>
+                      <SelectItem value="social_systems">Social Systems</SelectItem>
+                      <SelectItem value="personal_decisions">Personal Decisions</SelectItem>
+                      <SelectItem value="survival_operations">Survival/Operations</SelectItem>
+                      <SelectItem value="custom">Custom</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -411,13 +449,16 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
                 <Slider
                   value={[sampleSize]}
                   onValueChange={(val) => setSampleSize(val[0])}
-                  min={5}
+                  min={3}
                   max={50}
                   step={1}
                   className="mt-2"
                 />
                 <p className="text-xs text-slate-500 mt-1">
-                  Recommended: Beginner=5, Intermediate=8-12, Advanced=15-25, Expert=25-50
+                  Recommended for {genDifficulty}: {getSampleSizeRange(genDifficulty).min}-{getSampleSizeRange(genDifficulty).max} facts
+                  {(sampleSize < getSampleSizeRange(genDifficulty).min || sampleSize > getSampleSizeRange(genDifficulty).max) && 
+                    <span className="text-amber-600 font-semibold"> (outside recommended band)</span>
+                  }
                 </p>
               </div>
 
@@ -426,10 +467,9 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
                   id="mixedSet"
                   checked={mixedSet}
                   onCheckedChange={setMixedSet}
-                  disabled={genDifficulty === 'beginner'}
                 />
                 <Label htmlFor="mixedSet" className="cursor-pointer">
-                  Mixed Set (includes unrelated items for synthesis challenge)
+                  Mixed Set ({Math.round(getMixingPercentage(genDifficulty) * 100)}% unrelated items - {genDifficulty === 'beginner' ? 'low' : genDifficulty === 'intermediate' ? 'moderate' : genDifficulty === 'advanced' ? 'high' : 'very high'} mixing)
                 </Label>
               </div>
 
