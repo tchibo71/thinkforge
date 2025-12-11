@@ -45,21 +45,28 @@ Return as JSON array with structure: [{"content": "...", "source": "..."}]`;
 
       const existingInputs = project.raw_inputs || [];
       const newInputs = response.inputs.map(inp => ({
-        ...inp,
-        timestamp: new Date().toISOString()
+        content: inp.content,
+        source: inp.source || "AI Generated",
+        timestamp: new Date().toISOString(),
+        user_id: user.email,
+        type: "generated"
       }));
 
-      return base44.entities.SystemsSynthesis.update(project.id, {
+      await base44.entities.SystemsSynthesis.update(project.id, {
         raw_inputs: [...existingInputs, ...newInputs],
         status: "in_progress"
       });
+      
+      return { success: true };
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       setPrompt("");
       setIsGenerating(false);
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Generation error:", error);
+      alert(`Generation failed: ${error.message || 'Unknown error'}`);
       setIsGenerating(false);
     }
   });
