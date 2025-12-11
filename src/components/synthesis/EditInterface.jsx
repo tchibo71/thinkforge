@@ -87,8 +87,12 @@ export default function EditInterface({ project, user }) {
         }
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    onSuccess: (updatedProject) => {
+      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
+        if (!oldData) return oldData;
+        return oldData.map(p => p.id === project.id ? updatedProject : p);
+      });
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
       setEditingNode(null);
     }
   });
@@ -142,9 +146,12 @@ export default function EditInterface({ project, user }) {
         resolved_by: user.email
       });
     },
-    onSuccess: () => {
+    onSuccess: (_, { commentId }) => {
       queryClient.invalidateQueries({ queryKey: ['synthesisComments'] });
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+      const comment = comments.find(c => c.id === commentId);
+      if (comment?.is_suggestion && comment.status === 'accepted') {
+        queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+      }
     }
   });
 

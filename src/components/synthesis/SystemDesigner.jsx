@@ -146,8 +146,12 @@ Return as JSON:
         }
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    onSuccess: (updatedProject) => {
+      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
+        if (!oldData) return oldData;
+        return oldData.map(p => p.id === project.id ? updatedProject : p);
+      });
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
       setIsGenerating(false);
     },
     onError: (error) => {
@@ -198,8 +202,12 @@ Return as JSON:
         proposals: updatedProposals
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    onSuccess: (updatedProject) => {
+      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
+        if (!oldData) return oldData;
+        return oldData.map(p => p.id === project.id ? updatedProject : p);
+      });
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
     }
   });
 
@@ -256,8 +264,12 @@ Return as JSON:
         proposals: updatedProposals
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    onSuccess: (updatedProject) => {
+      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
+        if (!oldData) return oldData;
+        return oldData.map(p => p.id === project.id ? updatedProject : p);
+      });
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
     }
   });
 
@@ -276,8 +288,12 @@ Return as JSON:
         proposals: updatedProposals
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    onSuccess: (updatedProject) => {
+      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
+        if (!oldData) return oldData;
+        return oldData.map(p => p.id === project.id ? updatedProject : p);
+      });
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
       setEditingProposal(null);
     }
   });
