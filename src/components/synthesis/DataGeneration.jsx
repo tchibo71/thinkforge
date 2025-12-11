@@ -16,13 +16,19 @@ export default function DataGeneration({ project, user }) {
     mutationFn: async () => {
       setIsGenerating(true);
       
+      // Extract quantity from user prompt if specified
+      const quantityMatch = prompt.match(/(\d+)\s*(?:data points?|items?|facts?|observations?)/i);
+      const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 10;
+      
       const generationPrompt = `You are an expert systems analyst. Given the domain "${project.domain}" and difficulty level "${project.difficulty}", generate realistic data inputs for a systems synthesis exercise titled "${project.title}".
 
-${prompt ? `User guidance: ${prompt}` : ''}
+User request: ${prompt || 'Generate realistic domain-specific data points'}
 
-Generate 5-10 discrete data points, observations, or facts that would be relevant for building a comprehensive system in this domain. Each should be a standalone piece of information.
+Generate EXACTLY ${quantity} discrete data points, observations, or facts that would be relevant for building a comprehensive system in this domain. Each should be a standalone piece of information.
 
-Return as JSON array with structure: [{"content": "...", "source": "..."}]`;
+CRITICAL: Return EXACTLY ${quantity} items in the JSON array.
+
+Return as JSON with structure: {"inputs": [{"content": "...", "source": "AI Generated"}]}`;
 
       const response = await base44.integrations.Core.InvokeLLM({
         prompt: generationPrompt,
