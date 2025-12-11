@@ -133,6 +133,10 @@ export default function ExportInterface({ project }) {
 
   const handleExport = async () => {
     setIsExporting(true);
+    
+    // Track telemetry
+    const { trackExport } = await import('./TelemetryService');
+    trackExport(project, selectedFormats);
 
     try {
       if (selectedFormats.includes('markdown')) {

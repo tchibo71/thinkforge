@@ -110,6 +110,10 @@ export default function OptimizationEngine({ project, user }) {
     mutationFn: async () => {
       setIsOptimizing(true);
       const snapshot = createSnapshot();
+      
+      // Track telemetry
+      const { trackOptimizationRun } = await import('./TelemetryService');
+      trackOptimizationRun(project, objective, []);
 
       const prompt = `You are a systems optimization expert. Analyze this system and suggest 5 small targeted changes to optimize for: ${objective}.
 
