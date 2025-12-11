@@ -12,25 +12,44 @@ export default function DataGeneration({ project, user }) {
   const [prompt, setPrompt] = useState("");
   const queryClient = useQueryClient();
 
+  const addInputsMutation = useMutation({
+    mutationFn: async (newInputs) => {
+      const existingInputs = project.raw_inputs || [];
+      const updated = await base44.entities.SystemsSynthesis.update(project.id, {
+        raw_inputs: [...existingInputs, ...newInputs],
+        status: "in_progress"
+      });
+      return updated;
+    },
+    onSuccess: (data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis', user.email] });
+      setPrompt("");
+      setIsGenerating(false);
+      alert(`Successfully generated ${variables.length} data points!`);
+    },
+    onError: (error) => {
+      console.error("Update error:", error);
+      setIsGenerating(false);
+      alert(`Failed to save data: ${error.message}`);
+    }
+  });
+
   const handleGenerate = async () => {
     if (isGenerating) return;
     
     setIsGenerating(true);
     
     try {
-      // Extract quantity from user prompt if specified
       const quantityMatch = prompt.match(/(\d+)\s*(?:data points?|items?|facts?|observations?)/i);
       const quantity = quantityMatch ? parseInt(quantityMatch[1]) : 10;
       
-      const generationPrompt = `You are an expert systems analyst. Given the domain "${project.domain}" and difficulty level "${project.difficulty}", generate realistic data inputs for a systems synthesis exercise titled "${project.title}".
+      const generationPrompt = `You are an expert systems analyst for domain "${project.domain}" at "${project.difficulty}" level.
 
 User request: ${prompt || 'Generate realistic domain-specific data points'}
 
-Generate EXACTLY ${quantity} discrete data points, observations, or facts that would be relevant for building a comprehensive system in this domain. Each should be a standalone piece of information.
+Generate EXACTLY ${quantity} discrete, realistic data points relevant to "${project.title}".
 
-CRITICAL: Return EXACTLY ${quantity} items in the JSON array.
-
-Return as JSON with structure: {"inputs": [{"content": "...", "source": "AI Generated"}]}`;
+Return JSON: {"inputs": [{"content": "specific fact or observation", "source": "AI Generated"}]}`;
 
       const response = await base44.integrations.Core.InvokeLLM({
         prompt: generationPrompt,
@@ -51,7 +70,6 @@ Return as JSON with structure: {"inputs": [{"content": "...", "source": "AI Gene
         }
       });
 
-      const existingInputs = project.raw_inputs || [];
       const newInputs = response.inputs.map(inp => ({
         content: inp.content,
         source: inp.source || "AI Generated",
@@ -60,19 +78,11 @@ Return as JSON with structure: {"inputs": [{"content": "...", "source": "AI Gene
         type: "generated"
       }));
 
-      await base44.entities.SystemsSynthesis.update(project.id, {
-        raw_inputs: [...existingInputs, ...newInputs],
-        status: "in_progress"
-      });
-
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
-      setPrompt("");
-      alert(`Successfully generated ${newInputs.length} data points!`);
+      addInputsMutation.mutate(newInputs);
     } catch (error) {
       console.error("Generation error:", error);
-      alert(`Generation failed: ${error.message || 'Unknown error'}`);
-    } finally {
       setIsGenerating(false);
+      alert(`AI generation failed: ${error.message || 'Unknown error'}`);
     }
   };
 
