@@ -77,13 +77,15 @@ export default function VisualizationSuite({ project, user }) {
         </CardHeader>
         <CardContent>
           <Tabs value={activeView} onValueChange={setActiveView}>
-            <TabsList className="grid grid-cols-7 mb-4">
+            <TabsList className="flex flex-wrap gap-2 h-auto mb-4">
               <TabsTrigger value="graph">Graph</TabsTrigger>
               <TabsTrigger value="table">Table</TabsTrigger>
               <TabsTrigger value="flowchart">Flowchart</TabsTrigger>
               <TabsTrigger value="dependencies">Dependencies</TabsTrigger>
               <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
               <TabsTrigger value="leverage">Leverage</TabsTrigger>
+              <TabsTrigger value="heatmap">Heatmap</TabsTrigger>
+              <TabsTrigger value="timeline">Timeline</TabsTrigger>
               {isBusiness && <TabsTrigger value="profit">Profit</TabsTrigger>}
             </TabsList>
 
@@ -109,6 +111,14 @@ export default function VisualizationSuite({ project, user }) {
 
             <TabsContent value="leverage">
               <LeveragePointDetector project={project} />
+            </TabsContent>
+
+            <TabsContent value="heatmap">
+              <HeatmapView project={project} />
+            </TabsContent>
+
+            <TabsContent value="timeline">
+              <TimelineView project={project} />
             </TabsContent>
 
             {isBusiness && (
