@@ -16,7 +16,12 @@ const PATTERN_TYPES = {
   feedback_loop: { label: 'Feedback Loop', icon: RefreshCw, color: 'bg-purple-100 text-purple-700 border-purple-300' },
   leverage_point: { label: 'Leverage Point', icon: Sparkles, color: 'bg-green-100 text-green-700 border-green-300' },
   cluster: { label: 'Emergent Cluster', icon: Target, color: 'bg-blue-100 text-blue-700 border-blue-300' },
-  repeating_theme: { label: 'Repeating Theme', icon: TrendingUp, color: 'bg-indigo-100 text-indigo-700 border-indigo-300' }
+  repeating_theme: { label: 'Repeating Theme', icon: TrendingUp, color: 'bg-indigo-100 text-indigo-700 border-indigo-300' },
+  hidden_dependency: { label: 'Hidden Dependency', icon: HelpCircle, color: 'bg-indigo-100 text-indigo-700 border-indigo-300' },
+  critical_path: { label: 'Critical Path', icon: TrendingUp, color: 'bg-cyan-100 text-cyan-700 border-cyan-300' },
+  resource_conflict: { label: 'Resource Conflict', icon: AlertTriangle, color: 'bg-rose-100 text-rose-700 border-rose-300' },
+  synergy: { label: 'Synergy', icon: Sparkles, color: 'bg-emerald-100 text-emerald-700 border-emerald-300' },
+  risk_cluster: { label: 'Risk Cluster', icon: AlertTriangle, color: 'bg-amber-100 text-amber-700 border-amber-300' }
 };
 
 export default function PatternSurfacer({ project, user }) {
@@ -37,7 +42,7 @@ export default function PatternSurfacer({ project, user }) {
 
       const isBusiness = project.domain === 'Business';
 
-      const prompt = `You are a systems analysis expert. Analyze this relationship graph to detect patterns.
+      const prompt = `You are an advanced systems analysis expert using graph theory, network analysis, and AI pattern recognition. Analyze this relationship graph to detect ALL patterns with deep analysis.
 
 Domain: ${project.domain}
 Facts:
@@ -46,14 +51,19 @@ ${inputs.map((inp, i) => `[${i}] ${inp.content}`).join('\n')}
 Relationships (edges):
 ${relationships.map(r => `[${r.from_index}] --${r.type}--> [${r.to_index}] (confidence: ${r.confidence})`).join('\n')}
 
-Detect and analyze:
+Detect and analyze using ADVANCED techniques:
 1. **Bottlenecks**: High-degree nodes (many incoming/outgoing connections) that constrain flow
 2. **Unused Resources**: Resource nodes with low out-degree (underutilized)
 3. **Contradictions**: Facts that contradict each other via relationship paths
-4. **Feedback Loops**: Cycles in the graph (A -> B -> ... -> A)
+4. **Feedback Loops**: Cycles in the graph (positive/negative feedback)
 5. **Leverage Points**: Nodes whose change would cascade to many downstream nodes
 6. **Emergent Clusters**: Community detection - groups of highly connected nodes
 7. **Repeating Themes**: Similar patterns appearing multiple times
+8. **Hidden Dependencies**: Non-obvious indirect connections
+9. **Critical Paths**: Longest path determining system timeline
+10. **Resource Conflicts**: Competing demands on same resource
+11. **Synergies**: Complementary nodes that amplify each other
+12. **Risk Clusters**: Concentrated risk areas
 
 For each detected pattern:
 - Identify the pattern type
