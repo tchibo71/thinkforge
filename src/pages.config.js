@@ -11,11 +11,11 @@ import Pricing from './pages/Pricing';
 import Progress from './pages/Progress';
 import Referrals from './pages/Referrals';
 import ScenarioAnalysis from './pages/ScenarioAnalysis';
+import SystemsSynthesis from './pages/SystemsSynthesis';
 import TakeTest from './pages/TakeTest';
 import TestResults from './pages/TestResults';
 import Tests from './pages/Tests';
 import Welcome from './pages/Welcome';
-import SystemsSynthesis from './pages/SystemsSynthesis';
 import __Layout from './Layout.jsx';
 
 
@@ -33,11 +33,11 @@ export const PAGES = {
     "Progress": Progress,
     "Referrals": Referrals,
     "ScenarioAnalysis": ScenarioAnalysis,
+    "SystemsSynthesis": SystemsSynthesis,
     "TakeTest": TakeTest,
     "TestResults": TestResults,
     "Tests": Tests,
     "Welcome": Welcome,
-    "SystemsSynthesis": SystemsSynthesis,
 }
 
 export const pagesConfig = {

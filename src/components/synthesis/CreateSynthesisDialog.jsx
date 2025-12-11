@@ -16,7 +16,7 @@ import { Loader2, Plus } from "lucide-react";
 
 export default function CreateSynthesisDialog({ onClose, user }) {
   const [title, setTitle] = useState("");
-  const [domain, setDomain] = useState("business");
+  const [domain, setDomain] = useState("Business");
   const [difficulty, setDifficulty] = useState("beginner");
   const queryClient = useQueryClient();
 
@@ -77,14 +77,14 @@ export default function CreateSynthesisDialog({ onClose, user }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="business">Business</SelectItem>
-                <SelectItem value="technology">Technology</SelectItem>
-                <SelectItem value="healthcare">Healthcare</SelectItem>
-                <SelectItem value="education">Education</SelectItem>
-                <SelectItem value="finance">Finance</SelectItem>
-                <SelectItem value="manufacturing">Manufacturing</SelectItem>
-                <SelectItem value="logistics">Logistics</SelectItem>
-                <SelectItem value="research">Research</SelectItem>
+                <SelectItem value="Business">Business</SelectItem>
+                <SelectItem value="Technology">Technology</SelectItem>
+                <SelectItem value="Healthcare">Healthcare</SelectItem>
+                <SelectItem value="Education">Education</SelectItem>
+                <SelectItem value="Finance">Finance</SelectItem>
+                <SelectItem value="Manufacturing">Manufacturing</SelectItem>
+                <SelectItem value="Logistics">Logistics</SelectItem>
+                <SelectItem value="Research">Research</SelectItem>
               </SelectContent>
             </Select>
           </div>
