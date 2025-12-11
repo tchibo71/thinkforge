@@ -2,7 +2,7 @@ import React from "react";
 import { useSelection } from "../VisualizationSuite";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Zap, TrendingUp } from "lucide-react";
+import { Sparkles, TrendingUp } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
 export default function LeveragePointDetector({ project }) {
@@ -40,7 +40,7 @@ export default function LeveragePointDetector({ project }) {
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <Zap className="w-5 h-5 text-green-600" />
+                  <Sparkles className="w-5 h-5 text-green-600" />
                   <Badge variant="outline">Node {item.node}</Badge>
                 </div>
                 <Badge className="bg-green-600 text-white">
