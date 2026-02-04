@@ -6,71 +6,51 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Upload, Plus, Trash2, FileText, Sparkles, Wand2, Loader2 } from "lucide-react";
+import { Upload, Plus, Trash2, Sparkles, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 export default function InputIngestion({ project, user }) {
   const [singleLineInput, setSingleLineInput] = useState("");
   const [multiLineInput, setMultiLineInput] = useState("");
   const [source, setSource] = useState("");
-  const [file, setFile] = useState(null);
-  const [isNormalizing, setIsNormalizing] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [autoGenEnabled, setAutoGenEnabled] = useState(false);
-  const [genDomain, setGenDomain] = useState(project.domain || 'all_agnostic');
-  const [genDifficulty, setGenDifficulty] = useState(project.difficulty || 'beginner');
-  const [sampleSize, setSampleSize] = useState(getDefaultSampleSize(project.difficulty || 'beginner'));
-  const [mixedSet, setMixedSet] = useState((project.difficulty || 'beginner') !== 'beginner');
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
   const queryClient = useQueryClient();
-
-  function getDefaultSampleSize(difficulty) {
-    switch (difficulty) {
-      case 'beginner': return 5; // 3-7 recommended
-      case 'intermediate': return 10; // 8-12 recommended
-      case 'advanced': return 20; // 15-25 recommended
-      case 'expert': return 35; // 25-50 recommended
-      default: return 10;
-    }
-  }
-
-  function getSampleSizeRange(difficulty) {
-    switch (difficulty) {
-      case 'beginner': return { min: 3, max: 7 };
-      case 'intermediate': return { min: 8, max: 12 };
-      case 'advanced': return { min: 15, max: 25 };
-      case 'expert': return { min: 25, max: 50 };
-      default: return { min: 8, max: 12 };
-    }
-  }
-
-  function getMixingPercentage(difficulty) {
-    switch (difficulty) {
-      case 'beginner': return 0.05; // low mixing: 5%
-      case 'intermediate': return 0.15; // moderate: 15%
-      case 'advanced': return 0.25; // high: 25%
-      case 'expert': return 0.35; // very high: 35%
-      default: return 0.15;
-    }
-  }
 
   const addInputsMutation = useMutation({
     mutationFn: async (newInputs) => {
+      if (!newInputs || newInputs.length === 0) {
+        throw new Error('No inputs to add');
+      }
+
+      console.log('[InputIngestion] Adding', newInputs.length, 'inputs');
+
       const existingInputs = project.raw_inputs || [];
-      return base44.entities.SystemsSynthesis.update(project.id, {
+      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, {
         raw_inputs: [...existingInputs, ...newInputs],
         status: "in_progress"
       });
+
+      console.log('[InputIngestion] SUCCESS - Added inputs');
+      return { updatedProject, addedCount: newInputs.length };
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    onSuccess: ({ updatedProject, addedCount }) => {
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis', user.email] });
+      
       setSingleLineInput("");
       setMultiLineInput("");
-      setFile(null);
       setSource("");
+      setError(null);
+      setSuccess(`✓ Added ${addedCount} fact${addedCount > 1 ? 's' : ''}! Total: ${(updatedProject.raw_inputs || []).length}`);
+      
+      setTimeout(() => setSuccess(null), 3000);
+    },
+    onError: (error) => {
+      console.error('[InputIngestion] ERROR:', error);
+      setError(error.message || 'Failed to add inputs');
     }
   });
 
@@ -78,20 +58,33 @@ export default function InputIngestion({ project, user }) {
     mutationFn: async (index) => {
       const existingInputs = project.raw_inputs || [];
       const updated = existingInputs.filter((_, i) => i !== index);
+      
       return base44.entities.SystemsSynthesis.update(project.id, {
         raw_inputs: updated
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+    onSuccess: (updatedProject) => {
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis', user.email] });
     }
   });
 
   const handleSingleLineAdd = () => {
-    if (!singleLineInput.trim()) return;
+    const trimmed = singleLineInput.trim();
+    
+    if (!trimmed) {
+      setError("Please enter a fact");
+      return;
+    }
+
+    if (trimmed.length < 10) {
+      setError("Fact is too short. Please provide a meaningful statement.");
+      return;
+    }
+
     addInputsMutation.mutate([{
-      content: singleLineInput.trim(),
-      source: source.trim() || "Single-Line Entry",
+      content: trimmed,
+      source: source.trim() || "Manual Entry",
       timestamp: new Date().toISOString(),
       user_id: user.email,
       type: "manual"
@@ -99,15 +92,24 @@ export default function InputIngestion({ project, user }) {
   };
 
   const handleMultiLineAdd = () => {
-    if (!multiLineInput.trim()) return;
-    const lines = multiLineInput.split('\n').filter(l => l.trim());
+    const lines = multiLineInput
+      .split('\n')
+      .map(l => l.trim())
+      .filter(l => l.length >= 10); // Filter short/empty lines
+
+    if (lines.length === 0) {
+      setError("No valid facts found. Each line must be at least 10 characters.");
+      return;
+    }
+
     const inputs = lines.map(line => ({
-      content: line.trim(),
-      source: source.trim() || "Multi-Line Entry",
+      content: line,
+      source: source.trim() || "Bulk Entry",
       timestamp: new Date().toISOString(),
       user_id: user.email,
       type: "manual"
     }));
+
     addInputsMutation.mutate(inputs);
   };
 
@@ -115,163 +117,69 @@ export default function InputIngestion({ project, user }) {
     const uploadedFile = e.target.files[0];
     if (!uploadedFile) return;
 
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const text = event.target.result;
-      let parsedInputs = [];
+    setError(null);
 
-      if (uploadedFile.name.endsWith('.json')) {
+    try {
+      const reader = new FileReader();
+      
+      reader.onerror = () => {
+        setError('Failed to read file');
+      };
+
+      reader.onload = async (event) => {
         try {
-          const json = JSON.parse(text);
-          parsedInputs = Array.isArray(json) ? json.map(item => 
-            typeof item === 'string' ? item : item.content || JSON.stringify(item)
-          ) : [text];
-        } catch {
-          parsedInputs = [text];
-        }
-      } else if (uploadedFile.name.endsWith('.csv')) {
-        parsedInputs = text.split('\n').filter(l => l.trim());
-      } else {
-        parsedInputs = text.split('\n').filter(l => l.trim());
-      }
+          const text = event.target.result;
+          let parsedInputs = [];
 
-      const inputs = parsedInputs.map(content => ({
-        content: typeof content === 'string' ? content.trim() : String(content).trim(),
-        source: uploadedFile.name,
-        timestamp: new Date().toISOString(),
-        user_id: user.email,
-        type: "file_upload"
-      }));
-
-      addInputsMutation.mutate(inputs);
-    };
-    reader.readAsText(uploadedFile);
-  };
-
-  const handleNormalize = async () => {
-    const existingInputs = project.raw_inputs || [];
-    if (existingInputs.length === 0) return;
-
-    setIsNormalizing(true);
-    try {
-      const prompt = `You are a data normalization expert. Convert the following inputs into clean, 1-2 sentence fact-statements. Apply NLP: sentence-splitting, trimming, deduplication.
-
-Inputs:
-${existingInputs.map((inp, i) => `${i + 1}. ${inp.content}`).join('\n')}
-
-Return normalized facts as JSON array: [{"content": "...", "metadata": {"original_index": 0, "confidence": 0.95}}]`;
-
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            normalized: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  content: { type: "string" },
-                  metadata: { type: "object" }
-                }
+          // JSON parsing
+          if (uploadedFile.name.endsWith('.json')) {
+            try {
+              const json = JSON.parse(text);
+              if (Array.isArray(json)) {
+                parsedInputs = json.map(item => 
+                  typeof item === 'string' ? item : (item.content || item.fact || JSON.stringify(item))
+                );
+              } else if (json.facts && Array.isArray(json.facts)) {
+                parsedInputs = json.facts;
+              } else {
+                parsedInputs = [text];
               }
+            } catch (parseError) {
+              setError('Invalid JSON file format');
+              return;
             }
+          } 
+          // CSV/TXT parsing
+          else {
+            parsedInputs = text
+              .split('\n')
+              .map(l => l.trim())
+              .filter(l => l.length >= 10); // Filter short lines
           }
-        }
-      });
 
-      const normalized = response.normalized.map(item => ({
-        content: item.content,
-        source: "Normalized",
-        timestamp: new Date().toISOString(),
-        user_id: user.email,
-        type: "normalized",
-        metadata: item.metadata
-      }));
-
-      await base44.entities.SystemsSynthesis.update(project.id, {
-        raw_inputs: normalized
-      });
-
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
-    } catch (error) {
-      alert("Normalization failed: " + error.message);
-    }
-    setIsNormalizing(false);
-  };
-
-  const handleAutoGenerate = async () => {
-    setIsGenerating(true);
-    try {
-      const mixingPercentage = getMixingPercentage(genDifficulty);
-      const mixedSetInstruction = mixedSet 
-        ? `Include approximately ${Math.floor(sampleSize * mixingPercentage)} intentionally unrelated items (${Math.round(mixingPercentage * 100)}% mixing for ${genDifficulty} level).` 
-        : '';
-
-      const domainContext = genDomain === 'all_agnostic' 
-        ? 'general cross-domain' 
-        : genDomain === 'business' 
-        ? 'business/profit-oriented' 
-        : genDomain;
-
-      const profitModeNote = genDomain === 'business' 
-        ? 'Focus on profit-relevant metrics, KPIs, and business outcomes.' 
-        : '';
-
-      const prompt = `Generate ${sampleSize} realistic data points for a ${domainContext} system at ${genDifficulty} difficulty level.
-
-${profitModeNote}
-${mixedSetInstruction}
-
-Each data point should be a discrete fact or observation. Vary complexity based on difficulty:
-- Beginner: Simple, clear facts
-- Intermediate: More nuanced observations
-- Advanced: Complex, interconnected data
-- Expert: Highly sophisticated, multi-layered insights
-
-Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unrelated": false}]}`;
-
-      const response = await base44.integrations.Core.InvokeLLM({
-        prompt,
-        response_json_schema: {
-          type: "object",
-          properties: {
-            facts: {
-              type: "array",
-              items: {
-                type: "object",
-                properties: {
-                  content: { type: "string" },
-                  difficulty_score: { type: "number" },
-                  is_unrelated: { type: "boolean" }
-                }
-              }
-            }
+          if (parsedInputs.length === 0) {
+            setError('No valid facts found in file');
+            return;
           }
-        }
-      });
 
-      const generated = response.facts.map(fact => ({
-        content: fact.content,
-        source: "AI Generated",
-        timestamp: new Date().toISOString(),
-        user_id: user.email,
-        type: "generated",
-        provenance: {
-          domain: genDomain,
-          difficulty: genDifficulty,
-          difficulty_score: fact.difficulty_score,
-          is_unrelated: fact.is_unrelated || false,
-          mixed_set: mixedSet,
-          profit_mode: genDomain === 'business'
-        }
-      }));
+          const inputs = parsedInputs.map(content => ({
+            content: typeof content === 'string' ? content.trim() : String(content).trim(),
+            source: uploadedFile.name,
+            timestamp: new Date().toISOString(),
+            user_id: user.email,
+            type: "file_upload"
+          }));
 
-      addInputsMutation.mutate(generated);
-    } catch (error) {
-      alert("Generation failed: " + error.message);
+          addInputsMutation.mutate(inputs);
+        } catch (err) {
+          setError('Error processing file: ' + err.message);
+        }
+      };
+
+      reader.readAsText(uploadedFile);
+    } catch (err) {
+      setError('Failed to upload file: ' + err.message);
     }
-    setIsGenerating(false);
   };
 
   return (
@@ -279,27 +187,47 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Upload className="w-5 h-5" />
-            Input Ingestion System
+            <Upload className="w-5 h-5 text-indigo-600" />
+            Input Ingestion
           </CardTitle>
-          <p className="text-sm text-slate-600">Multiple input methods for data collection</p>
+          <p className="text-sm text-slate-600">
+            Add facts manually or via file upload
+          </p>
         </CardHeader>
         <CardContent>
+          {error && (
+            <Alert variant="destructive" className="mb-4">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          )}
+
+          {success && (
+            <Alert className="bg-green-50 border-green-200 text-green-800 mb-4">
+              <CheckCircle2 className="h-4 w-4 text-green-600" />
+              <AlertDescription>{success}</AlertDescription>
+            </Alert>
+          )}
+
           <Tabs defaultValue="single" className="w-full">
             <TabsList className="grid grid-cols-3 mb-4">
-              <TabsTrigger value="single">Single-Line</TabsTrigger>
-              <TabsTrigger value="multi">Multi-Line</TabsTrigger>
+              <TabsTrigger value="single">Single Fact</TabsTrigger>
+              <TabsTrigger value="multi">Bulk Entry</TabsTrigger>
               <TabsTrigger value="file">File Upload</TabsTrigger>
             </TabsList>
 
             <TabsContent value="single" className="space-y-4">
               <div>
-                <Label>Single Fact Entry</Label>
+                <Label>Fact or Observation</Label>
                 <Input
                   value={singleLineInput}
-                  onChange={(e) => setSingleLineInput(e.target.value)}
-                  placeholder="Enter a single fact or data point..."
+                  onChange={(e) => {
+                    setSingleLineInput(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder="Enter a single fact (min 10 characters)..."
                   onKeyPress={(e) => e.key === 'Enter' && handleSingleLineAdd()}
+                  disabled={addInputsMutation.isPending}
                 />
               </div>
               <div>
@@ -307,7 +235,8 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
                 <Input
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
-                  placeholder="e.g., Report, Meeting Notes"
+                  placeholder="e.g., Meeting Notes, Research Report"
+                  disabled={addInputsMutation.isPending}
                 />
               </div>
               <Button 
@@ -322,20 +251,28 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
 
             <TabsContent value="multi" className="space-y-4">
               <div>
-                <Label>Multi-Line Entry (one fact per line)</Label>
+                <Label>Multiple Facts (one per line)</Label>
                 <Textarea
                   value={multiLineInput}
-                  onChange={(e) => setMultiLineInput(e.target.value)}
-                  placeholder="Paste multiple facts, observations, or bullet points..."
-                  className="min-h-[150px]"
+                  onChange={(e) => {
+                    setMultiLineInput(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder="Paste multiple facts, one per line&#10;Each line becomes a separate fact&#10;Empty lines are ignored"
+                  className="min-h-[150px] font-mono text-sm"
+                  disabled={addInputsMutation.isPending}
                 />
+                <p className="text-xs text-slate-500 mt-1">
+                  {multiLineInput.split('\n').filter(l => l.trim().length >= 10).length} valid facts detected
+                </p>
               </div>
               <div>
                 <Label>Source (optional)</Label>
                 <Input
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
-                  placeholder="e.g., Report, Meeting Notes"
+                  placeholder="e.g., Brainstorm Session"
+                  disabled={addInputsMutation.isPending}
                 />
               </div>
               <Button 
@@ -350,16 +287,19 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
 
             <TabsContent value="file" className="space-y-4">
               <div>
-                <Label>Upload File (txt, csv, json)</Label>
+                <Label>Upload File</Label>
                 <Input
                   type="file"
                   accept=".txt,.csv,.json"
                   onChange={handleFileUpload}
                   disabled={addInputsMutation.isPending}
+                  className="cursor-pointer"
                 />
-                <p className="text-xs text-slate-500 mt-2">
-                  Parser will extract discrete facts from your file
-                </p>
+                <div className="mt-3 text-xs text-slate-600 space-y-1">
+                  <p><strong>Supported formats:</strong></p>
+                  <p>• <strong>.txt / .csv</strong> → One fact per line</p>
+                  <p>• <strong>.json</strong> → Array of strings or objects with "content" field</p>
+                </div>
               </div>
             </TabsContent>
           </Tabs>
@@ -368,173 +308,47 @@ Return as JSON: {"facts": [{"content": "...", "difficulty_score": 0.75, "is_unre
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5" />
-            AI-Powered Tools
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="flex gap-3">
-            <Button
-              onClick={handleNormalize}
-              disabled={isNormalizing || (project.raw_inputs || []).length === 0}
-              variant="outline"
-              className="flex-1"
-            >
-              {isNormalizing ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Normalizing...
-                </>
-              ) : (
-                <>
-                  <Wand2 className="w-4 h-4 mr-2" />
-                  Normalize Data
-                </>
-              )}
-            </Button>
-            <Button
-              onClick={() => setAutoGenEnabled(!autoGenEnabled)}
-              variant={autoGenEnabled ? "default" : "outline"}
-              className="flex-1"
-            >
-              <Sparkles className="w-4 h-4 mr-2" />
-              {autoGenEnabled ? "Hide" : "Show"} Auto-Generate
-            </Button>
-          </div>
-
-          {autoGenEnabled && (
-            <div className="space-y-4 p-4 bg-purple-50 rounded-lg border border-purple-200">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <Label>Domain</Label>
-                  <Select value={genDomain} onValueChange={setGenDomain}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all_agnostic">All/Agnostic</SelectItem>
-                      <SelectItem value="business">Business (Profit Mode)</SelectItem>
-                      <SelectItem value="law">Law</SelectItem>
-                      <SelectItem value="engineering">Engineering</SelectItem>
-                      <SelectItem value="social_systems">Social Systems</SelectItem>
-                      <SelectItem value="personal_decisions">Personal Decisions</SelectItem>
-                      <SelectItem value="survival_operations">Survival/Operations</SelectItem>
-                      <SelectItem value="custom">Custom</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Difficulty</Label>
-                  <Select value={genDifficulty} onValueChange={(val) => {
-                    setGenDifficulty(val);
-                    setSampleSize(getDefaultSampleSize(val));
-                    setMixedSet(val !== 'beginner');
-                  }}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="beginner">Beginner</SelectItem>
-                      <SelectItem value="intermediate">Intermediate</SelectItem>
-                      <SelectItem value="advanced">Advanced</SelectItem>
-                      <SelectItem value="expert">Expert</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-
-              <div>
-                <Label>Sample Size: {sampleSize}</Label>
-                <Slider
-                  value={[sampleSize]}
-                  onValueChange={(val) => setSampleSize(val[0])}
-                  min={3}
-                  max={50}
-                  step={1}
-                  className="mt-2"
-                />
-                <p className="text-xs text-slate-500 mt-1">
-                  Recommended for {genDifficulty}: {getSampleSizeRange(genDifficulty).min}-{getSampleSizeRange(genDifficulty).max} facts
-                  {(sampleSize < getSampleSizeRange(genDifficulty).min || sampleSize > getSampleSizeRange(genDifficulty).max) && 
-                    <span className="text-amber-600 font-semibold"> (outside recommended band)</span>
-                  }
-                </p>
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="mixedSet"
-                  checked={mixedSet}
-                  onCheckedChange={setMixedSet}
-                />
-                <Label htmlFor="mixedSet" className="cursor-pointer">
-                  Mixed Set ({Math.round(getMixingPercentage(genDifficulty) * 100)}% unrelated items - {genDifficulty === 'beginner' ? 'low' : genDifficulty === 'intermediate' ? 'moderate' : genDifficulty === 'advanced' ? 'high' : 'very high'} mixing)
-                </Label>
-              </div>
-
-              <Button
-                onClick={handleAutoGenerate}
-                disabled={isGenerating}
-                className="w-full bg-gradient-to-r from-purple-600 to-pink-600"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    Generate {sampleSize} Data Points
-                  </>
-                )}
-              </Button>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Ingested Data ({(project.raw_inputs || []).length})</CardTitle>
+          <CardTitle>Current Data ({(project.raw_inputs || []).length} facts)</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-3">
-            {(project.raw_inputs || []).map((input, index) => (
-              <div key={index} className="p-4 bg-slate-50 rounded-lg border flex justify-between">
-                <div className="flex-1">
-                  <p className="text-sm text-slate-700 mb-2">{input.content}</p>
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="outline" className="text-xs">{input.source}</Badge>
-                    <Badge variant="outline" className="text-xs">{input.type}</Badge>
-                    {input.provenance?.is_unrelated && (
-                      <Badge className="text-xs bg-amber-100 text-amber-700">Unrelated</Badge>
-                    )}
-                    {input.type === 'generated' && (
-                      <Badge className="text-xs bg-purple-100 text-purple-700">
-                        AI • {Math.round((input.provenance?.difficulty_score || 0) * 100)}%
+          {(project.raw_inputs || []).length === 0 ? (
+            <div className="text-center py-12 bg-slate-50 rounded-lg border-2 border-dashed border-slate-300">
+              <Upload className="w-12 h-12 text-slate-400 mx-auto mb-3" />
+              <p className="text-slate-600 font-medium">No data yet</p>
+              <p className="text-sm text-slate-500">Add your first fact above</p>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-96 overflow-y-auto">
+              {(project.raw_inputs || []).map((input, index) => (
+                <div key={index} className="p-3 bg-slate-50 rounded-lg border flex justify-between items-start gap-3 hover:bg-slate-100 transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-slate-800 mb-2 break-words">{input.content}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge variant="outline" className="text-xs">{input.source}</Badge>
+                      <Badge variant="outline" className="text-xs capitalize">{input.type}</Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {new Date(input.timestamp).toLocaleDateString()}
                       </Badge>
-                    )}
-                    <Badge variant="outline" className="text-xs">
-                      {new Date(input.timestamp).toLocaleDateString()}
-                    </Badge>
+                      {input.classification && (
+                        <Badge className="text-xs bg-green-100 text-green-700">
+                          Classified
+                        </Badge>
+                      )}
+                    </div>
                   </div>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => deleteInputMutation.mutate(index)}
+                    disabled={deleteInputMutation.isPending}
+                    className="text-red-600 hover:text-red-700 hover:bg-red-50 shrink-0"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => deleteInputMutation.mutate(index)}
-                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </Button>
-              </div>
-            ))}
-            {(project.raw_inputs || []).length === 0 && (
-              <p className="text-center text-slate-500 py-8">No data ingested yet</p>
-            )}
-          </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
