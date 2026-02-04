@@ -209,16 +209,25 @@ Return JSON:
       return updatedProject;
     },
     onSuccess: (updatedProject) => {
-      // UPDATE CACHE IMMEDIATELY
+      console.log('[AutoCat] onSuccess called with project:', updatedProject?.id);
+      console.log('[AutoCat] Classified facts count:', (updatedProject.raw_inputs || []).filter(i => i.classification).length);
+
+      // AGGRESSIVE CACHE UPDATE - Force re-render
       queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
-      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis', user.email] });
+      
+      // Invalidate all related queries to force refetch
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       
       setIsCategorizing(false);
       setError(null);
-      setSuccess(`✓ Successfully classified ${(updatedProject.raw_inputs || []).filter(i => i.classification).length} facts!`);
       
-      // Clear success message after 5 seconds
-      setTimeout(() => setSuccess(null), 5000);
+      const classifiedCount = (updatedProject.raw_inputs || []).filter(i => i.classification).length;
+      setSuccess(`✓ Successfully classified ${classifiedCount} of ${(updatedProject.raw_inputs || []).length} facts!`);
+      
+      console.log('[AutoCat] SUCCESS message set, classifiedCount:', classifiedCount);
+      
+      // Clear success after 8 seconds
+      setTimeout(() => setSuccess(null), 8000);
     },
     onError: (error) => {
       console.error('[AutoCat] ERROR:', error);
