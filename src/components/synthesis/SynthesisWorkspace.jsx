@@ -25,13 +25,17 @@ export default function SynthesisWorkspace({ project: initialProject, onBack, us
   const { data: project, isLoading } = useQuery({
     queryKey: ['systemsSynthesis', user?.email, initialProject.id],
     queryFn: async () => {
+      console.log('[Workspace] Fetching project', initialProject.id);
       const projects = await base44.entities.SystemsSynthesis.filter({ user_email: user.email });
-      return projects.find(p => p.id === initialProject.id) || initialProject;
+      const found = projects.find(p => p.id === initialProject.id);
+      console.log('[Workspace] Project found:', !!found, 'raw_inputs:', found?.raw_inputs?.length);
+      return found || initialProject;
     },
     initialData: initialProject,
     enabled: !!user,
-    refetchOnMount: false,
+    refetchOnMount: true,
     refetchOnWindowFocus: false,
+    staleTime: 0, // Always consider stale, refetch aggressively
   });
 
   if (isLoading) {
