@@ -189,22 +189,30 @@ Return JSON:
 
       console.log('[AutoCat] Updated inputs built:', updatedInputs.filter(i => i.classification).length, 'have classifications');
 
-      console.log('[AutoCat] Updating project...');
+      console.log('[AutoCat] Updating project with', updatedInputs.length, 'inputs');
+      console.log('[AutoCat] Sample updated input:', updatedInputs[0]);
 
-      // SAVE TO DATABASE
-      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, {
+      // CRITICAL: Force complete object replacement to ensure classifications save
+      const projectUpdate = {
         raw_inputs: updatedInputs,
         classification_metadata: {
           last_classified: new Date().toISOString(),
-          total_classified: response.classifications.length,
+          total_classified: updatedInputs.filter(i => i.classification && !i.classification.error).length,
           total_inputs: inputs.length,
           manual_edits: 0,
           needs_recalculation: false,
           classification_version: (project.classification_metadata?.classification_version || 0) + 1
         }
-      });
+      };
 
-      console.log('[AutoCat] SUCCESS - Project updated');
+      console.log('[AutoCat] Sending update to database:', JSON.stringify(projectUpdate, null, 2).substring(0, 500));
+
+      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, projectUpdate);
+
+      console.log('[AutoCat] Database response received');
+      console.log('[AutoCat] Checking first input has classification:', !!updatedProject.raw_inputs?.[0]?.classification);
+      console.log('[AutoCat] Total inputs:', updatedProject.raw_inputs?.length);
+      console.log('[AutoCat] Inputs with classification:', updatedProject.raw_inputs?.filter(i => i.classification).length);
 
       return updatedProject;
     },
