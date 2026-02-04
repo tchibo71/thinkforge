@@ -31,14 +31,20 @@ export default function PatternSurfacer({ project, user }) {
 
   const analyzePatternsMutation = useMutation({
     mutationFn: async () => {
-      setIsAnalyzing(true);
-
+      console.log('[PatternSurfacer] Starting pattern analysis...');
+      
       const relationships = project.relationships || [];
       const inputs = project.raw_inputs || [];
       
       if (relationships.length === 0) {
         throw new Error("Build relationships first to detect patterns");
       }
+
+      if (inputs.length === 0) {
+        throw new Error("No inputs available for pattern analysis");
+      }
+
+      console.log('[PatternSurfacer] Analyzing', relationships.length, 'relationships');
 
       const isBusiness = project.domain === 'Business';
 
@@ -129,24 +135,46 @@ Return as JSON:
         }
       });
 
-      const sortedPatterns = (response.patterns || []).sort((a, b) => b.impact_score - a.impact_score);
+      console.log('[PatternSurfacer] LLM response:', response);
 
-      return base44.entities.SystemsSynthesis.update(project.id, {
+      // VALIDATION
+      if (!response || !response.patterns) {
+        throw new Error('LLM returned invalid pattern response');
+      }
+
+      if (!Array.isArray(response.patterns)) {
+        throw new Error('Patterns is not an array');
+      }
+
+      const sortedPatterns = response.patterns
+        .filter(p => p && p.type && p.impact_score !== undefined)
+        .sort((a, b) => b.impact_score - a.impact_score);
+
+      console.log('[PatternSurfacer] Detected', sortedPatterns.length, 'patterns');
+
+      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, {
         patterns: sortedPatterns,
         pattern_metadata: {
           last_analyzed: new Date().toISOString(),
           total_patterns: sortedPatterns.length,
           high_impact: sortedPatterns.filter(p => p.impact_score >= 0.7).length,
-          domain: project.domain
+          domain: project.domain,
+          analysis_version: (project.pattern_metadata?.analysis_version || 0) + 1
         }
       });
+
+      console.log('[PatternSurfacer] SUCCESS - Patterns saved');
+      return updatedProject;
     },
-    onSuccess: () => {
+    onSuccess: (updatedProject) => {
+      console.log('[PatternSurfacer] onSuccess');
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
       queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       setIsAnalyzing(false);
     },
     onError: (error) => {
-      alert(error.message);
+      console.error('[PatternSurfacer] ERROR:', error);
+      alert(`Pattern Analysis Failed: ${error.message || 'Unknown error'}`);
       setIsAnalyzing(false);
     }
   });
@@ -191,19 +219,22 @@ Return as JSON:
         </CardHeader>
         <CardContent className="space-y-4">
           <Button
-            onClick={() => analyzePatternsMutation.mutate()}
+            onClick={() => {
+              setIsAnalyzing(true);
+              analyzePatternsMutation.mutate();
+            }}
             disabled={isAnalyzing || (project.relationships || []).length === 0}
-            className="w-full bg-gradient-to-r from-purple-600 to-pink-600"
+            className="w-full bg-gradient-to-r from-purple-600 to-pink-600 h-12 text-base font-semibold"
           >
             {isAnalyzing ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Analyzing Patterns...
+                Analyzing Patterns... (30-60 seconds)
               </>
             ) : (
               <>
                 <TrendingUp className="w-4 h-4 mr-2" />
-                {patterns.length > 0 ? 'Re-analyze Patterns' : 'Detect Patterns'}
+                {patterns.length > 0 ? 'Re-analyze Patterns' : 'Detect All Patterns'}
               </>
             )}
           </Button>

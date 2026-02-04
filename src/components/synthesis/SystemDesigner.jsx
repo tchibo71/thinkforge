@@ -19,15 +19,21 @@ export default function SystemDesigner({ project, user }) {
 
   const generateProposalsMutation = useMutation({
     mutationFn: async () => {
-      setIsGenerating(true);
-
+      console.log('[SystemDesigner] Starting proposal generation...');
+      
       const relationships = project.relationships || [];
       const patterns = project.patterns || [];
       const inputs = project.raw_inputs || [];
       
       if (relationships.length === 0) {
-        throw new Error("Build relationships and detect patterns first");
+        throw new Error("Build relationships first to generate proposals");
       }
+
+      if (inputs.length === 0) {
+        throw new Error("No inputs available for proposal generation");
+      }
+
+      console.log('[SystemDesigner] Generating from', inputs.length, 'inputs,', relationships.length, 'relationships');
 
       const isBusiness = project.domain === 'Business';
 
@@ -137,25 +143,45 @@ Return as JSON:
         }
       });
 
-      return base44.entities.SystemsSynthesis.update(project.id, {
-        proposals: response.proposals || [],
+      console.log('[SystemDesigner] LLM response:', response);
+
+      // VALIDATION
+      if (!response || !response.proposals) {
+        throw new Error('LLM returned invalid proposal response');
+      }
+
+      if (!Array.isArray(response.proposals)) {
+        throw new Error('Proposals is not an array');
+      }
+
+      if (response.proposals.length === 0) {
+        throw new Error('LLM returned no proposals');
+      }
+
+      console.log('[SystemDesigner] Generated', response.proposals.length, 'proposals');
+
+      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, {
+        proposals: response.proposals,
         proposal_metadata: {
           generated_at: new Date().toISOString(),
           count: response.proposals.length,
-          domain: project.domain
+          domain: project.domain,
+          generation_version: (project.proposal_metadata?.generation_version || 0) + 1
         }
       });
+
+      console.log('[SystemDesigner] SUCCESS - Proposals saved');
+      return updatedProject;
     },
     onSuccess: (updatedProject) => {
-      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
-        if (!oldData) return oldData;
-        return oldData.map(p => p.id === project.id ? updatedProject : p);
-      });
+      console.log('[SystemDesigner] onSuccess');
       queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       setIsGenerating(false);
     },
     onError: (error) => {
-      alert(error.message);
+      console.error('[SystemDesigner] ERROR:', error);
+      alert(`Proposal Generation Failed: ${error.message || 'Unknown error'}`);
       setIsGenerating(false);
     }
   });
@@ -323,19 +349,22 @@ Return as JSON:
         </CardHeader>
         <CardContent className="space-y-4">
           <Button
-            onClick={() => generateProposalsMutation.mutate()}
+            onClick={() => {
+              setIsGenerating(true);
+              generateProposalsMutation.mutate();
+            }}
             disabled={isGenerating || (project.relationships || []).length === 0}
-            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600"
+            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 h-12 text-base font-semibold"
           >
             {isGenerating ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Generating Proposals...
+                Generating Proposals... (30-90 seconds)
               </>
             ) : (
               <>
                 <Boxes className="w-4 h-4 mr-2" />
-                {proposals.length > 0 ? 'Regenerate Proposals' : 'Generate System Proposals'}
+                {proposals.length > 0 ? 'Regenerate System Proposals' : 'Generate System Proposals'}
               </>
             )}
           </Button>

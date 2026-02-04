@@ -108,12 +108,15 @@ export default function OptimizationEngine({ project, user }) {
 
   const optimizeForObjectiveMutation = useMutation({
     mutationFn: async () => {
-      setIsOptimizing(true);
+      console.log('[OptimizationEngine] Starting optimization for:', objective);
+      
       const snapshot = createSnapshot();
       
-      // Track telemetry
-      const { trackOptimizationRun } = await import('./TelemetryService');
-      trackOptimizationRun(project, objective, []);
+      if (inputs.length === 0) {
+        throw new Error('No inputs to optimize');
+      }
+
+      console.log('[OptimizationEngine] Optimizing', inputs.length, 'inputs,', relationships.length, 'relationships');
 
       const prompt = `You are an advanced AI systems optimization expert using simulated annealing, genetic algorithms, and reinforcement learning principles. Analyze this system and suggest 5-8 high-impact optimizations for: ${objective}.
 
@@ -188,23 +191,45 @@ Return as JSON:
         }
       });
 
-      const sortedSuggestions = (response.suggestions || []).sort((a, b) => b.impact_score - a.impact_score);
+      console.log('[OptimizationEngine] LLM response:', response);
 
-      return base44.entities.SystemsSynthesis.update(project.id, {
+      // VALIDATION
+      if (!response || !response.suggestions) {
+        throw new Error('LLM returned invalid optimization response');
+      }
+
+      if (!Array.isArray(response.suggestions)) {
+        throw new Error('Suggestions is not an array');
+      }
+
+      const sortedSuggestions = response.suggestions
+        .filter(s => s && s.impact_score !== undefined)
+        .sort((a, b) => b.impact_score - a.impact_score);
+
+      console.log('[OptimizationEngine] Generated', sortedSuggestions.length, 'suggestions');
+
+      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, {
         optimization_suggestions: sortedSuggestions,
         optimization_metadata: {
           objective: objective,
           generated_at: new Date().toISOString(),
-          snapshot: snapshot
+          snapshot: snapshot,
+          optimization_version: (project.optimization_metadata?.optimization_version || 0) + 1
         }
       });
+
+      console.log('[OptimizationEngine] SUCCESS - Suggestions saved');
+      return updatedProject;
     },
-    onSuccess: () => {
+    onSuccess: (updatedProject) => {
+      console.log('[OptimizationEngine] onSuccess');
+      queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
       queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
       setIsOptimizing(false);
     },
     onError: (error) => {
-      alert(error.message);
+      console.error('[OptimizationEngine] ERROR:', error);
+      alert(`Optimization Failed: ${error.message || 'Unknown error'}`);
       setIsOptimizing(false);
     }
   });
@@ -332,14 +357,17 @@ Return as JSON:
           </div>
 
           <Button
-            onClick={() => optimizeForObjectiveMutation.mutate()}
+            onClick={() => {
+              setIsOptimizing(true);
+              optimizeForObjectiveMutation.mutate();
+            }}
             disabled={isOptimizing || inputs.length === 0}
-            className="w-full bg-gradient-to-r from-orange-600 to-red-600"
+            className="w-full bg-gradient-to-r from-orange-600 to-red-600 h-12 text-base font-semibold"
           >
             {isOptimizing ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Running Optimization...
+                Running Optimization... (30-60 seconds)
               </>
             ) : (
               <>
