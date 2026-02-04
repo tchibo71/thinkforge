@@ -16,38 +16,64 @@ export default function AIAnalyst({ project, user }) {
 
   const runAIAnalysisMutation = useMutation({
     mutationFn: async () => {
-      setIsAnalyzing(true);
-
+      console.log('[AIAnalyst] Starting analysis...');
+      
       const inputs = project.raw_inputs || [];
       const relationships = project.relationships || [];
       const patterns = project.patterns || [];
 
-      const prompt = `You are an advanced AI systems analyst. Perform comprehensive analysis on this system.
+      if (inputs.length === 0) {
+        throw new Error('No inputs to analyze. Add facts first.');
+      }
 
-Facts: ${inputs.length}
-Relationships: ${relationships.length}
-Patterns: ${patterns.length}
-Domain: ${project.domain}
+      console.log('[AIAnalyst] Inputs:', inputs.length, 'Relationships:', relationships.length);
 
-System Overview:
-${inputs.slice(0, 30).map((inp, i) => `[${i}] ${inp.content}`).join('\n')}
+      // COMPREHENSIVE SYSTEM ANALYSIS PROMPT
+      const prompt = `You are an elite AI systems analyst. Perform COMPREHENSIVE analysis on this ${project.domain} system.
 
-Relationships (sample):
-${relationships.slice(0, 20).map(r => `[${r.from_index}] --${r.type}--> [${r.to_index}]`).join('\n')}
+SYSTEM DATA:
+- Total Facts: ${inputs.length}
+- Relationships: ${relationships.length}
+- Patterns Detected: ${patterns.length}
+- Domain: ${project.domain}
+- Difficulty: ${project.difficulty}
 
-Provide deep analysis:
-1. Key Insights (3-5): Non-obvious discoveries about the system
-2. Strengths (3-5): What works well
-3. Weaknesses (3-5): Critical gaps or issues
-4. Recommendations (5-8): Actionable improvements ranked by impact
-5. Risk Assessment (3-5): Potential failure points
-6. Opportunities (3-5): Unrealized potential
-7. System Health Score (0-100): Overall system quality
-8. Complexity Score (0-100): System complexity level
-9. Efficiency Score (0-100): How efficient the system is
-10. Next Steps: Prioritized roadmap
+FACTS (${Math.min(inputs.length, 50)} shown):
+${inputs.slice(0, 50).map((inp, i) => `[${i}] ${inp.content}${inp.classification ? ` [${inp.classification.primary_bucket}]` : ''}`).join('\n')}
 
-Return as JSON with detailed explanations.`;
+RELATIONSHIPS (${Math.min(relationships.length, 30)} shown):
+${relationships.slice(0, 30).map(r => `[${r.from_index}] --[${r.type}]--> [${r.to_index}] (${Math.round(r.confidence * 100)}%)`).join('\n')}
+
+ANALYSIS REQUIREMENTS:
+
+1. **Key Insights** (3-7): Discover NON-OBVIOUS patterns, contradictions, leverage points
+   - Each must have: title, description, impact level (low/medium/high/critical), confidence (0-1)
+
+2. **Strengths** (3-5): What works exceptionally well in this system
+
+3. **Weaknesses** (3-5): Critical gaps, bottlenecks, or failure points
+
+4. **Recommendations** (5-10): Actionable improvements
+   - Each must have: title, description, priority (low/medium/high/critical), impact_score (0-1), effort (low/medium/high)
+   - Sort by impact_score DESC
+
+5. **Risks** (3-7): Potential failure modes
+   - Each must have: risk description, severity (low/medium/high/critical), mitigation strategy
+
+6. **Opportunities** (3-5): Unrealized potential or growth areas
+
+7. **Scores** (0-100 integers):
+   - system_health_score: Overall system quality and robustness
+   - complexity_score: How complex/sophisticated the system is
+   - efficiency_score: How well resources are utilized
+
+8. **Next Steps** (3-7): Prioritized action roadmap
+
+BE SPECIFIC. Use actual fact indices. Reference real relationships. Provide actionable insights.
+
+Return ONLY valid JSON matching the schema.`;
+
+      console.log('[AIAnalyst] Calling LLM...');
 
       const response = await base44.integrations.Core.InvokeLLM({
         prompt,
@@ -56,70 +82,130 @@ Return as JSON with detailed explanations.`;
           properties: {
             insights: {
               type: "array",
+              minItems: 3,
               items: {
                 type: "object",
                 properties: {
                   title: { type: "string" },
                   description: { type: "string" },
-                  impact: { type: "string" },
-                  confidence: { type: "number" }
-                }
+                  impact: { 
+                    type: "string",
+                    enum: ["low", "medium", "high", "critical"]
+                  },
+                  confidence: { type: "number", minimum: 0, maximum: 1 }
+                },
+                required: ["title", "description", "impact", "confidence"]
               }
             },
-            strengths: { type: "array", items: { type: "string" } },
-            weaknesses: { type: "array", items: { type: "string" } },
+            strengths: { 
+              type: "array", 
+              minItems: 3,
+              items: { type: "string", minLength: 10 } 
+            },
+            weaknesses: { 
+              type: "array", 
+              minItems: 3,
+              items: { type: "string", minLength: 10 } 
+            },
             recommendations: {
               type: "array",
+              minItems: 5,
               items: {
                 type: "object",
                 properties: {
                   title: { type: "string" },
                   description: { type: "string" },
-                  priority: { type: "string" },
-                  impact_score: { type: "number" },
-                  effort: { type: "string" }
-                }
+                  priority: { 
+                    type: "string",
+                    enum: ["low", "medium", "high", "critical"]
+                  },
+                  impact_score: { type: "number", minimum: 0, maximum: 1 },
+                  effort: { 
+                    type: "string",
+                    enum: ["low", "medium", "high"]
+                  }
+                },
+                required: ["title", "description", "priority", "impact_score", "effort"]
               }
             },
             risks: {
               type: "array",
+              minItems: 3,
               items: {
                 type: "object",
                 properties: {
                   risk: { type: "string" },
-                  severity: { type: "string" },
+                  severity: { 
+                    type: "string",
+                    enum: ["low", "medium", "high", "critical"]
+                  },
                   mitigation: { type: "string" }
-                }
+                },
+                required: ["risk", "severity", "mitigation"]
               }
             },
-            opportunities: { type: "array", items: { type: "string" } },
-            system_health_score: { type: "number" },
-            complexity_score: { type: "number" },
-            efficiency_score: { type: "number" },
-            next_steps: { type: "array", items: { type: "string" } }
-          }
+            opportunities: { 
+              type: "array", 
+              minItems: 3,
+              items: { type: "string", minLength: 10 } 
+            },
+            system_health_score: { type: "integer", minimum: 0, maximum: 100 },
+            complexity_score: { type: "integer", minimum: 0, maximum: 100 },
+            efficiency_score: { type: "integer", minimum: 0, maximum: 100 },
+            next_steps: { 
+              type: "array", 
+              minItems: 3,
+              items: { type: "string", minLength: 10 } 
+            }
+          },
+          required: [
+            "insights", "strengths", "weaknesses", "recommendations",
+            "risks", "opportunities", "system_health_score", 
+            "complexity_score", "efficiency_score", "next_steps"
+          ]
         }
       });
 
-      return base44.entities.SystemsSynthesis.update(project.id, {
+      console.log('[AIAnalyst] LLM response received:', response);
+
+      // VALIDATION
+      if (!response) {
+        throw new Error('AI returned empty response');
+      }
+
+      if (!response.insights || response.insights.length === 0) {
+        throw new Error('AI failed to generate insights');
+      }
+
+      console.log('[AIAnalyst] Updating project...');
+
+      const updatedProject = await base44.entities.SystemsSynthesis.update(project.id, {
         ai_analysis: response,
         ai_analysis_metadata: {
           analyzed_at: new Date().toISOString(),
           inputs_count: inputs.length,
-          relationships_count: relationships.length
+          relationships_count: relationships.length,
+          patterns_count: patterns.length,
+          analysis_version: (project.ai_analysis_metadata?.analysis_version || 0) + 1
         }
       });
+
+      console.log('[AIAnalyst] SUCCESS - Analysis complete');
+
+      return updatedProject;
     },
     onSuccess: (updatedProject) => {
-      queryClient.setQueryData(['systemsSynthesis', user.email], (oldData) => {
-        if (!oldData) return oldData;
-        return oldData.map(p => p.id === project.id ? updatedProject : p);
-      });
+      console.log('[AIAnalyst] onSuccess called');
+      
+      // AGGRESSIVE CACHE UPDATE
       queryClient.setQueryData(['systemsSynthesis', user.email, project.id], updatedProject);
+      queryClient.invalidateQueries({ queryKey: ['systemsSynthesis'] });
+      
       setIsAnalyzing(false);
     },
     onError: (error) => {
-      alert(error.message);
+      console.error('[AIAnalyst] FATAL ERROR:', error);
+      alert(`Analysis Failed: ${error.message || 'Unknown error'}`);
       setIsAnalyzing(false);
     }
   });
@@ -140,19 +226,22 @@ Return as JSON with detailed explanations.`;
         </CardHeader>
         <CardContent className="space-y-4">
           <Button
-            onClick={() => runAIAnalysisMutation.mutate()}
+            onClick={() => {
+              setIsAnalyzing(true);
+              runAIAnalysisMutation.mutate();
+            }}
             disabled={isAnalyzing || (project.raw_inputs || []).length === 0}
-            className="w-full bg-gradient-to-r from-blue-600 to-cyan-600"
+            className="w-full bg-gradient-to-r from-blue-600 to-cyan-600 h-12 text-base font-semibold"
           >
             {isAnalyzing ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                Analyzing System...
+                Running Deep Analysis... (20-60 seconds)
               </>
             ) : (
               <>
                 <Brain className="w-4 h-4 mr-2" />
-                {analysis ? 'Re-run AI Analysis' : 'Run AI Analysis'}
+                {analysis ? 'Re-run AI System Analysis' : 'Run AI System Analysis'}
               </>
             )}
           </Button>
