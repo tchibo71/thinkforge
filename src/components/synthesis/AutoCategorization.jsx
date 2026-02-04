@@ -135,37 +135,59 @@ Return JSON:
         console.warn(`[AutoCat] Only ${response.classifications.length} of ${inputs.length} facts were classified`);
       }
 
-      // BUILD UPDATED INPUTS with classifications
+      // BUILD UPDATED INPUTS with classifications - CRITICAL FIX
+      const classificationMap = new Map();
+      response.classifications.forEach(c => {
+        classificationMap.set(c.fact_index, c);
+      });
+
+      console.log('[AutoCat] Classification map size:', classificationMap.size);
+      console.log('[AutoCat] Building updated inputs for', inputs.length, 'facts');
+
       const updatedInputs = inputs.map((inp, idx) => {
-        const classification = response.classifications.find(c => c.fact_index === idx);
+        const classification = classificationMap.get(idx);
         
         if (!classification) {
-          console.warn(`[AutoCat] No classification for fact index ${idx}`);
+          console.warn(`[AutoCat] MISSING classification for index ${idx}`);
+          // Still mark as classified, but with unknown
           return {
             ...inp,
             classification: {
               primary_bucket: 'unknown',
-              confidence: 0,
+              confidence: 0.5,
               secondary_buckets: [],
-              reasoning: 'Not classified by AI',
+              reasoning: 'AI did not provide classification for this fact',
               manually_edited: false,
-              classified_at: new Date().toISOString()
+              classified_at: new Date().toISOString(),
+              error: true
             }
           };
         }
 
+        // VALIDATE bucket value
+        const validBuckets = ['cause', 'effect', 'resource', 'constraint', 'stakeholder', 'risk', 'opportunity', 'assumption', 'dependency', 'unknown'];
+        const bucket = validBuckets.includes(classification.primary_bucket) ? classification.primary_bucket : 'unknown';
+
+        if (!validBuckets.includes(classification.primary_bucket)) {
+          console.warn(`[AutoCat] Invalid bucket "${classification.primary_bucket}" for index ${idx}, using "unknown"`);
+        }
+
+        console.log(`[AutoCat] Fact ${idx} → ${bucket} (${Math.round((classification.confidence || 0) * 100)}%)`);
+
         return {
           ...inp,
           classification: {
-            primary_bucket: classification.primary_bucket || 'unknown',
-            confidence: classification.confidence || 0,
-            secondary_buckets: classification.secondary_buckets || [],
+            primary_bucket: bucket,
+            confidence: Math.max(0, Math.min(1, classification.confidence || 0)),
+            secondary_buckets: (classification.secondary_buckets || []).filter(b => validBuckets.includes(b)),
             reasoning: classification.reasoning || 'No reasoning provided',
             manually_edited: false,
             classified_at: new Date().toISOString()
           }
         };
       });
+
+      console.log('[AutoCat] Updated inputs built:', updatedInputs.filter(i => i.classification).length, 'have classifications');
 
       console.log('[AutoCat] Updating project...');
 
