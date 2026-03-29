@@ -190,7 +190,7 @@ Return JSON array:
 
   return (
     <Dialog open={true} onOpenChange={!isGenerating ? onClose : undefined}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-2xl flex flex-col" style={{maxHeight: '85vh'}}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-2xl">
             <Sparkles className="w-6 h-6 text-purple-500" />
@@ -202,7 +202,8 @@ Return JSON array:
         </DialogHeader>
 
         {!isGenerating ? (
-          <div className="space-y-6">
+          <div className="flex flex-col flex-1 overflow-hidden">
+          <div className="overflow-y-auto flex-1 space-y-6 pr-1">
             {/* Total count */}
             <div className="bg-slate-50 p-4 rounded-lg border">
               <label className="block font-semibold text-slate-800 mb-3">Total exercises to generate</label>
@@ -279,7 +280,8 @@ Return JSON array:
               </div>
             )}
 
-            <div className="flex gap-3">
+          </div>
+            <div className="flex gap-3 pt-4 border-t border-slate-200 mt-2 shrink-0">
               <Button variant="outline" onClick={onClose} className="flex-1">
                 Cancel
               </Button>
