@@ -150,14 +150,15 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col overflow-hidden p-0">
+        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-2">
         {/* Bias Alert Toast */}
         {showBiasAlert && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="absolute top-4 left-4 right-4 z-50 bg-amber-100 border border-amber-400 rounded-lg p-3 flex items-center justify-between shadow-lg"
+            className="sticky top-0 z-50 bg-amber-100 border border-amber-400 rounded-lg p-3 flex items-center justify-between shadow-lg mb-4"
           >
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-amber-600" />
@@ -361,8 +362,9 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
           exerciseTitle={exercise.title}
           exerciseContent={exercise.content}
         />
+        </div>
 
-        <DialogFooter>
+        <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
           {!isSubmitted ? (
             <>
               <Button variant="outline" onClick={onClose}>
