@@ -167,7 +167,7 @@ export default function LogicExerciseModal({ exercise, onClose, user }) {
 
           <div className="space-y-6">
             {/* Scenario content */}
-            <div className="bg-slate-50 p-4 rounded-lg">
+            <div className="bg-slate-50 p-4 pb-10 rounded-lg">
               <h3 className="font-semibold text-slate-900 mb-2">Statement / Content:</h3>
               <p className="text-slate-700 whitespace-pre-wrap">{exercise.content}</p>
             </div>
