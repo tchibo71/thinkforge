@@ -58,9 +58,9 @@ function gradeAnswer(userAnswer, exercise) {
 }
 
 export default function LogicExerciseModal({ exercise, progress, onClose, user }) {
-  const [answer, setAnswer] = useState(progress?.user_answer || "");
+  const [answer, setAnswer] = useState("");
   const [selectedOption, setSelectedOption] = useState("");
-  const [isSubmitted, setIsSubmitted] = useState(progress?.completed || false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
   const [result, setResult] = useState(null);
   const [showSubscriptionPrompt, setShowSubscriptionPrompt] = useState(false);
   const [showBiasAlert, setShowBiasAlert] = useState(false);
@@ -137,16 +137,8 @@ export default function LogicExerciseModal({ exercise, progress, onClose, user }
     queryClient.invalidateQueries({ queryKey: ['userProgress'] });
   };
 
-  // If already completed from progress
-  if (progress?.completed && !result) {
-    setResult({
-      isCorrect: progress.score >= 50,
-      score: progress.score,
-      explanation: progress.ai_feedback,
-      correctAnswer: exercise.correct_answer
-    });
-    setIsSubmitted(true);
-  }
+  // Pre-fill answer if previously completed, but don't auto-submit
+  // User must still click Submit to see results
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
