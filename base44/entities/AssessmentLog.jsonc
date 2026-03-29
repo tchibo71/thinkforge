@@ -1,0 +1,61 @@
+{
+  "name": "AssessmentLog",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the completed exercise"
+    },
+    "exercise_type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules",
+        "legal_reasoning"
+      ],
+      "description": "Type of exercise"
+    },
+    "clarity_of_logic": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Self-rating for clarity of logic (1-5)"
+    },
+    "variable_identification": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Self-rating for variable identification (1-5)"
+    },
+    "time_efficiency": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "description": "Self-rating for time efficiency (1-5)"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_id",
+    "exercise_type",
+    "clarity_of_logic",
+    "variable_identification",
+    "time_efficiency"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "user_email": "{{user.email}}"
+    },
+    "update": {
+      "user_email": "{{user.email}}"
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}
