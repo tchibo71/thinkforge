@@ -1,0 +1,87 @@
+{
+  "name": "GradeAppeal",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user submitting the appeal"
+    },
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the exercise being appealed"
+    },
+    "exercise_type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules",
+        "legal_reasoning"
+      ],
+      "description": "Type of exercise"
+    },
+    "original_score": {
+      "type": "number",
+      "description": "The original score received"
+    },
+    "appeal_reason": {
+      "type": "string",
+      "enum": [
+        "misidentified_key_variable",
+        "rule_misapplication",
+        "different_valid_outcome",
+        "factual_error"
+      ],
+      "description": "Pre-defined appeal reason selected by user"
+    },
+    "reflection_text": {
+      "type": "string",
+      "description": "User's explanation of their appeal (min 200 chars)"
+    },
+    "official_response": {
+      "type": "string",
+      "description": "Pre-written response displayed to user"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "submitted",
+        "reviewed",
+        "resolved"
+      ],
+      "default": "submitted",
+      "description": "Appeal status"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_id",
+    "exercise_type",
+    "appeal_reason",
+    "reflection_text"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
