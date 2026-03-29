@@ -117,7 +117,7 @@ export default function LogicRules() {
               exercise={exercise}
               progress={getExerciseProgress(exercise.id)}
               onClick={() => setSelectedExercise(exercise)}
-              onEdit={setEditingExercise}
+              onEdit={user?.role === 'admin' ? setEditingExercise : undefined}
               delay={index * 0.1}
             />
           ))}
