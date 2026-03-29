@@ -220,7 +220,7 @@ Return JSON array:
                   max={50}
                   value={totalCount}
                   onChange={e => setTotalCount(Math.max(1, Math.min(50, parseInt(e.target.value) || 1)))}
-                  className="w-20 text-center text-lg font-bold"
+                  className="w-20 text-center text-lg font-bold bg-white text-slate-900 border border-slate-300"
                 />
                 <Button
                   variant="outline"
