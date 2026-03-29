@@ -1,8 +1,7 @@
 import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { CheckCircle2, Circle, Edit } from "lucide-react";
+import { CheckCircle2, Circle } from "lucide-react";
 import { motion } from "framer-motion";
 
 const levelColors = {
@@ -35,21 +34,6 @@ export default function ExerciseCard({ exercise, progress, onClick, onEdit, dela
                 <CheckCircle2 className="w-5 h-5 text-green-500" />
               ) : (
                 <Circle className="w-5 h-5 text-slate-300" />
-              )}
-              {onEdit && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    e.preventDefault();
-                    onEdit(exercise);
-                  }}
-                  className="h-7 px-2 text-xs border-slate-300 text-slate-500 hover:bg-slate-100"
-                >
-                  <Edit className="w-3 h-3 mr-1" />
-                  Edit
-                </Button>
               )}
             </div>
           </div>
