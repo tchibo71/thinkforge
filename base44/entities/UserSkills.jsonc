@@ -1,0 +1,101 @@
+{
+  "name": "UserSkills",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "exercise_type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules",
+        "legal_reasoning"
+      ],
+      "description": "Type of exercise"
+    },
+    "current_level": {
+      "type": "string",
+      "enum": [
+        "novice",
+        "beginner",
+        "intermediate_low",
+        "intermediate_advanced",
+        "advanced",
+        "master",
+        "grand_master"
+      ],
+      "default": "novice",
+      "description": "Current adaptive difficulty level"
+    },
+    "fallacy_detection_score": {
+      "type": "number",
+      "default": 0,
+      "description": "Average score for detecting logical fallacies"
+    },
+    "irac_structure_score": {
+      "type": "number",
+      "default": 0,
+      "description": "Average score for IRAC legal structure"
+    },
+    "argument_coherence_score": {
+      "type": "number",
+      "default": 0,
+      "description": "Average score for argument coherence"
+    },
+    "critical_analysis_score": {
+      "type": "number",
+      "default": 0,
+      "description": "Average score for critical analysis"
+    },
+    "total_exercises_completed": {
+      "type": "integer",
+      "default": 0,
+      "description": "Total exercises completed in this type"
+    },
+    "consecutive_high_scores": {
+      "type": "integer",
+      "default": 0,
+      "description": "Consecutive exercises with 80%+ score"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_type"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

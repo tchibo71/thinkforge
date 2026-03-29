@@ -1,0 +1,124 @@
+{
+  "name": "Exercise",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Title of the exercise"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules",
+        "legal_reasoning"
+      ],
+      "description": "Type of exercise"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "novice",
+        "beginner",
+        "intermediate_low",
+        "intermediate_advanced",
+        "advanced",
+        "master",
+        "grand_master"
+      ],
+      "description": "Difficulty level"
+    },
+    "content": {
+      "type": "string",
+      "description": "The scenario, statement, or article content"
+    },
+    "question": {
+      "type": "string",
+      "description": "The question or task for the user"
+    },
+    "sample_answer": {
+      "type": "string",
+      "description": "Example of a good answer for AI evaluation"
+    },
+    "key_points": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Key points that should be covered in the answer"
+    },
+    "federal_code_references": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Relevant US federal code references (for legal exercises)"
+    },
+    "correct_answer": {
+      "type": "string",
+      "description": "The correct answer for logic rules exercises (for client-side grading)"
+    },
+    "correct_explanation": {
+      "type": "string",
+      "description": "Pre-written explanation of why the correct answer is correct"
+    },
+    "incorrect_explanation": {
+      "type": "string",
+      "description": "Pre-written explanation of why incorrect answers are wrong"
+    },
+    "answer_options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "is_correct": {
+            "type": "boolean"
+          },
+          "explanation": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Multiple choice options with pre-written explanations (for logic rules)"
+    },
+    "counter_argument": {
+      "type": "string",
+      "description": "Pre-written opposing legal argument (for legal reasoning exercises)"
+    },
+    "controlling_legal_principle": {
+      "type": "string",
+      "description": "The controlling legal principle for expert-level legal exercises"
+    }
+  },
+  "required": [
+    "title",
+    "type",
+    "level",
+    "content",
+    "question"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

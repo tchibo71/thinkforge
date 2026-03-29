@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -29,9 +28,15 @@ export default function GenerateExerciseDialog({ type, level, onClose }) {
         : 'logic rules application exercise where users apply logical reasoning to statements or articles';
 
       const levelGuidance = {
+        novice: 'very simple, single-variable situations with obvious considerations — suitable for someone brand new to critical thinking',
         beginner: 'simple, straightforward situations with clear variables',
-        intermediate: 'moderately complex with some ambiguity and multiple factors',
+        intermediate_low: 'moderately complex with some ambiguity and multiple factors',
+        intermediate_advanced: 'complex with competing factors, multiple stakeholders, and nuanced tradeoffs',
         advanced: 'complex with significant ambiguity, multiple stakeholders, and competing interests',
+        master: 'highly complex real-world scenarios with ethical dilemmas, incomplete information, and no clear right answer',
+        grand_master: 'elite-level systemic complexity with cascading consequences, incomplete data, severe ethical tensions, and hidden second-order effects',
+        // backward compat
+        intermediate: 'moderately complex with some ambiguity and multiple factors',
         expert: 'highly complex real-world scenarios with ethical dilemmas, incomplete information, and no clear right answer'
       };
 

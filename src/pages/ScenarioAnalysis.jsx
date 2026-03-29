@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Brain, Plus, Sparkles, Zap } from "lucide-react";
+import { Brain, Sparkles, Zap, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { motion } from "framer-motion";
 
 import ExerciseCard from "../components/ExerciseCard";
@@ -11,16 +11,20 @@ import ExerciseModal from "../components/ExerciseModal";
 import GenerateExerciseDialog from "../components/GenerateExerciseDialog";
 import BulkGenerateDialog from "../components/BulkGenerateDialog";
 import EditExerciseDialog from "../components/EditExerciseDialog";
+import { LEVELS, LEVEL_DISPLAY, LEVEL_GRADIENT, LEVEL_BADGE_CLASS, getLevelAliases } from "@/lib/levels";
 
-const levelColors = {
-  beginner: "from-green-400 to-emerald-500",
-  intermediate: "from-blue-400 to-cyan-500",
-  advanced: "from-purple-400 to-pink-500",
-  expert: "from-orange-400 to-red-500"
-};
+const LEVEL_TABS = [
+  { value: 'novice', gradient: 'from-slate-400 to-slate-500' },
+  { value: 'beginner', gradient: 'from-green-400 to-emerald-500' },
+  { value: 'intermediate_low', gradient: 'from-blue-400 to-cyan-500' },
+  { value: 'intermediate_advanced', gradient: 'from-cyan-500 to-teal-500' },
+  { value: 'advanced', gradient: 'from-purple-400 to-pink-500' },
+  { value: 'master', gradient: 'from-orange-400 to-red-500' },
+  { value: 'grand_master', gradient: 'from-red-600 to-rose-800' },
+];
 
 export default function ScenarioAnalysis() {
-  const [selectedLevel, setSelectedLevel] = useState("beginner");
+  const [selectedLevel, setSelectedLevel] = useState("novice");
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
   const [showBulkDialog, setShowBulkDialog] = useState(false);
@@ -37,13 +41,33 @@ export default function ScenarioAnalysis() {
     queryFn: () => base44.entities.Exercise.filter({ type: 'scenario_analysis' }),
   });
 
+  const { data: skills = [] } = useQuery({
+    queryKey: ['userSkills', user?.email, 'scenario_analysis'],
+    queryFn: () => user ? base44.entities.UserSkills.filter({ user_email: user.email, exercise_type: 'scenario_analysis' }) : [],
+    enabled: !!user,
+    initialData: [],
+  });
+
   const { data: progress = [] } = useQuery({
     queryKey: ['userProgress', user?.email],
     queryFn: () => user ? base44.entities.UserProgress.filter({ user_email: user.email }) : [],
     enabled: !!user,
+    initialData: [],
   });
 
-  const levelExercises = exercises.filter(e => e.level === selectedLevel);
+  const userSkill = skills[0];
+  const userCurrentLevel = userSkill?.current_level || 'novice';
+  const userLevelIndex = LEVELS.indexOf(userCurrentLevel);
+
+  const isLevelUnlocked = (level) => {
+    // novice and beginner always unlocked
+    if (level === 'novice' || level === 'beginner') return true;
+    const targetIndex = LEVELS.indexOf(level);
+    return targetIndex <= userLevelIndex;
+  };
+
+  // Include alias levels (old named exercises show under correct tab)
+  const levelExercises = exercises.filter(e => getLevelAliases(selectedLevel).includes(e.level));
 
   const getExerciseProgress = (exerciseId) => {
     return progress.find(p => p.exercise_id === exerciseId);
@@ -72,41 +96,57 @@ export default function ScenarioAnalysis() {
           </div>
         </motion.div>
 
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
-          <Tabs value={selectedLevel} onValueChange={setSelectedLevel} className="w-full md:w-auto">
-            <TabsList className="grid grid-cols-4 w-full md:w-auto bg-white shadow-md">
-              <TabsTrigger value="beginner" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-green-400 data-[state=active]:to-emerald-500 data-[state=active]:text-white">
-                Beginner
-              </TabsTrigger>
-              <TabsTrigger value="intermediate" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-400 data-[state=active]:to-cyan-500 data-[state=active]:text-white">
-                Intermediate
-              </TabsTrigger>
-              <TabsTrigger value="advanced" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-400 data-[state=active]:to-pink-500 data-[state=active]:text-white">
-                Advanced
-              </TabsTrigger>
-              <TabsTrigger value="expert" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-orange-400 data-[state=active]:to-red-500 data-[state=active]:text-white">
-                Expert
-              </TabsTrigger>
-            </TabsList>
-          </Tabs>
-
-          <div className="flex gap-2 w-full md:w-auto">
-            <Button 
-              onClick={() => setShowBulkDialog(true)}
-              variant="outline"
-              className="flex-1 md:flex-none border-purple-300 text-purple-700 hover:bg-purple-50"
-            >
-              <Zap className="w-4 h-4 mr-2" />
-              Bulk Generate
-            </Button>
-            <Button 
-              onClick={() => setShowGenerateDialog(true)}
-              className="flex-1 md:flex-none bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white shadow-lg"
-            >
-              <Sparkles className="w-4 h-4 mr-2" />
-              Generate One
-            </Button>
+        <div className="flex flex-col gap-4 mb-8">
+          {/* Level tabs — scrollable row */}
+          <div className="flex gap-2 overflow-x-auto pb-2 flex-wrap">
+            {LEVEL_TABS.map(({ value, gradient }) => {
+              const unlocked = isLevelUnlocked(value);
+              const active = selectedLevel === value;
+              return (
+                <button
+                  key={value}
+                  onClick={() => unlocked && setSelectedLevel(value)}
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all border-2 ${
+                    active
+                      ? `bg-gradient-to-r ${gradient} text-white border-transparent shadow-md`
+                      : unlocked
+                      ? 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                      : 'bg-slate-50 text-slate-400 border-slate-100 cursor-not-allowed'
+                  }`}
+                >
+                  {!unlocked && <Lock className="w-3 h-3" />}
+                  {LEVEL_DISPLAY[value]}
+                </button>
+              );
+            })}
           </div>
+
+          {/* Level progress note */}
+          {user && userSkill && (
+            <p className="text-xs text-slate-500">
+              Your level: <span className="font-semibold text-purple-700">{LEVEL_DISPLAY[userCurrentLevel]}</span>
+              {userLevelIndex < LEVELS.length - 1 && ` · ${5 - (userSkill.consecutive_high_scores || 0)} more 80%+ scores to advance`}
+            </p>
+          )}
+        </div>
+
+        <div className="flex justify-end gap-2 mb-6">
+
+          <Button 
+            onClick={() => setShowBulkDialog(true)}
+            variant="outline"
+            className="border-purple-300 text-purple-700 hover:bg-purple-50"
+          >
+            <Zap className="w-4 h-4 mr-2" />
+            Bulk Generate
+          </Button>
+          <Button 
+            onClick={() => setShowGenerateDialog(true)}
+            className="bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white shadow-lg"
+          >
+            <Sparkles className="w-4 h-4 mr-2" />
+            Generate One
+          </Button>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

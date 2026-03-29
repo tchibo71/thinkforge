@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Send, CheckCircle2, Lock, Sparkles, AlertTriangle, Layers, RefreshCw, X } from "lucide-react";
+import { Loader2, Send, CheckCircle2, Lock, Sparkles, AlertTriangle, Layers, RefreshCw, X, BookOpen } from "lucide-react";
 import { motion } from "framer-motion";
 import BiasDetector from "./BiasDetector";
 import MultiDomainAnalysis from "./MultiDomainAnalysis";
@@ -24,6 +24,8 @@ import ImpactUncertaintyMatrix from "./ImpactUncertaintyMatrix";
 import PaywallModal from "./PaywallModal";
 import { useDailyLimit } from "./useDailyLimit";
 import ChallengeGradeForm from "./ChallengeGradeForm";
+import ThinkingFieldGuide from "./ThinkingFieldGuide";
+import { normalizeLevel, LEVEL_BADGE_CLASS, LEVEL_DISPLAY, LEVEL_GUIDE_PENALTY } from "@/lib/levels";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -36,7 +38,17 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const [levelAdjustment, setLevelAdjustment] = useState(null);
   const [showBiasAlert, setShowBiasAlert] = useState(false);
   const [startTime] = useState(Date.now());
+  const [showGuide, setShowGuide] = useState(false);
+  const [guideAppliedPenalty, setGuideAppliedPenalty] = useState(false);
+  const [pendingSubmit, setPendingSubmit] = useState(false); // novice: waiting for checklist
+  const [scorePenalty, setScorePenalty] = useState(0);
   const queryClient = useQueryClient();
+
+  const level = normalizeLevel(exercise.level || 'novice');
+  const isNovice = level === 'novice';
+  const isBeginner = level === 'beginner';
+  const isPenaltyLevel = level === 'master' || level === 'grand_master';
+  const penaltyPoints = LEVEL_GUIDE_PENALTY[level] || 0;
 
   const { data: subscriptions = [] } = useQuery({
     queryKey: ['subscriptions', user?.email],
@@ -66,6 +78,22 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
     );
   };
 
+  // Called by novice after completing guide checklist
+  const handleGuideComplete = () => {
+    setShowGuide(false);
+    setPendingSubmit(false);
+    doSubmit();
+  };
+
+  const handleOpenGuide = () => {
+    // Apply penalty for Master / Grand Master on first open
+    if (isPenaltyLevel && !guideAppliedPenalty) {
+      setScorePenalty(penaltyPoints);
+      setGuideAppliedPenalty(true);
+    }
+    setShowGuide(true);
+  };
+
   const submitAnswer = async () => {
     if (!answer.trim() || !user) return;
 
@@ -79,9 +107,20 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
       return;
     }
 
-    // Check for fast submission on advanced/expert levels
+    // Novice: must complete field guide checklist first
+    if (isNovice) {
+      setPendingSubmit(true);
+      setShowGuide(true);
+      return;
+    }
+
+    doSubmit();
+  };
+
+  const doSubmit = async () => {
+    // Check for fast submission on advanced+ levels
     const timeSpent = (Date.now() - startTime) / 1000;
-    if ((exercise.level === 'advanced' || exercise.level === 'expert') && timeSpent < 20) {
+    if (['advanced', 'master', 'grand_master'].includes(level) && timeSpent < 20) {
       setShowBiasAlert(true);
       setTimeout(() => setShowBiasAlert(false), 5000);
     }
@@ -163,18 +202,21 @@ Return your response as JSON with this enhanced structure:
         }
       });
 
+      // Apply guide penalty for master/GM
+      const finalScore = Math.max(0, evaluation.score - scorePenalty);
+
       const newProgress = await base44.entities.UserProgress.create({
         user_email: user.email,
         exercise_id: exercise.id,
         user_answer: answer,
-        ai_feedback: evaluation.feedback,
-        score: evaluation.score,
+        ai_feedback: evaluation.feedback + (scorePenalty > 0 ? `\n\n⚠️ Note: -${scorePenalty} points applied for consulting the Thinking Field Guide at ${LEVEL_DISPLAY[level]} level.` : ""),
+        score: finalScore,
         completed: true
       });
 
       setProgressId(newProgress.id);
-      setFeedback(evaluation.feedback);
-      setScore(evaluation.score);
+      setFeedback(evaluation.feedback + (scorePenalty > 0 ? `\n\n⚠️ Note: -${scorePenalty} points applied for consulting the Thinking Field Guide at ${LEVEL_DISPLAY[level]} level.` : ""));
+      setScore(finalScore);
 
       // Store biases
       if (evaluation.biases && evaluation.biases.length > 0) {
@@ -227,13 +269,8 @@ Return your response as JSON with this enhanced structure:
         )}
         <DialogHeader>
           <div className="flex items-center gap-2 mb-2">
-            <Badge className={
-              exercise.level === 'beginner' ? 'bg-green-100 text-green-700' :
-              exercise.level === 'intermediate' ? 'bg-blue-100 text-blue-700' :
-              exercise.level === 'advanced' ? 'bg-purple-100 text-purple-700' :
-              'bg-orange-100 text-orange-700'
-            }>
-              {exercise.level}
+            <Badge className={LEVEL_BADGE_CLASS[level] || 'bg-slate-100 text-slate-700'}>
+              {LEVEL_DISPLAY[level] || level}
             </Badge>
             <Badge variant="outline">
               {exercise.type === 'scenario_analysis' ? 'Scenario Analysis' : 'Logic Rules'}
@@ -274,14 +311,65 @@ Return your response as JSON with this enhanced structure:
           )}
 
           {!isCompleted ? (
-            <div>
-              <label className="block font-semibold text-slate-900 mb-2">Your Answer:</label>
-              <Textarea
-                value={answer}
-                onChange={(e) => setAnswer(e.target.value)}
-                placeholder="Think through the scenario carefully. Consider all angles, identify assumptions, evaluate evidence, and explain your reasoning..."
-                className="min-h-[200px] text-base"
-              />
+            <div className="space-y-3">
+              {/* Thinking Field Guide — level-aware button */}
+              {isNovice && (
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3">
+                  <BookOpen className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-blue-900">Thinking Field Guide required</p>
+                    <p className="text-xs text-blue-700 mt-0.5">
+                      You must complete the checklist before submitting. It will open when you hit Submit.
+                    </p>
+                  </div>
+                </div>
+              )}
+              {isBeginner && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="border-indigo-300 text-indigo-700 hover:bg-indigo-50"
+                  onClick={handleOpenGuide}
+                >
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  Thinking Field Guide (Optional)
+                </Button>
+              )}
+              {!isNovice && !isBeginner && !isPenaltyLevel && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="border-slate-300 text-slate-600 hover:bg-slate-50"
+                  onClick={handleOpenGuide}
+                >
+                  <BookOpen className="w-4 h-4 mr-2" />
+                  View Thinking Guide
+                </Button>
+              )}
+              {isPenaltyLevel && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="border-amber-300 text-amber-700 hover:bg-amber-50"
+                  onClick={handleOpenGuide}
+                >
+                  <AlertTriangle className="w-4 h-4 mr-2" />
+                  Thinking Guide ({guideAppliedPenalty ? `−${penaltyPoints}pts applied` : `−${penaltyPoints}pt penalty`})
+                </Button>
+              )}
+
+              <div>
+                <label className="block font-semibold text-slate-900 mb-2">Your Answer:</label>
+                <Textarea
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  placeholder="Think through the scenario carefully. Consider all angles, identify assumptions, evaluate evidence, and explain your reasoning..."
+                  className="min-h-[200px] text-base"
+                />
+              </div>
             </div>
           ) : (
             <Tabs defaultValue="feedback" className="w-full">
@@ -418,6 +506,15 @@ Return your response as JSON with this enhanced structure:
           dailyLimit={dailyLimit}
           exerciseTitle={exercise.title}
           exerciseContent={exercise.content}
+        />
+
+        <ThinkingFieldGuide
+          open={showGuide}
+          onClose={() => { setShowGuide(false); setPendingSubmit(false); }}
+          mandatory={isNovice && pendingSubmit}
+          showPenaltyWarning={isPenaltyLevel && guideAppliedPenalty}
+          penaltyPoints={penaltyPoints}
+          onMandatoryComplete={handleGuideComplete}
         />
 
         <DialogFooter>

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Loader2, Sparkles, CheckCircle2, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { LEVEL_DISPLAY } from "@/lib/levels";
 
 export default function BulkGenerateDialog({ type, onClose }) {
   const [isGenerating, setIsGenerating] = useState(false);
@@ -21,9 +22,15 @@ export default function BulkGenerateDialog({ type, onClose }) {
   const [errors, setErrors] = useState([]);
   const queryClient = useQueryClient();
 
-  const targetCounts = type === 'scenario_analysis' 
-    ? { beginner: 5, intermediate: 5, advanced: 5, expert: 5 }
-    : { beginner: 5, intermediate: 5, advanced: 5, expert: 5 };
+  const targetCounts = {
+    novice: 3,
+    beginner: 5,
+    intermediate_low: 5,
+    intermediate_advanced: 5,
+    advanced: 5,
+    master: 3,
+    grand_master: 2,
+  };
 
   const totalTarget = Object.values(targetCounts).reduce((a, b) => a + b, 0);
 
@@ -84,13 +91,16 @@ export default function BulkGenerateDialog({ type, onClose }) {
 
     try {
       const levelGuidance = {
+        novice: 'very simple, single-variable situations suitable for complete beginners',
         beginner: 'simple, straightforward situations with clear variables and obvious considerations',
-        intermediate: 'moderately complex with some ambiguity, multiple factors, and competing interests',
+        intermediate_low: 'moderately complex with some ambiguity, multiple factors, and competing interests',
+        intermediate_advanced: 'complex with multiple stakeholders, nuanced tradeoffs, and competing values',
         advanced: 'complex with significant ambiguity, multiple stakeholders, ethical considerations, and systemic issues',
-        expert: 'highly complex real-world scenarios with ethical dilemmas, incomplete information, conflicting values, and no clear right answer'
+        master: 'highly complex real-world scenarios with ethical dilemmas, incomplete information, conflicting values, and no clear right answer',
+        grand_master: 'elite-level systemic complexity: cascading consequences, hidden second-order effects, severe ethical tensions, incomplete data',
       };
 
-      // Generate all 4 levels in parallel
+      // Generate all 7 levels in parallel
       setProgress(20);
       const generateLevel = async (level, count) => {
         const prompt = `Generate ${count} ${level}-level ${type === 'scenario_analysis' ? 'scenario analysis' : 'logic rules'} exercises.
@@ -134,15 +144,18 @@ Return JSON array:
         return (result.exercises || []).map(ex => ({ ...ex, level }));
       };
 
-      const [beginnerEx, intermediateEx, advancedEx, expertEx] = await Promise.all([
+      const [noviceEx, beginnerEx, intLowEx, intAdvEx, advancedEx, masterEx, gmEx] = await Promise.all([
+        generateLevel('novice', targetCounts.novice),
         generateLevel('beginner', targetCounts.beginner),
-        generateLevel('intermediate', targetCounts.intermediate),
+        generateLevel('intermediate_low', targetCounts.intermediate_low),
+        generateLevel('intermediate_advanced', targetCounts.intermediate_advanced),
         generateLevel('advanced', targetCounts.advanced),
-        generateLevel('expert', targetCounts.expert)
+        generateLevel('master', targetCounts.master),
+        generateLevel('grand_master', targetCounts.grand_master),
       ]);
 
       setProgress(70);
-      const exercises = [...beginnerEx, ...intermediateEx, ...advancedEx, ...expertEx];
+      const exercises = [...noviceEx, ...beginnerEx, ...intLowEx, ...intAdvEx, ...advancedEx, ...masterEx, ...gmEx];
       
       // Bulk create all exercises at once
       const exercisesToCreate = exercises.map(ex => ({
@@ -180,7 +193,7 @@ Return JSON array:
             Bulk Generate {type === 'scenario_analysis' ? 'Scenarios' : 'Logic Exercises'}
           </DialogTitle>
           <DialogDescription>
-            This will generate approximately {totalTarget} exercises across all difficulty levels using AI.
+            This will generate approximately {totalTarget} exercises across all 7 difficulty levels using AI.
             This may take several minutes.
           </DialogDescription>
         </DialogHeader>
@@ -192,7 +205,7 @@ Return JSON array:
               <div className="grid grid-cols-2 gap-4">
                 {Object.entries(targetCounts).map(([level, count]) => (
                   <div key={level} className="flex items-center justify-between p-3 bg-white rounded-lg">
-                    <span className="capitalize font-medium">{level}</span>
+                    <span className="font-medium">{LEVEL_DISPLAY[level] || level}</span>
                     <span className="text-purple-600 font-bold">{count} exercises</span>
                   </div>
                 ))}
