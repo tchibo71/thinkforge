@@ -1,0 +1,145 @@
+{
+  "name": "LogicSession",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "expert"
+      ],
+      "description": "Difficulty level of the session"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Life domain of the scenario"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D"
+      ],
+      "description": "Scenario mode (A=Find errors, B=Evaluate, C=Construct, D=Identify structure)"
+    },
+    "scenario_text": {
+      "type": "string",
+      "description": "Full generated scenario text"
+    },
+    "logic_concepts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Logic concepts targeted in this scenario"
+    },
+    "user_analysis": {
+      "type": "string",
+      "description": "User's submitted analysis"
+    },
+    "evaluation_text": {
+      "type": "string",
+      "description": "Full AI evaluation (Parts 1-5)"
+    },
+    "score_identification": {
+      "type": "number",
+      "description": "Score 0-25 for identification"
+    },
+    "score_naming": {
+      "type": "number",
+      "description": "Score 0-25 for naming and classification"
+    },
+    "score_explanation": {
+      "type": "number",
+      "description": "Score 0-25 for explanation quality"
+    },
+    "score_reasoning": {
+      "type": "number",
+      "description": "Score 0-25 for reasoning quality"
+    },
+    "total_score": {
+      "type": "number",
+      "description": "Total score 0-100"
+    },
+    "difficulty_recommendation": {
+      "type": "string",
+      "enum": [
+        "ADVANCE",
+        "STAY",
+        "STEP DOWN"
+      ],
+      "description": "AI adaptive difficulty recommendation"
+    },
+    "recommendation_reason": {
+      "type": "string",
+      "description": "AI explanation for the recommendation"
+    },
+    "recommendation_accepted": {
+      "type": "boolean",
+      "description": "Whether user accepted the recommendation"
+    },
+    "user_reconstruction": {
+      "type": "string",
+      "description": "User's own reconstruction attempt"
+    },
+    "ideal_reconstruction": {
+      "type": "string",
+      "description": "AI ideal reconstruction text"
+    },
+    "concepts_correctly_identified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Concepts the user correctly identified in this session"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scenario_generated",
+        "analysis_submitted",
+        "evaluated",
+        "reconstruction_submitted",
+        "ideal_revealed",
+        "completed"
+      ],
+      "default": "scenario_generated",
+      "description": "Current step in the session flow"
+    }
+  },
+  "required": [
+    "user_email",
+    "level"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_email": "{{user.email}}"
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}

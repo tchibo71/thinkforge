@@ -1,0 +1,65 @@
+{
+  "name": "LogicConceptMastery",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "concept_name": {
+      "type": "string",
+      "description": "Name of the logic concept"
+    },
+    "times_encountered": {
+      "type": "integer",
+      "default": 0,
+      "description": "Total sessions where this concept appeared"
+    },
+    "times_identified_correctly": {
+      "type": "integer",
+      "default": 0,
+      "description": "Times user correctly identified this concept"
+    },
+    "consecutive_correct": {
+      "type": "integer",
+      "default": 0,
+      "description": "Current consecutive correct identification streak"
+    },
+    "mastered": {
+      "type": "boolean",
+      "default": false,
+      "description": "True when correctly identified 3 consecutive times"
+    },
+    "last_seen_level": {
+      "type": "string",
+      "description": "Level at which concept was last encountered"
+    }
+  },
+  "required": [
+    "user_email",
+    "concept_name"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_email": "{{user.email}}"
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}

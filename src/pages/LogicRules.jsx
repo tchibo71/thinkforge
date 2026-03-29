@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { Target, Sparkles, Zap } from "lucide-react";
+import { Target, Sparkles, Zap, Brain } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { motion } from "framer-motion";
@@ -11,6 +11,7 @@ import LogicExerciseModal from "../components/LogicExerciseModal";
 import GenerateExerciseDialog from "../components/GenerateExerciseDialog";
 import BulkGenerateDialog from "../components/BulkGenerateDialog";
 import EditExerciseDialog from "../components/EditExerciseDialog";
+import LogicSessionDialog from "../components/logic/LogicSessionDialog";
 
 export default function LogicRules() {
   const [selectedLevel, setSelectedLevel] = useState("beginner");
@@ -18,6 +19,7 @@ export default function LogicRules() {
   const [showGenerateDialog, setShowGenerateDialog] = useState(false);
   const [showBulkDialog, setShowBulkDialog] = useState(false);
   const [editingExercise, setEditingExercise] = useState(null);
+  const [showAISession, setShowAISession] = useState(false);
   const [user, setUser] = useState(null);
 
   useEffect(() => {
@@ -82,7 +84,14 @@ export default function LogicRules() {
             </TabsList>
           </Tabs>
 
-          <div className="flex gap-2 w-full md:w-auto">
+          <div className="flex gap-2 w-full md:w-auto flex-wrap">
+            <Button
+              onClick={() => setShowAISession(true)}
+              className="flex-1 md:flex-none bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white shadow-lg"
+            >
+              <Brain className="w-4 h-4 mr-2" />
+              Start AI Session
+            </Button>
             <Button 
               onClick={() => setShowBulkDialog(true)}
               variant="outline"
@@ -169,6 +178,14 @@ export default function LogicRules() {
           <EditExerciseDialog
             exercise={editingExercise}
             onClose={() => setEditingExercise(null)}
+          />
+        )}
+
+        {showAISession && user && (
+          <LogicSessionDialog
+            user={user}
+            initialLevel={selectedLevel}
+            onClose={() => setShowAISession(false)}
           />
         )}
       </div>
