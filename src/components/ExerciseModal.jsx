@@ -25,6 +25,7 @@ import PaywallModal from "./PaywallModal";
 import { useDailyLimit } from "./useDailyLimit";
 import ChallengeGradeForm from "./ChallengeGradeForm";
 import ThinkingFieldGuide from "./ThinkingFieldGuide";
+import NoviceScaffold from "./NoviceScaffold";
 import { normalizeLevel, LEVEL_BADGE_CLASS, LEVEL_DISPLAY, LEVEL_GUIDE_PENALTY } from "@/lib/levels";
 
 export default function ExerciseModal({ exercise, progress, onClose, user }) {
@@ -47,8 +48,11 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
   const level = normalizeLevel(exercise.level || 'novice');
   const isNovice = level === 'novice';
   const isBeginner = level === 'beginner';
+  const isIntermediateLow = level === 'intermediate_low';
+  const isGuideHidden = level === 'intermediate_advanced' || level === 'advanced';
   const isPenaltyLevel = level === 'master' || level === 'grand_master';
   const penaltyPoints = LEVEL_GUIDE_PENALTY[level] || 0;
+  const [scaffoldUnlocked, setScaffoldUnlocked] = useState(false);
 
   const { data: subscriptions = [] } = useQuery({
     queryKey: ['subscriptions', user?.email],
@@ -78,11 +82,17 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
     );
   };
 
-  // Called by novice after completing guide checklist
+  // Called by beginner after completing the mandatory checklist in the guide
   const handleGuideComplete = () => {
     setShowGuide(false);
     setPendingSubmit(false);
     doSubmit();
+  };
+
+  // Called by NoviceScaffold when all 6 steps are filled
+  const handleScaffoldReady = (compiledAnswer) => {
+    setAnswer(compiledAnswer);
+    setScaffoldUnlocked(true);
   };
 
   const handleOpenGuide = () => {
@@ -107,8 +117,8 @@ export default function ExerciseModal({ exercise, progress, onClose, user }) {
       return;
     }
 
-    // Novice: must complete field guide checklist first
-    if (isNovice) {
+    // Beginner: must complete field guide checklist first (old Novice behavior)
+    if (isBeginner) {
       setPendingSubmit(true);
       setShowGuide(true);
       return;
@@ -312,8 +322,16 @@ Return your response as JSON with this enhanced structure:
 
           {!isCompleted ? (
             <div className="space-y-3">
-              {/* Thinking Field Guide — level-aware button */}
+              {/* NOVICE: In-process guided scaffold — must complete all 6 steps to unlock answer box */}
               {isNovice && (
+                <NoviceScaffold
+                  onAnswerReady={handleScaffoldReady}
+                  initialAnswer={scaffoldUnlocked ? answer : null}
+                />
+              )}
+
+              {/* BEGINNER: Info banner — mandatory checklist opens on submit (old Novice behavior) */}
+              {isBeginner && (
                 <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 flex items-start gap-3">
                   <BookOpen className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
                   <div className="flex-1">
@@ -324,7 +342,9 @@ Return your response as JSON with this enhanced structure:
                   </div>
                 </div>
               )}
-              {isBeginner && (
+
+              {/* INTERMEDIATE I: Optional guide button (old Beginner behavior) */}
+              {isIntermediateLow && (
                 <Button
                   type="button"
                   variant="outline"
@@ -336,18 +356,10 @@ Return your response as JSON with this enhanced structure:
                   Thinking Field Guide (Optional)
                 </Button>
               )}
-              {!isNovice && !isBeginner && !isPenaltyLevel && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="border-slate-300 text-slate-600 hover:bg-slate-50"
-                  onClick={handleOpenGuide}
-                >
-                  <BookOpen className="w-4 h-4 mr-2" />
-                  View Thinking Guide
-                </Button>
-              )}
+
+              {/* INTERMEDIATE II & ADVANCED: Hidden — working from memory */}
+
+              {/* MASTER / GRAND MASTER: Penalty button */}
               {isPenaltyLevel && (
                 <Button
                   type="button"
@@ -361,15 +373,18 @@ Return your response as JSON with this enhanced structure:
                 </Button>
               )}
 
-              <div>
-                <label className="block font-semibold text-slate-900 mb-2">Your Answer:</label>
-                <Textarea
-                  value={answer}
-                  onChange={(e) => setAnswer(e.target.value)}
-                  placeholder="Think through the scenario carefully. Consider all angles, identify assumptions, evaluate evidence, and explain your reasoning..."
-                  className="min-h-[200px] text-base"
-                />
-              </div>
+              {/* Answer box — locked for Novice until scaffold is complete */}
+              {(!isNovice || scaffoldUnlocked) && (
+                <div>
+                  <label className="block font-semibold text-slate-900 mb-2">Your Answer:</label>
+                  <Textarea
+                    value={answer}
+                    onChange={(e) => setAnswer(e.target.value)}
+                    placeholder="Think through the scenario carefully. Consider all angles, identify assumptions, evaluate evidence, and explain your reasoning..."
+                    className="min-h-[200px] text-base"
+                  />
+                </div>
+              )}
             </div>
           ) : (
             <Tabs defaultValue="feedback" className="w-full">
@@ -511,7 +526,7 @@ Return your response as JSON with this enhanced structure:
         <ThinkingFieldGuide
           open={showGuide}
           onClose={() => { setShowGuide(false); setPendingSubmit(false); }}
-          mandatory={isNovice && pendingSubmit}
+          mandatory={isBeginner && pendingSubmit}
           showPenaltyWarning={isPenaltyLevel && guideAppliedPenalty}
           penaltyPoints={penaltyPoints}
           onMandatoryComplete={handleGuideComplete}
@@ -525,7 +540,7 @@ Return your response as JSON with this enhanced structure:
               </Button>
               <Button 
                 onClick={submitAnswer}
-                disabled={isSubmitting || !answer.trim()}
+                disabled={isSubmitting || !answer.trim() || (isNovice && !scaffoldUnlocked)}
                 className="bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white"
               >
                 {isSubmitting ? (
