@@ -126,8 +126,8 @@ export default function LogicExerciseModal({ exercise, onClose, user }) {
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] flex flex-col overflow-hidden p-0">
-        <div className="flex-1 overflow-y-auto px-6 pt-6 pb-2">
+      <DialogContent className="max-w-3xl w-full flex flex-col p-0 sm:rounded-lg rounded-none" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, transform: 'none', maxWidth: '100vw', height: '100%', maxHeight: '100%' }}>
+        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-2">
 
           {showBiasAlert && (
             <motion.div
@@ -219,7 +219,7 @@ export default function LogicExerciseModal({ exercise, onClose, user }) {
                     value={answer}
                     onChange={(e) => setAnswer(e.target.value)}
                     placeholder="Type your answer here..."
-                    className="min-h-[140px] text-base"
+                    className="min-h-[80px] max-h-[160px] text-base"
                   />
                 )}
               </div>
@@ -344,7 +344,7 @@ export default function LogicExerciseModal({ exercise, onClose, user }) {
           />
         </div>
 
-        <DialogFooter className="px-6 py-4 border-t border-slate-200 bg-white shrink-0">
+        <DialogFooter className="px-4 py-3 border-t border-slate-200 bg-white shrink-0">
           {!isSubmitted ? (
             <>
               <Button variant="outline" onClick={onClose}>Cancel</Button>
