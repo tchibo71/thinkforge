@@ -127,7 +127,7 @@ export default function LogicExerciseModal({ exercise, onClose, user }) {
   return (
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="max-w-3xl w-full flex flex-col p-0 sm:rounded-lg rounded-none" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, transform: 'none', maxWidth: '100vw', height: '100%', maxHeight: '100%' }}>
-        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-2">
+        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-80">
 
           {showBiasAlert && (
             <motion.div
