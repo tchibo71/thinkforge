@@ -31,23 +31,25 @@ export default function ExerciseCard({ exercise, progress, onClick, onEdit, dela
               {exercise.level}
             </Badge>
             <div className="flex items-center gap-2">
-              {onEdit && (
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onEdit(exercise);
-                  }}
-                  className="h-8 w-8"
-                >
-                  <Edit className="w-4 h-4 text-slate-500" />
-                </Button>
-              )}
               {isCompleted ? (
                 <CheckCircle2 className="w-5 h-5 text-green-500" />
               ) : (
                 <Circle className="w-5 h-5 text-slate-300" />
+              )}
+              {onEdit && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    onEdit(exercise);
+                  }}
+                  className="h-7 px-2 text-xs border-slate-300 text-slate-500 hover:bg-slate-100"
+                >
+                  <Edit className="w-3 h-3 mr-1" />
+                  Edit
+                </Button>
               )}
             </div>
           </div>

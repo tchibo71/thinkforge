@@ -174,7 +174,7 @@ export default function LogicRules() {
           />
         )}
 
-        {editingExercise && (
+        {editingExercise && user?.role === 'admin' && (
           <EditExerciseDialog
             exercise={editingExercise}
             onClose={() => setEditingExercise(null)}
