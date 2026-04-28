@@ -326,12 +326,10 @@ Use your **Patterns**:
 
 ## Step 6: Build Timeline
 
-```
-For each node in critical path:
-  Duration = resource_estimate + risk_buffer
-  Start_date = max(dependencies.end_dates)
-  End_date = start_date + duration
-```
+  For each node in critical path:
+    Duration = resource_estimate + risk_buffer
+    Start_date = max(dependencies.end_dates)
+    End_date = start_date + duration
 
 Use relationships to determine parallelization:
 - Nodes with no shared dependencies can run parallel

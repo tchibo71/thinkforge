@@ -11,13 +11,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Send, CheckCircle2, BookOpen, MessageSquare, Sparkles, Scale, AlertTriangle, X } from "lucide-react";
+import { Loader2, Send, CheckCircle2, BookOpen, MessageSquare, Sparkles, Scale, AlertTriangle, X, Brain } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import SelfAssessmentWidget from "./SelfAssessmentWidget";
 import PaywallModal from "./PaywallModal";
 import { useDailyLimit } from "./useDailyLimit";
 import ChallengeGradeForm from "./ChallengeGradeForm";
+import RudyProtocolGuide from "./protocols/RudyProtocolGuide";
 
 export default function LegalExerciseModal({ exercise, progress, onClose, user }) {
   const [answer, setAnswer] = useState(progress?.user_answer || "");
@@ -30,6 +31,7 @@ export default function LegalExerciseModal({ exercise, progress, onClose, user }
   const [debateHistory, setDebateHistory] = useState([]);
   const [finalScore, setFinalScore] = useState(null);
   const [showBiasAlert, setShowBiasAlert] = useState(false);
+  const [showRudyGuide, setShowRudyGuide] = useState(false);
   const [startTime] = useState(Date.now());
   const queryClient = useQueryClient();
 
@@ -306,8 +308,20 @@ Return your response as JSON:
           )}
 
           <div className="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500">
-            <h3 className="font-semibold text-blue-900 mb-2">Your Legal Task:</h3>
-            <p className="text-blue-800">{exercise.question}</p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-semibold text-blue-900 mb-2">Your Legal Task:</h3>
+                <p className="text-blue-800">{exercise.question}</p>
+              </div>
+              <button
+                onClick={() => setShowRudyGuide(true)}
+                className="flex-shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-purple-700 text-xs font-semibold transition-colors"
+                title="Open Rudy Protocol thinking guide"
+              >
+                <Brain className="w-3.5 h-3.5" />
+                Rudy Protocol
+              </button>
+            </div>
           </div>
 
           {!isCompleted ? (
@@ -530,6 +544,8 @@ Conclusion: Draw your legal conclusion..."
             </div>
           )}
         </div>
+
+        <RudyProtocolGuide open={showRudyGuide} onClose={() => setShowRudyGuide(false)} />
 
         <PaywallModal 
           open={showPaywall} 

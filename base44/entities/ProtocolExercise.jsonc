@@ -1,0 +1,100 @@
+{
+  "name": "ProtocolExercise",
+  "type": "object",
+  "properties": {
+    "protocol_type": {
+      "type": "string",
+      "enum": [
+        "rudy",
+        "gap"
+      ],
+      "description": "Which protocol this exercise trains"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "novice",
+        "beginner",
+        "intermediate_low",
+        "intermediate_advanced",
+        "advanced",
+        "master",
+        "grand_master"
+      ],
+      "description": "Difficulty level"
+    },
+    "title": {
+      "type": "string",
+      "description": "Exercise title"
+    },
+    "scenario": {
+      "type": "string",
+      "description": "The scenario or system the user must analyze"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Domain of the scenario (e.g. legal, medical, mechanical, financial)"
+    },
+    "step_guidance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "sample_answer": {
+            "type": "string"
+          },
+          "key_points": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "description": "Per-step guidance, sample answers, and key points for AI evaluation"
+    },
+    "is_timed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this exercise uses timed steps"
+    },
+    "step_time_seconds": {
+      "type": "integer",
+      "default": 120,
+      "description": "Seconds per step if timed"
+    }
+  },
+  "required": [
+    "protocol_type",
+    "level",
+    "title",
+    "scenario"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
