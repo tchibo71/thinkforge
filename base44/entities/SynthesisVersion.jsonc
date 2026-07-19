@@ -1,0 +1,59 @@
+{
+  "name": "SynthesisVersion",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the synthesis project"
+    },
+    "version_number": {
+      "type": "integer",
+      "description": "Sequential version number"
+    },
+    "snapshot_data": {
+      "type": "object",
+      "description": "Full state snapshot"
+    },
+    "change_log": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "user_email": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "List of changes in this version"
+    },
+    "created_by": {
+      "type": "string",
+      "description": "Email of user who created this version"
+    }
+  },
+  "required": [
+    "project_id",
+    "version_number",
+    "snapshot_data"
+  ],
+  "rls": {
+    "create": {},
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "name": "Achievement",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "achievement_type": {
+      "type": "string",
+      "enum": [
+        "first_exercise",
+        "10_exercises",
+        "50_exercises",
+        "100_exercises",
+        "perfect_score",
+        "5_perfect_scores",
+        "expert_level_unlocked",
+        "debate_winner",
+        "streak_7_days",
+        "streak_30_days",
+        "fallacy_master",
+        "legal_scholar",
+        "logic_champion"
+      ],
+      "description": "Type of achievement"
+    },
+    "earned_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When achievement was earned"
+    },
+    "exercise_type": {
+      "type": "string",
+      "enum": [
+        "scenario_analysis",
+        "logic_rules",
+        "legal_reasoning",
+        "all"
+      ],
+      "description": "Related exercise type"
+    }
+  },
+  "required": [
+    "user_email",
+    "achievement_type"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

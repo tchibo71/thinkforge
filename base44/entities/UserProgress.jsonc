@@ -1,0 +1,77 @@
+{
+  "name": "UserProgress",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the completed exercise"
+    },
+    "user_answer": {
+      "type": "string",
+      "description": "User's submitted answer"
+    },
+    "ai_feedback": {
+      "type": "string",
+      "description": "AI-generated feedback on the answer"
+    },
+    "score": {
+      "type": "number",
+      "description": "Score from 0-100"
+    },
+    "time_spent": {
+      "type": "number",
+      "description": "Time spent in seconds"
+    },
+    "completed": {
+      "type": "boolean",
+      "description": "Whether the exercise was completed"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_id"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

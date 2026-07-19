@@ -1,0 +1,88 @@
+{
+  "name": "ScenarioConsequence",
+  "type": "object",
+  "properties": {
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the parent exercise/scenario"
+    },
+    "branch_point": {
+      "type": "integer",
+      "description": "Which decision point this consequence belongs to (0-based)"
+    },
+    "choice_id": {
+      "type": "integer",
+      "description": "Which choice option this consequence is for (0-based)"
+    },
+    "consequence_text": {
+      "type": "string",
+      "description": "Pre-written outcome text for this specific choice"
+    },
+    "score_modifier": {
+      "type": "integer",
+      "default": 0,
+      "description": "Points to add/subtract for this choice (-10 to +10)"
+    },
+    "reasoning_quality": {
+      "type": "string",
+      "enum": [
+        "poor",
+        "fair",
+        "good",
+        "excellent"
+      ],
+      "default": "fair",
+      "description": "Quality rating for this choice path"
+    },
+    "next_situation": {
+      "type": "string",
+      "description": "The situation text that follows this choice"
+    },
+    "final_outcome": {
+      "type": "string",
+      "description": "If this is a terminal choice, the final narrative outcome"
+    },
+    "evaluation_text": {
+      "type": "string",
+      "description": "Pre-written evaluation feedback for this path"
+    },
+    "strengths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Pre-written strengths if this is a good choice"
+    },
+    "improvements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Pre-written improvement areas"
+    }
+  },
+  "required": [
+    "exercise_id",
+    "branch_point",
+    "choice_id",
+    "consequence_text"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

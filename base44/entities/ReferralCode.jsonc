@@ -1,0 +1,67 @@
+{
+  "name": "ReferralCode",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user who owns this referral code"
+    },
+    "code": {
+      "type": "string",
+      "description": "Unique referral code"
+    },
+    "total_signups": {
+      "type": "integer",
+      "default": 0,
+      "description": "Total number of people who clicked the link"
+    },
+    "successful_referrals": {
+      "type": "integer",
+      "default": 0,
+      "description": "Number of referrals that completed 7-day subscription requirement"
+    },
+    "pending_referrals": {
+      "type": "integer",
+      "default": 0,
+      "description": "Number of referrals waiting for 7-day validation"
+    }
+  },
+  "required": [
+    "user_email",
+    "code"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

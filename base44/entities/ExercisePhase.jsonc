@@ -1,0 +1,52 @@
+{
+  "name": "ExercisePhase",
+  "type": "object",
+  "properties": {
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the parent exercise"
+    },
+    "phase_number": {
+      "type": "integer",
+      "description": "Phase sequence number (1-5)"
+    },
+    "content": {
+      "type": "string",
+      "description": "New information revealed in this phase"
+    },
+    "timer_seconds": {
+      "type": "integer",
+      "description": "Auto-reveal timer for advanced/expert (0 = user-triggered)"
+    },
+    "critical_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Key facts that change from previous phase"
+    }
+  },
+  "required": [
+    "exercise_id",
+    "phase_number",
+    "content"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

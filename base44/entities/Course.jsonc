@@ -1,0 +1,55 @@
+{
+  "name": "Course",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Course title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Course description"
+    },
+    "price": {
+      "type": "number",
+      "description": "Price in USD"
+    },
+    "is_premium": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether course requires payment"
+    },
+    "total_lessons": {
+      "type": "integer",
+      "description": "Total number of lessons"
+    },
+    "free_lessons": {
+      "type": "integer",
+      "default": 5,
+      "description": "Number of free lessons"
+    }
+  },
+  "required": [
+    "title",
+    "description",
+    "price"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {},
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

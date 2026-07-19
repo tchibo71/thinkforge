@@ -1,0 +1,71 @@
+{
+  "name": "Classroom",
+  "type": "object",
+  "properties": {
+    "teacher_email": {
+      "type": "string",
+      "description": "Email of the teacher"
+    },
+    "class_name": {
+      "type": "string",
+      "description": "Name of the class"
+    },
+    "class_code": {
+      "type": "string",
+      "description": "Unique code for students to join"
+    },
+    "description": {
+      "type": "string",
+      "description": "Class description"
+    },
+    "student_emails": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of enrolled student emails"
+    },
+    "assigned_exercises": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Exercise IDs assigned to class"
+    },
+    "max_students": {
+      "type": "integer",
+      "default": 30,
+      "description": "Maximum class size"
+    }
+  },
+  "required": [
+    "teacher_email",
+    "class_name",
+    "class_code"
+  ],
+  "rls": {
+    "create": {
+      "teacher_email": "{{user.email}}"
+    },
+    "read": {
+      "$or": [
+        {
+          "teacher_email": "{{user.email}}"
+        },
+        {
+          "student_emails": {
+            "$in": [
+              "{{user.email}}"
+            ]
+          }
+        }
+      ]
+    },
+    "update": {
+      "teacher_email": "{{user.email}}"
+    },
+    "delete": {
+      "teacher_email": "{{user.email}}"
+    }
+  }
+}

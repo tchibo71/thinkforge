@@ -1,0 +1,61 @@
+{
+  "name": "SynthesisTelemetry",
+  "type": "object",
+  "properties": {
+    "event_type": {
+      "type": "string",
+      "enum": [
+        "classification_changed",
+        "relationship_accepted",
+        "relationship_rejected",
+        "optimization_run",
+        "export_made",
+        "error_logged",
+        "practice_completed",
+        "visualization_viewed"
+      ],
+      "description": "Type of telemetry event"
+    },
+    "project_id": {
+      "type": "string",
+      "description": "Associated project ID (anonymized if needed)"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional event data"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Domain of the project"
+    },
+    "difficulty": {
+      "type": "string",
+      "description": "Difficulty level if applicable"
+    },
+    "session_id": {
+      "type": "string",
+      "description": "Anonymous session identifier"
+    }
+  },
+  "required": [
+    "event_type"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

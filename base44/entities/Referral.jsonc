@@ -1,0 +1,96 @@
+{
+  "name": "Referral",
+  "type": "object",
+  "properties": {
+    "referrer_email": {
+      "type": "string",
+      "description": "Email of user who made the referral"
+    },
+    "referee_email": {
+      "type": "string",
+      "description": "Email of user who was referred"
+    },
+    "referral_code": {
+      "type": "string",
+      "description": "The referral code used"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "clicked",
+        "signed_up",
+        "subscribed",
+        "validated",
+        "expired"
+      ],
+      "default": "clicked",
+      "description": "Current status of referral"
+    },
+    "click_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the referral link was clicked"
+    },
+    "signup_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the referee signed up"
+    },
+    "subscription_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the referee subscribed"
+    },
+    "validation_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the 7-day period completed"
+    },
+    "discount_tier": {
+      "type": "string",
+      "enum": [
+        "25_percent",
+        "50_percent",
+        "free_month"
+      ],
+      "description": "Discount tier earned by referrer"
+    },
+    "discount_applied": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether discount has been applied to billing"
+    }
+  },
+  "required": [
+    "referrer_email",
+    "referral_code"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "$or": [
+        {
+          "referrer_email": "{{user.email}}"
+        },
+        {
+          "referee_email": "{{user.email}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

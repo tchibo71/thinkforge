@@ -1,0 +1,69 @@
+{
+  "name": "MonthlyReport",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "report_month": {
+      "type": "string",
+      "format": "date",
+      "description": "Month of the report (YYYY-MM format)"
+    },
+    "exercises_completed": {
+      "type": "integer",
+      "description": "Exercises completed this month"
+    },
+    "average_score": {
+      "type": "number",
+      "description": "Average score this month"
+    },
+    "improvement_rate": {
+      "type": "number",
+      "description": "Improvement vs previous month"
+    },
+    "biases_detected": {
+      "type": "integer",
+      "description": "Total biases detected"
+    },
+    "skills_improved": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skills that showed improvement"
+    },
+    "report_type": {
+      "type": "string",
+      "enum": [
+        "summary",
+        "detailed"
+      ],
+      "default": "summary",
+      "description": "Report detail level"
+    },
+    "pdf_url": {
+      "type": "string",
+      "description": "URL to generated PDF report"
+    }
+  },
+  "required": [
+    "user_email",
+    "report_month"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "user_email": "{{user.email}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}

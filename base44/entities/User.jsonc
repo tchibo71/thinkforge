@@ -1,0 +1,22 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "user_role": {
+      "type": "string",
+      "enum": [
+        "standard",
+        "academic"
+      ],
+      "description": "User role type - Standard or Academic"
+    },
+    "onboarding_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user has completed the 4-step academic onboarding"
+    }
+  },
+  "required": [
+    "user_role"
+  ]
+}

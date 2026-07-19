@@ -1,0 +1,54 @@
+{
+  "name": "PhaseResponse",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the exercise"
+    },
+    "phase_number": {
+      "type": "integer",
+      "description": "Which phase this response is for"
+    },
+    "reasoning": {
+      "type": "string",
+      "description": "User's reasoning for this phase"
+    },
+    "conclusion": {
+      "type": "string",
+      "description": "User's conclusion at this phase"
+    },
+    "reasoning_changed": {
+      "type": "boolean",
+      "description": "Did reasoning change from previous phase"
+    },
+    "change_justification": {
+      "type": "string",
+      "description": "Why reasoning changed"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_id",
+    "phase_number",
+    "reasoning"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "user_email": "{{user.email}}"
+    },
+    "update": {
+      "user_email": "{{user.email}}"
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}

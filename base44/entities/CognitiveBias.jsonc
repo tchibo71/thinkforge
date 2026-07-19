@@ -1,0 +1,69 @@
+{
+  "name": "CognitiveBias",
+  "type": "object",
+  "properties": {
+    "progress_id": {
+      "type": "string",
+      "description": "ID of the UserProgress record"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "bias_type": {
+      "type": "string",
+      "enum": [
+        "confirmation_bias",
+        "appeal_to_emotion",
+        "false_dichotomy",
+        "hasty_generalization",
+        "ad_hominem",
+        "straw_man",
+        "slippery_slope",
+        "circular_reasoning",
+        "appeal_to_authority",
+        "bandwagon_fallacy"
+      ],
+      "description": "Type of cognitive bias detected"
+    },
+    "highlighted_text": {
+      "type": "string",
+      "description": "Text where bias was detected"
+    },
+    "explanation": {
+      "type": "string",
+      "description": "Why this is a bias and how to correct it"
+    },
+    "severity": {
+      "type": "string",
+      "enum": [
+        "minor",
+        "moderate",
+        "major"
+      ],
+      "description": "Severity of the bias"
+    }
+  },
+  "required": [
+    "progress_id",
+    "user_email",
+    "bias_type",
+    "highlighted_text"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "user_email": "{{user.email}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

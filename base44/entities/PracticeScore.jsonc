@@ -1,0 +1,57 @@
+{
+  "name": "PracticeScore",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the practice exercise"
+    },
+    "categorization_score": {
+      "type": "number",
+      "description": "Score for categorization (0-100)"
+    },
+    "relationship_score": {
+      "type": "number",
+      "description": "Score for relationship detection (0-100)"
+    },
+    "pattern_score": {
+      "type": "number",
+      "description": "Score for pattern identification (0-100)"
+    },
+    "total_score": {
+      "type": "number",
+      "description": "Overall score (0-100)"
+    },
+    "time_spent": {
+      "type": "number",
+      "description": "Time spent in seconds"
+    },
+    "completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether completed"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_id"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "user_email": "{{user.email}}"
+    },
+    "update": {
+      "user_email": "{{user.email}}"
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}

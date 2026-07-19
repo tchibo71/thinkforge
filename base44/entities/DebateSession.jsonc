@@ -1,0 +1,86 @@
+{
+  "name": "DebateSession",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the exercise"
+    },
+    "debate_type": {
+      "type": "string",
+      "enum": [
+        "challenge",
+        "ai_opponent",
+        "socratic"
+      ],
+      "description": "Type of debate session"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "turn_based_chat",
+        "oral_argument"
+      ],
+      "description": "Debate interaction mode"
+    },
+    "exchanges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "speaker": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "History of debate exchanges"
+    },
+    "initial_score": {
+      "type": "number",
+      "description": "Starting score"
+    },
+    "final_score": {
+      "type": "number",
+      "description": "Final score after debate"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "abandoned"
+      ],
+      "default": "active",
+      "description": "Session status"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_id",
+    "debate_type"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "user_email": "{{user.email}}"
+    },
+    "update": {
+      "user_email": "{{user.email}}"
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}

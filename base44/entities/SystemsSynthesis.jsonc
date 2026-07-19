@@ -1,0 +1,145 @@
+{
+  "name": "SystemsSynthesis",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user who created this project"
+    },
+    "title": {
+      "type": "string",
+      "description": "Project title"
+    },
+    "domain": {
+      "type": "string",
+      "description": "Domain of the synthesis project"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced",
+        "expert"
+      ],
+      "description": "Difficulty level"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "in_progress",
+        "completed",
+        "archived"
+      ],
+      "default": "draft",
+      "description": "Project status"
+    },
+    "raw_inputs": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "Raw input facts with nested objects for classification, metadata, provenance"
+    },
+    "relationships": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "Relationships between facts with nested metadata"
+    },
+    "suggested_relationships": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "Suggested relationships pending review"
+    },
+    "inferences": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "Multi-hop inferences with provenance"
+    },
+    "patterns": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "Detected patterns with impact scores and interventions"
+    },
+    "proposals": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "System design proposals with nested implementation steps"
+    },
+    "optimization_history": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "History of optimization changes with snapshots"
+    },
+    "optimization_suggestions": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "AI-generated optimization suggestions"
+    },
+    "optimization_metadata": {
+      "type": "object",
+      "description": "Metadata about optimization runs"
+    },
+    "view_snapshots": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object"
+      },
+      "description": "Saved visualization states"
+    },
+    "classification_metadata": {
+      "type": "object",
+      "description": "Metadata about classification runs with versions"
+    },
+    "graph_metadata": {
+      "type": "object",
+      "description": "Metadata about the relationship graph"
+    },
+    "pattern_metadata": {
+      "type": "object",
+      "description": "Metadata about pattern detection runs"
+    },
+    "proposal_metadata": {
+      "type": "object",
+      "description": "Metadata about proposal generation runs"
+    },
+    "ai_analysis": {
+      "type": "object",
+      "description": "Complete AI analysis results with insights, recommendations, risks, scores"
+    },
+    "ai_analysis_metadata": {
+      "type": "object",
+      "description": "Metadata about AI analysis runs with versions"
+    }
+  },
+  "required": [
+    "user_email",
+    "title",
+    "domain",
+    "difficulty"
+  ]
+}

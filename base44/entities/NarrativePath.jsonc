@@ -1,0 +1,59 @@
+{
+  "name": "NarrativePath",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Email of the user"
+    },
+    "exercise_id": {
+      "type": "string",
+      "description": "ID of the exercise"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "branch_point": {
+            "type": "integer"
+          },
+          "choice": {
+            "type": "string"
+          },
+          "reasoning": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Path of decisions made"
+    },
+    "final_outcome": {
+      "type": "string",
+      "description": "Final narrative outcome"
+    },
+    "outcome_quality_score": {
+      "type": "number",
+      "description": "AI assessment of decision quality"
+    }
+  },
+  "required": [
+    "user_email",
+    "exercise_id",
+    "decisions"
+  ],
+  "rls": {
+    "create": {
+      "user_email": "{{user.email}}"
+    },
+    "read": {
+      "user_email": "{{user.email}}"
+    },
+    "update": {
+      "user_email": "{{user.email}}"
+    },
+    "delete": {
+      "user_email": "{{user.email}}"
+    }
+  }
+}
