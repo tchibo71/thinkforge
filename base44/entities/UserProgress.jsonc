@@ -44,20 +44,40 @@
         }
       }
     },
-    "step_scores": {
-      "type": "array",
-      "description": "Score and feedback per protocol step (for deal_behind_deal exercises)",
-      "items": {
-        "type": "object",
-        "properties": {
-          "step": {
-            "type": "integer"
-          },
-          "score": {
-            "type": "number"
-          },
-          "feedback": {
+    "deal_evaluation": {
+      "type": "object",
+      "description": "Detailed evaluation (for deal_behind_deal exercises)",
+      "properties": {
+        "missed": {
+          "type": "array",
+          "items": {
             "type": "string"
+          }
+        },
+        "stronger_version": {
+          "type": "string"
+        },
+        "protocol_feedback": {
+          "type": "object",
+          "properties": {
+            "surface_deal": {
+              "type": "string"
+            },
+            "real_deal": {
+              "type": "string"
+            },
+            "incentives": {
+              "type": "string"
+            },
+            "second_order": {
+              "type": "string"
+            },
+            "friction": {
+              "type": "string"
+            },
+            "action": {
+              "type": "string"
+            }
           }
         }
       }

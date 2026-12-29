@@ -14,7 +14,7 @@ export default function DealAnswerForm({ required, responses, onResponseChange, 
         <p className="text-sm text-slate-600">
           {required
             ? "Complete all six steps to submit."
-            : "The steps are optional at this level, but recommended. All six are still scored, so cover any you skip in your analysis."}
+            : "The steps are optional at this level, but recommended. All six are still evaluated, so cover any you skip in your analysis."}
         </p>
         {!required && (
           <Button type="button" variant="outline" size="sm" onClick={() => setShowSteps(!showSteps)}>

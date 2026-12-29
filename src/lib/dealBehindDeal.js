@@ -7,6 +7,7 @@ export const DEAL_STEPS = [
   {
     number: 1,
     label: "Surface Deal",
+    feedbackKey: "surface_deal",
     prompt: "What does this appear to be about?",
     hint: "One sentence. Say what everyone in the room would say it is.",
     fields: [{ key: "surface_deal", placeholder: "On the surface, this is about..." }],
@@ -14,6 +15,7 @@ export const DEAL_STEPS = [
   {
     number: 2,
     label: "Real Deal",
+    feedbackKey: "real_deal",
     prompt: "What is actually being exchanged, tested, extracted, or decided?",
     hint: "Look past the stated purpose. If your answer matches Step 1, keep digging.",
     fields: [{ key: "real_deal", placeholder: "What is really happening is..." }],
@@ -21,6 +23,7 @@ export const DEAL_STEPS = [
   {
     number: 3,
     label: "Incentive Map",
+    feedbackKey: "incentives",
     prompt: "Who is paid or punished for what? What behavior becomes rational for each party?",
     hint: "List each party. Payment includes status, safety, time and approval, not only money.",
     fields: [{ key: "incentive_map", placeholder: "Party: rewarded for... punished for... so it is rational to..." }],
@@ -28,6 +31,7 @@ export const DEAL_STEPS = [
   {
     number: 4,
     label: "And Then What? (×2)",
+    feedbackKey: "second_order",
     prompt: "Name the immediate consequence, then the one after it.",
     hint: "Include at least one second-order effect: something caused by people reacting to the first consequence.",
     fields: [
@@ -38,6 +42,7 @@ export const DEAL_STEPS = [
   {
     number: 5,
     label: "Friction & Real Behavior",
+    feedbackKey: "friction",
     prompt: "Given real human friction, what will people actually do?",
     hint: "Consider effort, attention, laziness, status, or having to walk back across a beach. Not what they should do.",
     fields: [{ key: "friction", placeholder: "In practice, most people will..." }],
@@ -45,6 +50,7 @@ export const DEAL_STEPS = [
   {
     number: 6,
     label: "Action",
+    feedbackKey: "action",
     prompt: "What would you do differently knowing the real deal?",
     hint: "One specific move. If nothing changes, you may not have found the real deal yet.",
     fields: [{ key: "action", placeholder: "Knowing this, I would..." }],
