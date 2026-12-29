@@ -24,7 +24,7 @@ export const DEAL_STEPS = [
     number: 3,
     label: "Incentive Map",
     feedbackKey: "incentives",
-    prompt: "Who is paid or punished for what? What behavior becomes rational for each party?",
+    prompt: "Who is paid or punished for what, and what behavior does that make rational for each party?",
     hint: "List each party. Payment includes status, safety, time and approval, not only money.",
     fields: [{ key: "incentive_map", placeholder: "Party: rewarded for... punished for... so it is rational to..." }],
   },
@@ -32,7 +32,7 @@ export const DEAL_STEPS = [
     number: 4,
     label: "And Then What? (×2)",
     feedbackKey: "second_order",
-    prompt: "Name the immediate consequence, then the one after it.",
+    prompt: "What happens immediately, and then what happens because of that?",
     hint: "Include at least one second-order effect: something caused by people reacting to the first consequence.",
     fields: [
       { key: "then_what_first", label: "Immediate consequence", placeholder: "First, this happens..." },
