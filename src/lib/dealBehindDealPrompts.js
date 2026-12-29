@@ -3,16 +3,6 @@ import { LEVEL_DISPLAY } from "@/lib/levels";
 
 const STEP_LIST = DEAL_STEPS.map((s) => `${s.number}. ${s.label}: ${s.prompt} ${s.hint}`).join("\n");
 
-const LEVEL_GUIDANCE = {
-  novice: "an everyday situation with two parties and one fairly visible hidden incentive",
-  beginner: "a familiar situation with two or three parties and one clear gap between the stated and real deal",
-  intermediate_low: "several parties with differing incentives and a second-order effect that takes some thought",
-  intermediate_advanced: "competing incentives, a plausible but misleading surface story, and meaningful human friction",
-  advanced: "layered incentives, significant ambiguity, and second-order effects that undermine the stated goal",
-  master: "a complex system with incomplete information, conflicting rational behaviors, and no clean answer",
-  grand_master: "systemic complexity with nested deals, cascading effects, and incentives that hide even from the participants",
-};
-
 // EVALUATION PROMPT: replace the text here to change how answers are scored.
 export const buildDealEvaluationPrompt = (exercise, compiledAnswer) => `You are an expert in incentives and second-order thinking, evaluating a student's "Real Deal" exercise.
 
@@ -72,30 +62,30 @@ export const DEAL_EVALUATION_SCHEMA = {
 };
 
 // GENERATION PROMPT: replace the text here to change how new exercises are written.
-export const buildDealGenerationPrompt = (topic, level) => `Create one "Real Deal" exercise that trains incentive and second-order thinking.
+export const buildDealGenerationPrompt = (topic, level) => `Generate a ${LEVEL_DISPLAY[level]}-level "deal_behind_deal" exercise (also called Real Deal / Incentive & Second-Order Thinking).
 
-Topic: ${topic}
-Level: ${LEVEL_DISPLAY[level]}: ${LEVEL_GUIDANCE[level]}
+Topic or theme: ${topic}
 
-The student will work through these steps:
-${STEP_LIST}
+The scenario must have a clear surface deal and a real deal behind it. Good examples include: deposit schemes where reclaim friction is high, meta-bets, incentive misalignments, principal-agent problems, "free" offers with hidden costs, Goodhart's Law situations, Cobra Effect variants, or situations where most people will misread what is actually being exchanged.
 
-Write a scenario where the stated deal differs from the real one. It must include:
-- A believable surface story that people involved would repeat
-- At least two parties, with enough concrete detail to infer what each is paid or punished for
-- A consequence that leads to a second, less obvious one
-- A specific source of human friction, such as effort, distance, attention, habit or status
-- A decision the student could plausibly face
+Level guidance:
+- Novice / Beginner: simple, everyday situation with an obvious surface vs real deal
+- Intermediate I / Intermediate II: multiple parties, moderate complexity
+- Advanced / Master / Grand Master: nested incentives, incomplete information, cascading second-order effects, or a meta-game
 
-Do not reveal or hint at the real deal in the title, scenario or question. Leave clues in the facts.
+Do not state the real deal in the title or content; leave clues in the facts so the student can work it out.
 Never provide instructions for illegal or harmful acts, or frame them as acceptable. If the topic leans that way, reframe it as a lawful ethical or policy situation.
 
-Return:
-- title: short and neutral
-- content: the scenario, 2-5 paragraphs
-- question: one or two sentences asking the student to find the real deal and decide what to do
-- sample_answer: a strong answer labeled by all six steps, including both consequences in step 4
-- key_points: 4-6 insights a good answer should reach`;
+Return JSON with this structure:
+{
+  "title": "short compelling title",
+  "content": "full scenario description (3-6 paragraphs, concrete and realistic)",
+  "question": "Analyze this using the Deal Behind the Deal protocol. Identify the surface deal, the real deal, the incentives, second-order effects, real human behavior, and what you would do differently.",
+  "sample_answer": "a strong example answer that correctly identifies the real deal and second-order effects",
+  "key_points": ["surface deal", "real deal", "key incentive", "main second-order effect", "behavioral friction insight"]
+}
+
+Use the question text exactly as written above. In key_points, replace each label with the specific insight for this scenario, in that order.`;
 
 export const DEAL_GENERATION_SCHEMA = {
   type: "object",
