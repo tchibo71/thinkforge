@@ -41,7 +41,13 @@ export default function Analytics() {
   }));
 
   // Performance by Type
+  const dealProgress = progress.filter(p => exercises.find(e => e.id === p.exercise_id)?.type === 'deal_behind_deal');
   const performanceByType = [
+    {
+      type: "Real Deal",
+      count: dealProgress.length,
+      avgScore: Math.round(dealProgress.reduce((sum, p) => sum + (p.score || 0), 0) / Math.max(1, dealProgress.length))
+    },
     {
       type: "Scenario",
       count: progress.filter(p => exercises.find(e => e.id === p.exercise_id)?.type === 'scenario_analysis').length,

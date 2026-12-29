@@ -11,6 +11,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ThinkingProtocols from '@/pages/ThinkingProtocols';
+import DealBehindDeal from '@/pages/DealBehindDeal';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -54,6 +55,7 @@ const AuthenticatedApp = () => {
           <Route key={path} path={`/${path}`} element={<Page />} />
         ))}
         <Route path="/ThinkingProtocols" element={<ThinkingProtocols />} />
+        <Route path="/DealBehindDeal" element={<DealBehindDeal />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </LayoutWrapper>

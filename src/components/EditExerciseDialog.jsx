@@ -45,7 +45,9 @@ export default function EditExerciseDialog({ exercise, onClose }) {
         expert: 'sophisticated analysis demonstrating expert-level critical thinking'
       };
 
-      const typeGuidance = exercise.type === 'scenario_analysis'
+      const typeGuidance = exercise.type === 'deal_behind_deal'
+        ? 'This is a "Real Deal" exercise on incentives and second-order thinking. Label the sample answer by its six steps: 1. Surface Deal, 2. Real Deal, 3. Incentive Map, 4. And Then What? (an immediate consequence, then a second-order one), 5. Friction & Real Behavior, 6. Action.'
+        : exercise.type === 'scenario_analysis'
         ? 'This is a scenario analysis exercise where the student should think through a complex situation, consider multiple perspectives, identify key issues, and propose thoughtful solutions or conclusions.'
         : 'This is a logic rules exercise where the student should identify logical fallacies, evaluate reasoning, assess evidence, and explain why arguments are valid or invalid.';
 

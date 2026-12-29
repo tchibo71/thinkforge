@@ -15,6 +15,7 @@ import OnboardingFlow from "../components/OnboardingFlow";
 import SkillProficiencyTree from "../components/SkillProficiencyTree";
 import RoleSelectionModal from "../components/RoleSelectionModal";
 import AcademicOnboardingModule from "../components/AcademicOnboardingModule";
+import DealDashboardCard from "../components/deal/DealDashboardCard";
 
 const levelColors = {
   beginner: "from-green-400 to-emerald-500",
@@ -343,6 +344,10 @@ export default function Dashboard() {
             </Card>
           </Link>
         </motion.div>
+
+        <DealDashboardCard
+          completed={progress.filter(p => exercises.find(e => e.id === p.exercise_id)?.type === 'deal_behind_deal').length}
+        />
 
         <div className="grid lg:grid-cols-3 gap-8">
           <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }}>

@@ -11,7 +11,8 @@
       "enum": [
         "scenario_analysis",
         "logic_rules",
-        "legal_reasoning"
+        "legal_reasoning",
+        "deal_behind_deal"
       ],
       "description": "Type of exercise"
     },

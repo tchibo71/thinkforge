@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import { BookOpen, TrendingUp, Award, Calendar, Brain, Target, Scale } from "lucide-react";
+import { BookOpen, TrendingUp, Award, Calendar, Brain, Target, Scale, Handshake } from "lucide-react";
 import LogicProgressSection from "../components/logic/LogicProgressSection";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -41,6 +41,11 @@ export default function Progress() {
   const legalProgress = progress.filter(p => {
     const ex = exercises.find(e => e.id === p.exercise_id);
     return ex?.type === 'legal_reasoning';
+  });
+
+  const dealProgress = progress.filter(p => {
+    const ex = exercises.find(e => e.id === p.exercise_id);
+    return ex?.type === 'deal_behind_deal';
   });
 
   const avgScore = progress.length > 0 
@@ -139,6 +144,18 @@ export default function Progress() {
               <p className="text-3xl font-bold">{legalProgress.length}</p>
             </CardContent>
           </Card>
+
+          <Card className="bg-gradient-to-br from-teal-600 to-emerald-700 text-white shadow-lg">
+            <CardHeader>
+              <CardTitle className="text-white text-sm font-medium flex items-center gap-2">
+                <Handshake className="w-4 h-4" />
+                Real Deal
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-3xl font-bold">{dealProgress.length}</p>
+            </CardContent>
+          </Card>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8 mb-8">
@@ -221,7 +238,8 @@ export default function Progress() {
                         </Badge>
                         <Badge variant="outline">
                           {ex.type === 'scenario_analysis' ? 'Scenario' : 
-                           ex.type === 'logic_rules' ? 'Logic' : 'Legal'}
+                           ex.type === 'logic_rules' ? 'Logic' :
+                           ex.type === 'deal_behind_deal' ? 'Real Deal' : 'Legal'}
                         </Badge>
                       </div>
                       <h3 className="font-semibold text-slate-900 mb-1">{ex.title}</h3>
